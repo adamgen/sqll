@@ -20,6 +20,9 @@ DELEGATION = (
 )
 REFERENCE = "standing delegation (CONSTITUTION.md, section 5)"
 CANONICAL = ("AGENTS.md", "CONSTITUTION.md", "STONES.md", "PROCESS.md", "STATUS.md")
+# The heading of a stone in STONES.md: S1 to S11, S3b, and R1 (the first
+# usable release).
+STONE_HEADING = r"(?m)^## (S\d+b?|R\d+)\. "
 
 
 def read(name: str) -> str:
@@ -94,9 +97,10 @@ def names_table() -> dict[str, str]:
 
 def test_the_names_table_has_each_stone_goal_and_track():
     table = names_table()
-    stones = dict(re.findall(r"(?m)^## (S\d+b?)\. (.+)$", read("STONES.md")))
+    stones = dict(re.findall(STONE_HEADING + r"(.+)$", read("STONES.md")))
     goals = dict(re.findall(r"(?m)^### (G\d)\. (.+)$", read("CONSTITUTION.md")))
-    assert len(stones) == 12 and len(goals) == 4
+    assert len(stones) == 13 and len(goals) == 4
+    assert list(stones)[0] == "R1", list(stones)
     for name, title in {**stones, **goals}.items():
         assert table[name].startswith(title), name
     tracks = re.findall(r"(?m)^  ([A-Za-z0-9-]+):$", read("tracks.yml"))
@@ -107,7 +111,7 @@ def test_the_names_table_has_each_stone_goal_and_track():
 def test_the_names_table_states_each_exit_number_and_the_full_speed_goal():
     # The table must not weaken a goal or an exit rule (CONSTITUTION.md 5).
     table = names_table()
-    stones = re.split(r"(?m)^## (S\d+b?)\. ", read("STONES.md"))[1:]
+    stones = re.split(STONE_HEADING, read("STONES.md"))[1:]
     for name, body in zip(stones[::2], stones[1::2], strict=True):
         if "100%" in body:
             assert "100%" in table[name], name
@@ -126,6 +130,16 @@ def test_the_names_table_states_each_exit_number_and_the_full_speed_goal():
 # Key phrases of each "- Exit:" line of STONES.md. Each phrase is in the
 # exit text of the stone and in its row of the Names table.
 EXITS = {
+    "R1": (
+        "lenient default",
+        "strict option",
+        "release workflow on a tag push `v*`",
+        "install script",
+        "`cargo install --git`",
+        "issue templates",
+        "ci smoke tests on the built release binaries",
+        "the tag `v0.1.0` and a github pre-release",
+    ),
     "S1": (
         "sqlfluff passes 100% of the cases through the harness",
         "the results of the other tools are recorded",
@@ -160,6 +174,13 @@ EXITS = {
 }
 # Other parts of a stone that its row must keep.
 STONE_PARTS = {
+    "R1": (
+        "a released, installable sqll binary that the human owner can run on"
+        " real SQL projects now, and a release process for each later version",
+        "highest priority and does not wait for S5",
+        "skips no rule and no file silently",
+        "no benchmark becomes slower (G3)",
+    ),
     "S1": ("not through function calls",),
     "S3b": ("sqll adapters of the S1 harness and the S2 benchmarks",),
     "S9": ("source and license",),
@@ -204,7 +225,7 @@ def exit_lines(body: str) -> list[str]:
 
 def test_the_names_table_states_each_exit_of_each_stone():
     table = {name: goal.lower() for name, goal in names_table().items()}
-    stones = re.split(r"(?m)^## (S\d+b?)\. ", read("STONES.md"))[1:]
+    stones = re.split(STONE_HEADING, read("STONES.md"))[1:]
     bodies = dict(zip(stones[::2], stones[1::2], strict=True))
     assert set(EXITS) == set(bodies)
     for name, body in bodies.items():

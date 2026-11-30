@@ -51,7 +51,7 @@ def test_matches(pattern, path, want):
 
 def test_tracks_file_has_the_tracks():
     assert {"core", "S3", "S7-tests", "S9"} <= set(TRACKS)
-    for later in ("S4", "S5", "S6", "S7-sqll", "S8", "S10"):
+    for later in ("S4", "S5", "S6", "S7-sqll", "S8", "S10", "release"):
         assert later in TRACKS
 
 
@@ -74,14 +74,22 @@ def test_core_owns_the_shared_files():
         assert ownership.owner(path, TRACKS) == "core", path
 
 
+# The status file and the results folder of the track release have the
+# name of its stone, R1 (first usable release: a released, installable sqll
+# binary that the human owner can run on real SQL projects now, and a
+# release process for each later version).
+HOT_NAME = {"release": "R1"}
+
+
 def test_each_track_owns_its_hot_files():
     for name in TRACKS:
         if name == ownership.CORE:
             continue
+        hot = HOT_NAME.get(name, name)
         for path in (
-            f"status/{name}.md",
+            f"status/{hot}.md",
             f"ci/matrix.d/{name}.json",
-            f"results/{name}/x.json",
+            f"results/{hot}/x.json",
         ):
             # S3 is closed: its matrix fragment (the CI jobs of sqll) moved
             # to core with the sqll code (S3b C3).
@@ -350,6 +358,84 @@ def test_s5_owns_its_records_scripts_and_tests():
     for path in ("tracks.yml", "harness/tests/test_ownership.py"):
         ok, text = ownership.check("claude/s5", [], [path], TRACKS)
         assert not ok, text
+
+
+# The track release does R1 (first usable release: a released, installable
+# sqll binary that the human owner can run on real SQL projects now, and a
+# release process for each later version; docs/decisions/r1-release.md).
+
+RELEASE_PATHS = (
+    "status/R1.md",
+    "results/R1/x.json",
+    "results/R1/a/b.json",
+    "ci/matrix.d/release.json",
+    "docs/decisions/r1-release.md",
+    "docs/decisions/r1-exit.md",
+    "docs/release.md",
+    "scripts/release/build",
+    "scripts/release/a/b.py",
+    "harness/tests/test_r1_records.py",
+    "release/projects/a/.sqlfluff",
+    "release/projects/a/models/b.sql",
+    ".github/workflows/release.yml",
+    ".github/ISSUE_TEMPLATE/bug.yml",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    "install.sh",
+    "README.md",
+    "CHANGELOG.md",
+)
+
+
+def test_release_owns_its_paths():
+    assert TRACKS["release"]["stones"] == ["R1"]
+    assert TRACKS["release"]["branches"] == ["claude/release", "claude/release-*"]
+    for branch in ("claude/release", "claude/release-r1", "claude/release-ci"):
+        assert ownership.track_of_branch(branch, TRACKS) == ("release", True), branch
+    for path in RELEASE_PATHS:
+        assert ownership.owner(path, TRACKS) == "release", path
+        ok, text = ownership.check("claude/release", [], [path], TRACKS)
+        assert ok, text
+        for other in ("claude/core-x", "claude/s5", "claude/s7-sqll"):
+            ok, text = ownership.check(other, [], [path], TRACKS)
+            assert not ok, (other, path)
+        ok, text = ownership.check("claude/s5", ["cross-track"], [path], TRACKS)
+        assert ok, text
+
+
+def test_release_changes_the_code_of_other_tracks_only_with_the_label():
+    # The CLI code (track S7-sqll), sqll_lint, the harness adapters, the CI
+    # workflow, and the runners of S6, S7-tests, and S9 keep their owners.
+    for path, owner in (
+        ("crates/sqll_cli/src/lint/mod.rs", "S7-sqll"),
+        ("crates/sqll_lint/src/linter.rs", "core"),
+        ("crates/sqll/src/main.rs", "core"),
+        ("crates/sqll_dialects/build.rs", "core"),
+        ("crates/sqll_dialects/generated.json", "core"),
+        ("Cargo.toml", "core"),
+        ("harness/sqll_harness/adapters/base.py", "core"),
+        ("harness/sqll_harness/adapters/sqll.py", "core"),
+        ("harness/sqll_harness/bench/sqll.py", "core"),
+        ("harness/sqll_harness/s6/x.py", "S6"),
+        ("harness/sqll_harness/s7_tests/runner.py", "S7-tests"),
+        ("harness/sqll_harness/corpus/run.py", "S9"),
+        ("harness/tests/test_ownership.py", "core"),
+        (".github/workflows/ci.yml", "core"),
+        (".github/workflows/ownership.yml", "core"),
+        ("scripts/build-sqll", "core"),
+        ("scripts/verify", "core"),
+        ("STONES.md", "core"),
+        ("STATUS.md", "core"),
+        ("AGENTS.md", "core"),
+        ("tracks.yml", "core"),
+        ("docs/decisions/s5-rules.md", "S5"),
+        ("docs/interfaces/README.md", "core"),
+    ):
+        assert ownership.owner(path, TRACKS) == owner, path
+        ok, text = ownership.check("claude/release", [], [path], TRACKS)
+        assert not ok, path
+        assert f"- {path}: owned by {owner} (another track)" in text, text
+        ok, text = ownership.check("claude/release", ["cross-track"], [path], TRACKS)
+        assert ok, text
 
 
 def test_core_owns_each_cargo_toml_and_build_rs():
