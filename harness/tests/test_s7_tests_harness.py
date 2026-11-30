@@ -239,7 +239,7 @@ def test_summary_lines_give_the_counts_apart_from_parity():
         "excluded by class: python-internal 143, needs-python-runtime 2, "
         "engine-comparison 92, environment 0"
     )
-    assert lines[3].startswith("sqlfluff: 105 of 105 nodes passed, 0 failed, 0 error")
+    assert lines[3].startswith("sqlfluff: 107 of 107 nodes passed, 0 failed, 0 error")
 
 
 def test_summary_lines_of_a_scope_with_no_exclusion_list():
