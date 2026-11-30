@@ -2,7 +2,7 @@
  "kind": "sqll-s7-tests-oracle",
  "format": 1,
  "not_reproduced": {
-  "records": 0,
+  "records": 6,
   "pointer": true
  },
  "tools": {
@@ -145,6 +145,54 @@
      "errors": []
     },
     {
+     "id": "test/core/config/fluffconfig_test.py::test__config__nested_config_tests",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "nested",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 6,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "unknown_templater",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 3,
+     "not_reproduced": 2,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "empty_templater",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 3,
+     "not_reproduced": 2,
+     "errors": []
+    },
+    {
      "id": "test/core/config/fluffconfig_test.py::test__config__glob_exclude_config_tests",
      "pytest": "passed",
      "trace": "pass",
@@ -173,6 +221,38 @@
       }
      ],
      "asserts": 5,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__rules_set_to_none",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "rules_none",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 3,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__rules_group_with_exclude",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "group_exclude",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
      "not_reproduced": 0,
      "errors": []
     },
@@ -206,6 +286,38 @@
      ],
      "asserts": 1,
      "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__invalid_prefer_quoted_keyword_style",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "invalid_style",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 5,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__api__immutable_config",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "parse",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 2,
      "errors": []
     },
     {
@@ -2167,6 +2279,800 @@
      "errors": []
     },
     {
+     "id": "test/core/config/fluffconfig_test.py::test__config__from_strings",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[raw-RawTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[jinja-JinjaTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[python-PythonTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[placeholder-PlaceholderTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__get_section",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__get",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__from_kwargs",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__from_string",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__deprecated_max_line_length_is_applied",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:types:comma:line_position:leading\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:foo:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[--sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__warn_unknown_rule",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__process_inline_config",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__process_inline_config__malformed_equals_syntax",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__process_raw_file_for_config[-- sqlfluff:max_line_length:25\\n-- sqlfluff:rules:LT05,LT06\\n-- sqlfluff:exclude_rules:LT01,LT02\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_path_glob_patterns",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_path_exact_files",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_path_no_matches",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_comma_separated",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_no_matches_fallback",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_skips_jinja_context",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_nested_structure",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_type_coercion",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_simple_keys_without_dots",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_all_sections",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_file_dir",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_from_string",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_file_f",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_file_missing_extra",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_with_config_dir",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_extra_config_dir",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_extra_config_tilde",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_nested",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_parent",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_placeholder_cfg",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-True-True-~/.config/sqlfluff-paths_checked0]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-False-False-~/.config/my/special/path/sqlfluff-paths_checked1]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-False-False-~/Library/Application Support/sqlfluff-paths_checked2]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-True-False-~/.config/my/special/path/sqlfluff-paths_checked3]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_user_appdir_config",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "sqlfluff.core.config.loader.load_config_at_path",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_list_config",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml_invalid_syntax",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml_utf8_bom_hint",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml_non_table_rules",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__format_toml_parse_error_regex_location",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__format_toml_parse_error_line_only_location",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_direct",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_precedence_same_file",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_max_line_length_migration",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_max_line_length_precedence",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_new_key_display",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[.sqlfluff-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[setup.cfg-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/pyproject.toml-`core:max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/custom.toml-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/Pyproject.TOML-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[<config string>-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_semicolon_newline_translation",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[false-forbid]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[true-allow]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict0-Found value 'foo' instead of a valid layout section]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict1-Only sections of the form `sqlfluff:layout:type:...` are valid]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict2-Expected a section]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict3-Found the following invalid keys: {'bar'}]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict4-Found the an unexpected section rather than value]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict0-set an invalid value for `implicit_indents`: 'invalid']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict1-set an invalid value for `implicit_indents`: 'true']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict2-set an invalid value for `implicit_indents`: 'REQUIRE']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict3-set an invalid value for `implicit_indents`: '']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict4-set an invalid value for `implicit_indents`: 123]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict2]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict3]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict4]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict0-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict1-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict2-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict3-25]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict0-set an invalid value for `max_parse_depth`: 'invalid']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict1-set an invalid value for `max_parse_depth`: True]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict2-set an invalid value for `max_parse_depth`: -1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict0-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict1-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict2-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict3-2500]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict0-set an invalid value for `max_parse_nodes`: 'invalid']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict1-set an invalid value for `max_parse_nodes`: True]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict2-set an invalid value for `max_parse_nodes`: -1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict2]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict3]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict0-render_variant_limit-set an invalid value for `render_variant_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict1-render_variant_limit-set an invalid value for `render_variant_limit`: True]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict2-render_variant_limit-set an invalid value for `render_variant_limit`: 0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict3-runaway_limit-set an invalid value for `runaway_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict4-runaway_limit-set an invalid value for `runaway_limit`: -1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict0-set an invalid value for `render_variant_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict1-set an invalid value for `runaway_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures/config/inheritance_a/nested/blah.sql-test/fixtures-result0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures-test/fixtures/config/inheritance_a-result1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/linter/discovery_test.py::test__linter__path_from_paths__dot",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
      "id": "test/rules/cp01_rust_dispatch_test.py::test__cp01_dispatch__engages_rust_only_when_enabled",
      "pytest": "skipped",
      "calls": {},
@@ -2255,13 +3161,13 @@
     }
    ],
    "counts": {
-    "nodes": 114,
-    "agree": 114,
-    "pass": 114,
+    "nodes": 121,
+    "agree": 121,
+    "pass": 121,
     "fail": 0,
-    "python_internal": 14,
-    "asserts": 226,
-    "not_reproduced": 0
+    "python_internal": 143,
+    "asserts": 250,
+    "not_reproduced": 6
    },
    "errors": []
   },
@@ -2404,6 +3310,54 @@
      "errors": []
     },
     {
+     "id": "test/core/config/fluffconfig_test.py::test__config__nested_config_tests",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "nested",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 6,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "unknown_templater",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 3,
+     "not_reproduced": 2,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "empty_templater",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 3,
+     "not_reproduced": 2,
+     "errors": []
+    },
+    {
      "id": "test/core/config/fluffconfig_test.py::test__config__glob_exclude_config_tests",
      "pytest": "passed",
      "trace": "pass",
@@ -2432,6 +3386,38 @@
       }
      ],
      "asserts": 5,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__rules_set_to_none",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "rules_none",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 3,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__rules_group_with_exclude",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "group_exclude",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
      "not_reproduced": 0,
      "errors": []
     },
@@ -2465,6 +3451,38 @@
      ],
      "asserts": 1,
      "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__invalid_prefer_quoted_keyword_style",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "invalid_style",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 5,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__api__immutable_config",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "parse",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 2,
      "errors": []
     },
     {
@@ -4426,6 +5444,800 @@
      "errors": []
     },
     {
+     "id": "test/core/config/fluffconfig_test.py::test__config__from_strings",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[raw-RawTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[jinja-JinjaTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[python-PythonTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[placeholder-PlaceholderTemplater-False]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__get_section",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__get",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__from_kwargs",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__from_string",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__deprecated_max_line_length_is_applied",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:types:comma:line_position:leading\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:foo:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[--sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__config__warn_unknown_rule",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__process_inline_config",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__process_inline_config__malformed_equals_syntax",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test__process_raw_file_for_config[-- sqlfluff:max_line_length:25\\n-- sqlfluff:rules:LT05,LT06\\n-- sqlfluff:exclude_rules:LT01,LT02\\nSELECT 1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_path_glob_patterns",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_path_exact_files",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_path_no_matches",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_comma_separated",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_no_matches_fallback",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_skips_jinja_context",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_nested_structure",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_type_coercion",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_simple_keys_without_dots",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_all_sections",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_file_dir",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_from_string",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_file_f",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_file_missing_extra",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_with_config_dir",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_extra_config_dir",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_extra_config_tilde",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_nested",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_parent",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_placeholder_cfg",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-True-True-~/.config/sqlfluff-paths_checked0]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-False-False-~/.config/my/special/path/sqlfluff-paths_checked1]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-False-False-~/Library/Application Support/sqlfluff-paths_checked2]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-True-False-~/.config/my/special/path/sqlfluff-paths_checked3]",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "os.listdir",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_user_appdir_config",
+     "pytest": "passed",
+     "calls": {},
+     "mocks": [
+      "sqlfluff.core.config.loader.load_config_at_path",
+      "posixpath.exists"
+     ],
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_list_config",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-jinja]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-python]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-dbt]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml_invalid_syntax",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml_utf8_bom_hint",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__load_toml_non_table_rules",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__format_toml_parse_error_regex_location",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/loader_test.py::test__config__format_toml_parse_error_line_only_location",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_direct",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_precedence_same_file",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_max_line_length_migration",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_max_line_length_precedence",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_new_key_display",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[.sqlfluff-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[setup.cfg-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/pyproject.toml-`core:max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/custom.toml-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/Pyproject.TOML-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[<config string>-`max_line_length`]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_semicolon_newline_translation",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[false-forbid]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[true-allow]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict0-Found value 'foo' instead of a valid layout section]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict1-Only sections of the form `sqlfluff:layout:type:...` are valid]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict2-Expected a section]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict3-Found the following invalid keys: {'bar'}]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict4-Found the an unexpected section rather than value]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict0-set an invalid value for `implicit_indents`: 'invalid']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict1-set an invalid value for `implicit_indents`: 'true']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict2-set an invalid value for `implicit_indents`: 'REQUIRE']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict3-set an invalid value for `implicit_indents`: '']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict4-set an invalid value for `implicit_indents`: 123]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict2]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict3]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict4]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict0-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict1-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict2-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict3-25]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict0-set an invalid value for `max_parse_depth`: 'invalid']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict1-set an invalid value for `max_parse_depth`: True]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict2-set an invalid value for `max_parse_depth`: -1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict0-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict1-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict2-0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict3-2500]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict0-set an invalid value for `max_parse_nodes`: 'invalid']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict1-set an invalid value for `max_parse_nodes`: True]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict2-set an invalid value for `max_parse_nodes`: -1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict2]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict3]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict0-render_variant_limit-set an invalid value for `render_variant_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict1-render_variant_limit-set an invalid value for `render_variant_limit`: True]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict2-render_variant_limit-set an invalid value for `render_variant_limit`: 0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict3-runaway_limit-set an invalid value for `runaway_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict4-runaway_limit-set an invalid value for `runaway_limit`: -1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict0-set an invalid value for `render_variant_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict1-set an invalid value for `runaway_limit`: 'lots']",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures/config/inheritance_a/nested/blah.sql-test/fixtures-result0]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures-test/fixtures/config/inheritance_a-result1]",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
+     "id": "test/core/linter/discovery_test.py::test__linter__path_from_paths__dot",
+     "pytest": "passed",
+     "calls": {},
+     "errors": []
+    },
+    {
      "id": "test/rules/cp01_rust_dispatch_test.py::test__cp01_dispatch__engages_rust_only_when_enabled",
      "pytest": "passed",
      "calls": {
@@ -4555,13 +6367,13 @@
     }
    ],
    "counts": {
-    "nodes": 114,
-    "agree": 114,
-    "pass": 113,
+    "nodes": 121,
+    "agree": 121,
+    "pass": 120,
     "fail": 1,
-    "python_internal": 14,
-    "asserts": 226,
-    "not_reproduced": 0
+    "python_internal": 143,
+    "asserts": 250,
+    "not_reproduced": 6
    },
    "errors": []
   }

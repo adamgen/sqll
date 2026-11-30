@@ -28,5 +28,14 @@ reason.
 
 | Node | Assert | Reason |
 |---|---|---|
+| `test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]` | `L107` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object of the config, which no CLI command shows. |
+| `test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]` | `L108` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object in the internal config dictionary, which no CLI command shows. |
+| `test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]` | `L107` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object of the config, which no CLI command shows. |
+| `test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]` | `L108` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object in the internal config dictionary, which no CLI command shows. |
+| `test/core/config/fluffconfig_test.py::test__api__immutable_config` | `L429` | It reads the dialect of the FluffConfig object before the simple-API parse. No CLI command shows a config object; the trace proves that the .sqlfluff file of the case gives the same config (dialect ansi). |
+| `test/core/config/fluffconfig_test.py::test__api__immutable_config` | `L433` | It reads the dialect of the same FluffConfig object after the parse (the inline config of the SQL must not change the object). No CLI command shows a config object, and a CLI run reads its config again for each command. |
 
-No row yet.
+The 6 rows are of T9 (convert the config tests; goal: the 140 nodes of
+`config` and `config_fixtures` are black-box cases or excluded with a
+class). Each case of these 3 nodes still runs: the error of the templater
+name (exit code and message), and the parse tree of the simple-API parse.

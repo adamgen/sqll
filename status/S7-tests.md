@@ -16,11 +16,11 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
   for each file when one command lints and generates code) supports Jinja
   if kept; each other Jinja case is in a known-failure list with its
   reason)).
-- State: in work. 12 of the 22 tasks of S7 (CLI and config parity: the sqlfluff
+- State: in work. 13 of the 22 tasks of S7 (CLI and config parity: the sqlfluff
   CLI, config, and Python rule tests as black-box cases; sqll passes 100% of
   the converted cases; cases that need the Jinja templater move to the Jinja
-  templater stone) are done, and 1 is in review. These 12 tasks are merged (the
-  last on 2026-11-20, PR #112):
+  templater stone) are done, and 1 is in review. These 13 tasks are merged (the
+  last on 2026-11-21, PR #115):
   - T1 (design record, scope inventory, and status files; goal: the scope
     (643 nodes), the design, and the 4 decisions are recorded and tested).
   - T2 (case format, case runner, and pilot cases; goal: one case format
@@ -50,12 +50,14 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
     #110.
   - T22 (convert the rule tests, part 3; goal: each other rule node, not Rust
     dispatch, is a black-box case or is excluded with a class), PR #112.
+  - T19 (trace oracle and case runner, extension 4; goal: the trace oracle
+    maps and proves each config call of the config nodes that a CLI command
+    shows, and fails closed on each other call), PR #115.
 
-  T19 (trace oracle and case runner, extension 4; goal: the trace oracle maps
-  and proves each config call of the config nodes that a CLI command shows,
-  and fails closed on each other call) is in review (PR #115). The other 9
-  tasks are not started. The table "S7-tests tasks" gives each task
-  with its goal, in the order of the plan.
+  T9 (convert the config tests; goal: the 140 nodes of `config` and
+  `config_fixtures` are black-box cases or excluded with a class) is in review
+  (PR #PRNUM). The other 8 tasks are not started. The table "S7-tests tasks"
+  gives each task with its goal, in the order of the plan.
 - The S7 test conversion needs only S1 (binary test harness: run the
   sqlfluff test fixtures through a binary, not through function calls;
   sqlfluff passes 100% of the cases through the harness, and the results
@@ -143,8 +145,8 @@ The rows of the table are in the order of the plan.
 | T18 | Convert the rule tests, part 3, the Jinja rule nodes: `std_JJ01_test.py` (5), `std_LT01_jinja_alignment_test.py` (8), the 2 `templated_*` nodes of `std_ST12_test.py`, and the 2 `test__cli__command__fix_templated` nodes of `std_roundtrip_test.py`; with the maps that they need: the extra keys of the config model (the Jinja context and delimiters, the keys of a layout type) and a config file in a temporary folder of a CLI call in the sqlfluff root | Each rule node that needs the Jinja templater is a black-box case marked for the Jinja templater stone | Done (PR #109) |
 | T22 | Convert the rule tests, part 3: the 5 other rule nodes that the oracle refuses (`test_improper_configs_are_rejected[rule_config_dict7]` and 4 `test__rules__std_AL09_CP02_RF06` nodes), with the 2 maps that they need: the `capitalisation_policy` of functions (a key that the default config does not have), and a fix run whose violations are not those of a lint run | Each other rule node, not Rust dispatch, is a black-box case or is excluded with a class | Done (PR #112) |
 | T8 | Rust dispatch tests (cp01, cp03, cp04): classification and conversion; with the maps that the nodes need: an error of `FluffConfig.from_string` that the CLI shows, a mock or spy node as `python-internal`, and a case that sets each key of the `sqlfluff-rs` layer | Each Rust dispatch node is converted or excluded by decision 3 | Done (PR #110) |
-| T19 | Trace oracle and case runner, extension 4: the config calls of the `config` and `config_fixtures` nodes (FluffConfig loaders and errors) that a CLI command shows | The trace oracle maps and proves each config call of the config nodes that a CLI command shows, and fails closed on each other call | In review (PR #115) |
-| T9 | Convert the config tests: the config fixture tests (users of `test/fixtures/config`) and the other config tests (`test/core/config`); it needs the maps of T19 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class | Not started |
+| T19 | Trace oracle and case runner, extension 4: the config calls of the `config` and `config_fixtures` nodes (FluffConfig loaders and errors) that a CLI command shows | The trace oracle maps and proves each config call of the config nodes that a CLI command shows, and fails closed on each other call | Done (PR #115) |
+| T9 | Convert the config tests: the config fixture tests (users of `test/fixtures/config`) and the other config tests (`test/core/config`); it needs the maps of T19 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class | In review (PR #PRNUM) |
 | T20 | Trace oracle and case runner, extension 5: the sqlfluff CLI commands that a `cli` node runs without `CliRunner.invoke` (`Command.main`, `get_config`) | The trace oracle maps and proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and fails closed on each other call | Not started |
 | T21 | Trace oracle and case runner, extension 6: the other calls of the `cli` nodes that the oracle refuses: Linter path calls with options, `CliRunner.invoke` arguments that the trace cannot read, paths in the sqlfluff root and in a temporary folder in one call, a config file in a temporary folder, and programs | The trace oracle maps and proves the other calls of the CLI nodes, and fails closed on each other call | Not started |
 | T10 | Convert the CLI tests, part 1: commands, arguments, and exit codes | The CLI nodes of commands, arguments, and exit codes are black-box cases | Not started |
@@ -1134,19 +1136,165 @@ same column for each node. The columns are those of "Plan data (T17)".
   main `c2c70f3`): 20 compared, slower 0, faster 0, same 19, not valid in
   both 1 (sqruff `fix/ansi/large`: warmup timeout in both).
 
+## Config tests (T9)
+
+T9 (convert the config tests; goal: the 140 nodes of `config` and
+`config_fixtures` are black-box cases or excluded with a class) of S7 (CLI
+and config parity: the sqlfluff CLI, config, and Python rule tests as
+black-box cases; sqll passes 100% of the converted cases; cases that need the
+Jinja templater move to the Jinja templater stone) converts 7 nodes and
+excludes 129 nodes. Thus each of the 140 nodes is converted or excluded with
+a class, and no node of the 2 groups is not converted yet. It uses the maps
+of T19 (trace oracle and case runner, extension 4; goal: the trace oracle
+maps and proves each config call of the config nodes that a CLI command
+shows, and fails closed on each other call), PR #115, and the older maps. No
+change to the trace oracle, the case runner, or a tool.
+
+| Source file | Group | Nodes | Converted | Excluded (`python-internal`) | Goal of T9 |
+|---|---|---|---|---|---|
+| `core/config/fluffconfig_test.py` | `config` | 36 | 11 (7 in T9; 2 of T2, 2 of T19) | 25 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+| `core/config/ini_test.py` | `config` | 4 | 0 | 4 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+| `core/config/loader_test.py` | `config` | 39 | 0 | 39 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+| `core/config/validate_test.py` | `config` | 58 | 0 | 58 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+| `core/helpers/file_test.py` | `config_fixtures` | 2 | 0 | 2 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+| `core/linter/discovery_test.py` | `config_fixtures` | 1 | 0 | 1 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+| Total | | 140 | 11 | 129 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class |
+
+- Data: a trace (`trace-nodes`, then `oracle.map_call` on each traced call)
+  of the 136 nodes that were not converted, with sqlfluff and with
+  `sqlfluff[rs]`, on 2026-11-30. Each node passed in each trace, and the 2
+  traces give the same column for each node: each call maps 7, no traced
+  call 129, untraced 0, refused 0 (the plan data of T19).
+- Converted (7 nodes, 7 cases, each a `cli` case; the map of each):
+  - `test__config__nested_config_tests`: a Linter path call with a config
+    from overrides (T16), `lint -f json --dialect ansi --exclude-rules CP02
+    test/fixtures/config/inheritance_b`. The source compares the file names
+    with Windows separators (`nested\\example.sql`), so on Linux its 6
+    asserts do not run. Each check gives what its assert says for the file of
+    the assert (the `file` key of a violation check), and the trace output
+    has these violations. These checks are stronger than the source run on
+    Linux; the case file gives the reason.
+  - `test__config__rules_set_to_none` and
+    `test__config__rules_group_with_exclude`: the Linter path map (T3),
+    `lint -f json <file>` in the sqlfluff root; the CLI reads the config files
+    of the fixture folder.
+  - `test__config__templater_selection[afefhlsakufe-None-True]` and
+    `[-None-True]`: the error of a FluffConfig construction (T19), `lint -`
+    in a temporary folder with the `.sqlfluff` file of the overrides: exit
+    code 2 and `Error loading config: Requested templater '<name>' which is
+    not currently available. ...` on stdout.
+  - `test__config__invalid_prefer_quoted_keyword_style`: an error call of
+    `RuleSet.get_rulepack` (T17), `lint -` in a temporary folder with the
+    `.sqlfluff` file of the config: exit code 2, and on stderr the `User
+    Error` and each of the 4 texts of the asserts.
+  - `test__api__immutable_config`: the simple-API parse with a config
+    (T19), `parse -f json -` in a temporary folder with the `.sqlfluff` file
+    of the config model; the check is the parse tree that the call returned.
+- Asserts: the 7 nodes have 24 asserts. A check cites each of 18. The other
+  6 are rows of
+  [s7-tests-not-reproduced.md](../docs/decisions/s7-tests-not-reproduced.md)
+  (the first rows of the record), each with its reason:
+  - L107 and L108 of the 2 `templater_selection` error nodes: they are in the
+    branch of a templater that exists, which does not run for these
+    parameters, and they compare the class of the templater object.
+  - L429 and L433 of `test__api__immutable_config`: they read the dialect of
+    the FluffConfig object before and after the parse. No CLI command shows a
+    config object. The case of the node has no citing check (an empty
+    `asserts` map); `test_each_recorded_node_has_an_asserts_map` permits
+    an empty map only for this node, and only because the record has each
+    assert of the source test.
+- Jinja: no converted node needs Jinja (the rule of T18: Jinja tags in the
+  SQL, or Jinja delimiters in the config). The `.sqlfluff` file of
+  `test__api__immutable_config` has a Jinja context value of the fixture
+  file, and its SQL has no Jinja tag; S7 keeps it (`needs_jinja: false`). The
+  `s11_jinja` count stays 16.
+- Excluded (129 nodes, `exclusions.yml`, each with its node id, the class
+  `python-internal`, and a reason of one line for each test function):
+  fluffconfig_test.py 25, ini_test.py 4, loader_test.py 39, validate_test.py
+  58, helpers/file_test.py 2, linter/discovery_test.py 1. Each reads a
+  FluffConfig object or calls a loader, validate, or path function of
+  sqlfluff in Python. The trace oracle checks the class: each node passes
+  with each tool and has no traced call (5 of them patch with
+  `unittest.mock`: the 4 `test__config__get_user_config_dir_path` nodes and
+  `test__config__load_user_appdir_config`; they have no Linter call). No node
+  is `needs-python-runtime` or `environment`: no node needs a Python plugin
+  or a condition that the harness cannot make. The nodes that use the Jinja
+  templater in Python (for example
+  `test__config__templater_selection[jinja-JinjaTemplater-False]` and
+  `test__config__toml_ini_context_equivalence[jinja]`) are also
+  `python-internal`: they call no CLI command.
+- Results: sqlfluff and `sqlfluff[rs]` pass each of the 11 converted config
+  nodes, and each agrees with its trace with each tool. sqruff fails the 7
+  new nodes with `unsupported: sqlfluff CLI command 'lint'` (6) or `'parse'`
+  (1): the cases have no sqruff translation. These are 7 new lines of
+  `known_failures/sqruff.txt`, each with its reason.
+- Harness tests: the recorded counts change (`test_s7_tests_harness.py`,
+  `test_s7_tests_ci.py`, `test_s7_tests_oracle.py`); a new check gives 0
+  nodes that are not converted for the 2 groups; the oracle tests check the
+  6 rows and the 129 `python-internal` nodes, and use the recorded record as
+  the default record (the test trees of the maps get a record with no row,
+  as before). No test is skipped or deleted.
+- The other nodes of the recorded result before T9, and their traces, do
+  not change: `report.json` and the traces add only the 7 converted nodes
+  and the 129 excluded nodes.
+- Speed: SPEEDTEXT
+
+### Plan data (T20)
+
+The plan data of T20 (trace oracle and case runner, extension 5; goal: the
+trace oracle maps and proves the CLI calls of the CLI nodes that do not use
+`CliRunner.invoke`, and fails closed on each other call). A trace with the
+oracle of T19 (`trace-nodes`, then `oracle.map_call` on each traced call), on
+2026-11-30, of the 285 `cli` nodes that are not converted, with sqlfluff and
+with `sqlfluff[rs]`. The columns are those of "Plan data (T17)". The 2
+traces give the same column for each node. With sqlfluff, each of the 285
+nodes passed; with `sqlfluff[rs]`, 279 passed and 6 failed (5 nodes of the
+column "each call maps" and 1 refused node: the CP01 description of
+`use_rust_rules`, as `test__cli__command_directed`; they will be known
+failures of sqlfluff-rs).
+
+| Group | Nodes | Each call maps | No traced call | Untraced | Refused |
+|---|---|---|---|---|---|
+| `cli` | 285 | 197 | 55 | 5 | 33 |
+
+- For T20 (23 nodes): 21 refused nodes with an untraced CLI command
+  (`Command.main` and `get_config`): 13 `test__cli__command_lint_nocolor`
+  nodes, which also call `Linter.lint_paths` with options, and 8 nodes
+  with `CliRunner.invoke` arguments that the trace cannot read (7
+  `test__cli__fix_error_handling_behavior` nodes and
+  `formatters_test.py::test__cli__fix_no_corrupt_file_contents`). Also the
+  2 untraced nodes with only an untraced `get_config`
+  (`test_cli_get_default_config`, `test_cli_get_config_color_override`).
+  These are the 23 nodes of T20 in the plan data of T17.
+- For T21 (trace oracle and case runner, extension 6; goal: the trace
+  oracle maps and proves the other calls of the CLI nodes, and fails closed
+  on each other call): the other 12 refused nodes: 8
+  `test__cli__command_lint_serialize_multiple_files[outfile-*]` (paths in
+  the sqlfluff root and a temporary folder in one call), 2 nodes that start
+  a new Python process, 1 config file in a temporary folder
+  (`test__cli__command_invalid_pyproject_toml_user_error`), and 1 input file
+  that is not UTF-8 (`test_encoding[utf-32-utf-32]`). In the plan data of
+  T17 this was 14 nodes: the map of T18 for a config file in a temporary
+  folder now maps 2 of them.
+- The other 3 untraced nodes have an untraced Linter render and parse
+  (`python-internal` candidates).
+- The trace wrote the 4 ignored files of limit 9 of the design record in the
+  submodule; they were removed before the next run, and
+  `scripts/check-submodule` gave exit code 0.
+
 ## Recorded results
 
-The recorded results of T19 (trace oracle and case runner, extension 4; goal:
-the trace oracle maps and proves each config call of the config nodes that a
-CLI command shows, and fails closed on each other call) of S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as
+The recorded results of T9 (convert the config tests; goal: the 140 nodes of
+`config` and `config_fixtures` are black-box cases or excluded with a class) of
+S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as
 black-box cases; sqll passes 100% of the converted cases; cases that need the
 Jinja templater move to the Jinja templater stone):
 [report.json](../results/S7-tests/report.json),
 [summary.json](../results/S7-tests/summary.json),
 [oracle.json](../results/S7-tests/oracle.json) with the traces, and
 [known_failures/](../results/S7-tests/known_failures/). The counts: in scope
-643, converted 114, excluded 108, not yet converted 421. The converted nodes:
-`cli` 8, `rules` 102, `config` 4. 16 converted nodes need Jinja and move to
+643, converted 121, excluded 237, not yet converted 285. The converted nodes:
+`cli` 8, `rules` 102, `config` 11. 16 converted nodes need Jinja and move to
 S11 (Jinja templater: the last stone; decision of the human owner
 (2026-11-07): do not write a Jinja engine in sqll; decide with data how sqll
 supports Jinja; sqll passes 100% of the Jinja cases that the decision keeps,
@@ -1160,20 +1308,21 @@ reason): the 13 nodes of T18 (see "Rule tests, part 3, the Jinja rule nodes
 `std_test.py::test__rules__std_file[JJ01-heavy_templating.sql-violations16]`,
 and `std_LT02_oscillation_test.py::test_rules_std_LT02_loop_comma_no_oscillation`.
 The report counts them as `needs_jinja` (16) and gives their result as
-`s11_jinja`, apart from the parity of S7. The excluded nodes: 14
+`s11_jinja`, apart from the parity of S7. The excluded nodes: 143
 `python-internal`, 2 `needs-python-runtime`, 92 `engine-comparison`, 0
 `environment`. The `rules` group: 208 nodes, converted 102, excluded 106, not
-yet converted 0.
+yet converted 0. The `config` and `config_fixtures` groups: 140 nodes,
+converted 11, excluded 129, not yet converted 0.
 
-Parity of the 98 converted nodes that S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as
+Parity of the 105 converted nodes that S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as
 black-box cases; sqll passes 100% of the converted cases; cases that need the
 Jinja templater move to the Jinja templater stone) keeps (nodes):
 
 | Tool | Nodes | Passed | Failed | Error |
 |---|---|---|---|---|
-| sqlfluff | 98 | 98 | 0 | 0 |
-| sqlfluff-rs | 98 | 97 | 1 | 0 |
-| sqruff | 98 | 8 | 90 | 0 |
+| sqlfluff | 105 | 105 | 0 | 0 |
+| sqlfluff-rs | 105 | 104 | 1 | 0 |
+| sqruff | 105 | 8 | 97 | 0 |
 
 Result of the 16 converted nodes that need Jinja (`s11_jinja`, nodes): sqlfluff
 16 of 16 pass, sqlfluff-rs 16 of 16 pass, sqruff 0 of 16 pass (each fails with
@@ -1183,8 +1332,8 @@ Result of the 16 converted nodes that need Jinja (`s11_jinja`, nodes): sqlfluff
 - sqlfluff-rs: `test__cli__command_directed` fails. With
   `use_rust_rules`, the CP01 description is "Keywords must be consistent."
   and not "Keywords must be consistently upper case.".
-- sqruff: 88 nodes fail with `unsupported: <item>`: 69 CLI nodes with no
-  sqruff translation of the command (59 of them rule nodes and 4 config
+- sqruff: 95 nodes fail with `unsupported: <item>`: 76 CLI nodes with no
+  sqruff translation of the command (59 of them rule nodes and 11 config
   nodes: the cases of the trace oracle maps), 18 `rule all`, and 1 output
   fields.
   2 translated CLI nodes fail on the output: `test__cli__command_directed`
@@ -1201,29 +1350,32 @@ Jinja templater move to the Jinja templater stone) keeps (passed/nodes):
 | Suite | In scope | Converted | Excluded | sqlfluff | sqlfluff-rs | sqruff |
 |---|---|---|---|---|---|---|
 | `s7_rules` | 208 | 102 | 106 | 86/86 | 86/86 | 8/86 |
-| `s7_config` | 140 | 4 | 0 | 4/4 | 4/4 | 0/4 |
+| `s7_config` | 140 | 11 | 129 | 11/11 | 11/11 | 0/11 |
 | `s7_cli` | 295 | 8 | 2 | 8/8 | 7/8 | 0/8 |
 
 Trace oracle (`results/S7-tests/oracle.json`):
 
 | Tool | Nodes | Agree | Pass | Fail | Asserts | Not reproduced | `python-internal` |
 |---|---|---|---|---|---|---|---|
-| sqlfluff | 114 | 114 | 114 | 0 | 226 | 0 | 14 |
-| sqlfluff-rs | 114 | 114 | 113 | 1 | 226 | 0 | 14 |
+| sqlfluff | 121 | 121 | 121 | 0 | 250 | 6 | 143 |
+| sqlfluff-rs | 121 | 121 | 120 | 1 | 250 | 6 | 143 |
 
-- Each of the 114 converted nodes agrees with its trace, with sqlfluff and
+- Each of the 121 converted nodes agrees with its trace, with sqlfluff and
   with `sqlfluff[rs]`. The 1 sqlfluff-rs failure is
   `test__cli__command_directed`: the pytest node fails too.
-- Each of the 226 asserts of the converted source tests has a check that
-  cites it. No case uses a row of
-  [s7-tests-not-reproduced.md](../docs/decisions/s7-tests-not-reproduced.md).
-- The 14 `python-internal` nodes pass the class check with each tool. With
+- Each of the 250 asserts of the converted source tests has a check that
+  cites it, but 6: a row of
+  [s7-tests-not-reproduced.md](../docs/decisions/s7-tests-not-reproduced.md)
+  has each of these 6 asserts of 3 config nodes of T9 (see "Config tests
+  (T9)").
+- The 143 `python-internal` nodes pass the class check with each tool. With
   sqlfluff, the 9 mock and spy nodes of T8 (Rust dispatch tests cp01, cp03,
   cp04: classification and conversion; goal: each Rust dispatch node is
   converted or excluded by decision 3) skip (no Rust parser); with
   `sqlfluff[rs]` they pass.
-- The nodes of the recorded result before T19, and their traces, do not
-  change: T19 adds 2 nodes (see "Trace oracle, extension 4 (T19)").
+- The nodes of the recorded result before T9, and their traces, do not
+  change: T9 adds 7 converted nodes and 129 `python-internal` nodes (see
+  "Config tests (T9)").
 
 Known failures (nodes):
 
@@ -1231,4 +1383,4 @@ Known failures (nodes):
 |---|---|---|
 | sqlfluff | 0 | sqlfluff passes each converted node |
 | sqlfluff-rs | 1 | `test__cli__command_directed`: with `use_rust_rules`, the CP01 description is different; the pytest node fails with `--rust` too |
-| sqruff | 106 | 104 `unsupported: <item>`: 84 CLI nodes with no sqruff translation of the command, 19 `rule all`, 1 output fields. 2 translated CLI nodes fail on the output: `test__cli__command_directed` (the lint output is on stderr) and `test__cli__command_dialect` (exit code 1, not 2). 16 of the 106 need Jinja and move to S11 (Jinja templater: the last stone; decision of the human owner (2026-11-07): do not write a Jinja engine in sqll; decide with data how sqll supports Jinja; sqll passes 100% of the Jinja cases that the decision keeps, and S8 (code generation: types of query parameters and result columns as JSON Schema; the JSON Schema output is valid and correct for each parameter style, code made from the schema by one existing tool compiles, and the harness shows one parse for each file when one command lints and generates code) supports Jinja if kept; each other Jinja case is in a known-failure list with its reason): the 13 Jinja nodes of T18 (convert the rule tests, part 3, the Jinja rule nodes; goal: each rule node that needs the Jinja templater is a black-box case marked for the Jinja templater stone), `test__rules__std_LT04_unparseable`, `test__rules__std_file[JJ01-heavy_templating.sql-violations16]`, and `test_rules_std_LT02_loop_comma_no_oscillation` |
+| sqruff | 113 | 111 `unsupported: <item>`: 91 CLI nodes with no sqruff translation of the command, 19 `rule all`, 1 output fields. 2 translated CLI nodes fail on the output: `test__cli__command_directed` (the lint output is on stderr) and `test__cli__command_dialect` (exit code 1, not 2). 16 of the 113 need Jinja and move to S11 (Jinja templater: the last stone; decision of the human owner (2026-11-07): do not write a Jinja engine in sqll; decide with data how sqll supports Jinja; sqll passes 100% of the Jinja cases that the decision keeps, and S8 (code generation: types of query parameters and result columns as JSON Schema; the JSON Schema output is valid and correct for each parameter style, code made from the schema by one existing tool compiles, and the harness shows one parse for each file when one command lints and generates code) supports Jinja if kept; each other Jinja case is in a known-failure list with its reason): the 13 Jinja nodes of T18 (convert the rule tests, part 3, the Jinja rule nodes; goal: each rule node that needs the Jinja templater is a black-box case marked for the Jinja templater stone), `test__rules__std_LT04_unparseable`, `test__rules__std_file[JJ01-heavy_templating.sql-violations16]`, and `test_rules_std_LT02_loop_comma_no_oscillation` |

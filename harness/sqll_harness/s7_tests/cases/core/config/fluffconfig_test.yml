@@ -106,3 +106,199 @@ nodes:
           stderr:
             contains:
               - "User Error: No dialect was specified. You must configure a dialect or specify one on the command line using --dialect after the command."
+  # T9 (convert the config tests; goal: the 140 nodes of config and
+  # config_fixtures are black-box cases or excluded with a class) of S7 (CLI
+  # and config parity: the sqlfluff CLI, config, and Python rule tests as
+  # black-box cases; sqll passes 100% of the converted cases; cases that need
+  # the Jinja templater move to the Jinja templater stone) converts the 7
+  # other nodes of this file whose calls the trace oracle maps. Each other
+  # node of this file reads a FluffConfig object or calls a path function in
+  # Python and is python-internal (exclusions.yml).
+  #
+  # Linter(config=FluffConfig(overrides=...)).lint_path(folder): a Linter path
+  # call with a config from overrides only, so the overrides are lint options.
+  # The CLI reads the config files of each folder, as FluffConfig.from_path
+  # does. The source compares the file names with Windows separators
+  # ("nested\\example.sql"), so on Linux its asserts do not run. Each check
+  # gives what its assert says for the file of the assert, and the trace
+  # output has these violations: the checks are stronger than the source run
+  # on Linux.
+  - node: test/core/config/fluffconfig_test.py::test__config__nested_config_tests
+    asserts:
+      L68: ["nested:violations[0]"]
+      L70: ["nested:violations[1]"]
+      L73: ["nested:violations[2]"]
+      L82: ["nested:violations[3]"]
+      L84: ["nested:violations[4]"]
+      L86: ["nested:violations[5]"]
+    cases:
+      - name: nested
+        run: cli
+        argv: [lint, -f, json, --dialect, ansi, --exclude-rules, CP02, test/fixtures/config/inheritance_b]
+        checks:
+          exit_code: 1
+          violations:
+            - file: test/fixtures/config/inheritance_b/nested/example.sql
+              select: {code: CP01, start_line_no: 1, start_line_pos: 4}
+              min_count: 1
+            - file: test/fixtures/config/inheritance_b/nested/example.sql
+              select: {code: LT02, start_line_no: 1, start_line_pos: 1}
+              min_count: 1
+            - file: test/fixtures/config/inheritance_b/nested/example.sql
+              select: {code: CP02}
+              count: 0
+            - file: test/fixtures/config/inheritance_b/example.sql
+              select: {code: CP01, start_line_no: 1, start_line_pos: 4}
+              min_count: 1
+            - file: test/fixtures/config/inheritance_b/example.sql
+              select: {code: CP02}
+              count: 0
+            - file: test/fixtures/config/inheritance_b/example.sql
+              select: {code: LT02}
+              count: 0
+  # FluffConfig(overrides={"dialect": "ansi", "templater": NAME}) with a
+  # templater name that does not exist: the error map of a FluffConfig
+  # construction (T19). The CLI loads the .sqlfluff file with
+  # FluffConfig.from_root and gives the same error first. The asserts L107
+  # and L108 are in the branch of the templaters that exist: they do not run
+  # for these parameters, and they read the templater object of the config.
+  # The not-reproduced record has them.
+  - node: test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]
+    asserts:
+      L103:raises: ["unknown_templater:exit_code", "unknown_templater:stdout.contains[0]"]
+    cases:
+      - name: unknown_templater
+        run: cli
+        argv: [lint, "-"]
+        cwd: tmp
+        files:
+          .sqlfluff: "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+        stdin: ""
+        checks:
+          exit_code: 2
+          stdout:
+            contains:
+              - "Error loading config: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder\n"
+  - node: test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]
+    asserts:
+      L103:raises: ["empty_templater:exit_code", "empty_templater:stdout.contains[0]"]
+    cases:
+      - name: empty_templater
+        run: cli
+        argv: [lint, "-"]
+        cwd: tmp
+        files:
+          .sqlfluff: "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+        stdin: ""
+        checks:
+          exit_code: 2
+          stdout:
+            contains:
+              - "Error loading config: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder\n"
+  # Linter(config=FluffConfig.from_path(folder)).lint_path(file): the Linter
+  # path map. The CLI reads the config files of the fixture folder.
+  - node: test/core/config/fluffconfig_test.py::test__config__rules_set_to_none
+    asserts:
+      L156: ["rules_none:violations[0]"]
+      L157: ["rules_none:violations[1]"]
+      L158: ["rules_none:violations[2]"]
+    cases:
+      - name: rules_none
+        run: cli
+        argv: [lint, -f, json, test/fixtures/config/rules_set_to_none/test.sql]
+        checks:
+          exit_code: 1
+          violations:
+            - select: {code: LT13, start_line_no: 1, start_line_pos: 1}
+              min_count: 1
+            - select: {code: AM04, start_line_no: 12, start_line_pos: 8}
+              min_count: 1
+            - select: {code: CP01, start_line_no: 12, start_line_pos: 10}
+              min_count: 1
+  - node: test/core/config/fluffconfig_test.py::test__config__rules_group_with_exclude
+    asserts:
+      L169: ["group_exclude:violations[0]"]
+      L170: ["group_exclude:violations[1]"]
+    cases:
+      - name: group_exclude
+        run: cli
+        argv: [lint, -f, json, test/fixtures/config/rules_group_with_exclude/test.sql]
+        checks:
+          exit_code: 1
+          violations:
+            - select: {code: CP01, start_line_no: 15, start_line_pos: 1}
+              min_count: 1
+            - select: {code: LT04}
+              count: 0
+  # Linter(config=FluffConfig(configs=...)).get_rulepack() raises: the error
+  # map of T17. The CLI loads the .sqlfluff file of the config model and
+  # gives the same error of RuleSet.get_rulepack first, as a user error.
+  - node: test/core/config/fluffconfig_test.py::test__config__invalid_prefer_quoted_keyword_style
+    asserts:
+      L268:raises: ["invalid_style:exit_code", "invalid_style:stderr.contains[0]"]
+      L271: ["invalid_style:stderr.contains[1]"]
+      L272: ["invalid_style:stderr.contains[2]"]
+      L273: ["invalid_style:stderr.contains[3]"]
+      L274: ["invalid_style:stderr.contains[4]"]
+    cases:
+      - name: invalid_style
+        run: cli
+        argv: [lint, "-"]
+        cwd: tmp
+        files:
+          .sqlfluff: "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+        stdin: ""
+        checks:
+          exit_code: 2
+          stderr:
+            contains:
+              - "User Error: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration."
+              - prefer_quoted_keyword_style
+              - square_brackets
+              - double_quotes
+              - backticks
+  # sqlfluff.parse(sql, config=FluffConfig.from_path(file)): the simple-API
+  # parse map of T19. The .sqlfluff file is the config model of the config
+  # (the fixture file sets the dialect and a Jinja context value; the SQL has
+  # no Jinja tag, so the node does not need Jinja). The tree of the CLI run
+  # is the tree that the call returned. The 2 asserts read the dialect of the
+  # config object before and after the call; no CLI command shows that
+  # object, so the not-reproduced record has them.
+  - node: test/core/config/fluffconfig_test.py::test__api__immutable_config
+    asserts: {}
+    cases:
+      - name: parse
+        run: cli
+        argv: [parse, -f, json, "-"]
+        cwd: tmp
+        files:
+          .sqlfluff: "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+        stdin: "-- sqlfluff:dialect: postgres\nSELECT * FROM table1\n"
+        checks:
+          exit_code: 0
+          stdout:
+            json:
+              - filepath: stdin
+                segments:
+                  file:
+                    - inline_comment: "-- sqlfluff:dialect: postgres"
+                    - newline: "\n"
+                    - statement:
+                        select_statement:
+                          select_clause:
+                            keyword: SELECT
+                            whitespace: " "
+                            select_clause_element:
+                              wildcard_expression:
+                                wildcard_identifier:
+                                  star: "*"
+                          whitespace: " "
+                          from_clause:
+                            keyword: FROM
+                            whitespace: " "
+                            from_expression:
+                              from_expression_element:
+                                table_expression:
+                                  table_reference:
+                                    naked_identifier: table1
+                    - newline: "\n"
