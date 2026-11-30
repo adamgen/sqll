@@ -261,9 +261,19 @@ run the S7 suites.
   in a copy of FILE with the same name, in a new folder that is not a case
   folder (`runner.layered_config`): in `[tool.sqlfluff.core]` of a
   `pyproject.toml` file (TOML), else in `[sqlfluff]` (INI). FILE must exist
-  and have no layer key, so the layer changes no setting of the case, as
-  `force_rust` in the trace oracle. Another form of `--config` (`--config=`,
-  2 options, no file) and an input with a layer key are an `error`. One exception
+  and have no layer key. FILE must also have no key that ends with `_path`
+  or `_dir` in a sqlfluff section: sqlfluff reads the value of such a key as
+  a path from the folder of its config file
+  (`sqlfluff.core.config.file`), so the copy in another folder gives
+  another value (proof with the sqlfluff binary, review of T20: `library_path
+  = lib` in `d/x.cfg` gives `<folder>/d/lib`, and the copy in `e/` gives
+  `lib`). The runner reads the copy again: it must be FILE with only the 2
+  layer keys added. Thus the layer and the other folder change no setting of
+  the case, as `force_rust` in the trace oracle. Another form of `--config`
+  (`--config=`, 2 options, no file), a FILE that the runner cannot read (not
+  INI, or a value at a table of `tool.sqlfluff.core`), a FILE with such a
+  path key, a copy that is not FILE with only the layer, and an input with a
+  layer key are an `error`. One exception
   (T8: Rust dispatch tests cp01, cp03, cp04, classification and
   conversion): if the `.sqlfluff` file of a `cwd: tmp` case sets each key of
   the layer in its `[sqlfluff]` section, the run gets no layer. The trace
@@ -658,7 +668,9 @@ with the original sqlfluff tests. T3 made it.
     run (the lint command has 2); the oracle maps the call only if the run
     has a `get_config` call, gives no exception, and each config of the run
     is the config of the call: each value (`_configs`), the overrides,
-    `extra_config_path`, and `ignore_local_config`. The outputs of the case
+    `extra_config_path`, and `ignore_local_config`. The compare is exact
+    (the JSON text of the 2 configs with their keys in order): True is not
+    1, and 1 is not 1.0, which are equal in Python. The outputs of the case
     are those of that run. Proof node:
     `commands_test.py::test_cli_get_default_config` (`lint --config
     test/fixtures/config/toml/pyproject.toml --ignore-local-config -`:
@@ -827,9 +839,14 @@ with the original sqlfluff tests. T3 made it.
   option or stdin of the `get_config` case, `NO_COLOR`, a stdin, or no
   `SystemExit` of the command call, another config, argv, or exception of
   the CLI run, no `get_config` call in it, no CLI run, a `get_config` call
-  that raised or has another argument, and a `python-internal` node with a
-  command or `get_config` call. `test_s7_tests_runner.py` tests the layer in
-  a copy of the `--config` file of a case and each refused form.
+  that raised or has another argument, a config of the CLI run with a value
+  of another type (1, not True) or with another structure of the keys, and a
+  `python-internal` node with a command or `get_config` call.
+  `test_s7_tests_runner.py` tests the layer in a copy of the `--config` file
+  of a case, each refused form, each refused file (6 files with a path key,
+  a file that is not INI, a `[sqlfluff]` line that is the text of a value,
+  and a value at a table of `tool.sqlfluff.core`), and 2 files with a path
+  key of another tool, which get the layer.
 
 ### Config model
 

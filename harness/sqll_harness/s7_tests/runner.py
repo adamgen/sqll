@@ -54,6 +54,11 @@ CONFIG_COMMANDS = frozenset({"lint", "fix", "format", "parse", "render"})
 # The suffixes of the default sql_file_exts of sqlfluff (.sql, .sql.j2, .dml,
 # .ddl).
 SQL_SUFFIXES = frozenset({".sql", ".j2", ".dml", ".ddl"})
+# sqlfluff reads the value of a config key that ends with one of these as a
+# path from the folder of its config file (sqlfluff.core.config.file,
+# RESOLVE_PATH_SUFFIXES; each key of COMMA_SEPARATED_PATH_KEYS ends with
+# "_path" too). A copy of the file in another folder gives another path.
+PATH_KEY_SUFFIXES = ("_path", "_dir")
 REASON_LIMIT = 400
 
 
@@ -420,34 +425,104 @@ def _config_file(argv: list[str], cwd: Path) -> Path | None:
     return cwd / argv[index]
 
 
+def _toml_path_keys(config: dict[str, Any], prefix: str = "") -> list[str]:
+    """The keys of a TOML config (joined with ":") that sqlfluff reads as a
+    path from the folder of the config file (PATH_KEY_SUFFIXES)."""
+    out = []
+    for key, value in config.items():
+        if isinstance(value, dict):
+            out += _toml_path_keys(value, f"{prefix}{key}:")
+        if key.lower().endswith(PATH_KEY_SUFFIXES):
+            out.append(prefix + key)
+    return out
+
+
+def _ini_sections(text: str, source: Path) -> dict[str, dict[str, str]]:
+    """The sections of an INI config file with their keys, as sqlfluff reads
+    them (sqlfluff.core.config.ini: only "=", no interpolation, and the case
+    of the keys stays)."""
+    parser = configparser.ConfigParser(delimiters="=", interpolation=None)
+    parser.optionxform = str  # keep the case of the keys
+    try:
+        parser.read_string(text)
+    except configparser.Error as exc:
+        reason = " ".join(str(exc).split())
+        raise RustConfigConflict(
+            f"the runner cannot read the --config file {source} as INI"
+            f" ({type(exc).__name__}: {reason}); the sqlfluff-rs layer needs"
+            " --config"
+        ) from exc
+    return {name: dict(parser[name]) for name in parser.sections()}
+
+
+def _refuse_path_keys(source: Path, keys: list[str]) -> None:
+    if keys:
+        raise RustConfigConflict(
+            f"the --config file {source} of the case has the keys {sorted(keys)},"
+            " which sqlfluff reads as paths from the folder of the file; the"
+            " sqlfluff-rs layer goes in a copy of the file in another folder"
+        )
+
+
 def layered_config(source: Path, folder: Path) -> Path:
     """A copy of the --config file of a case with the sqlfluff-rs layer (T20),
     in folder, with the same name. sqlfluff reads a file named pyproject.toml
     as TOML ([tool.sqlfluff.core]) and each other file as INI ([sqlfluff]).
-    _check_rust_inputs checked that the file has no key of the layer: thus
-    the layer changes no setting of the case, as the layer of force_rust in
-    the trace oracle, which goes under each test config."""
+    _check_rust_inputs checked that the file has no key of the layer, and a
+    file with a key that sqlfluff reads as a path from the folder of the
+    file (PATH_KEY_SUFFIXES) is refused here: thus the layer and the other
+    folder change no setting of the case, as the layer of force_rust in the
+    trace oracle, which goes under each test config. RustConfigConflict also
+    for a file that the runner cannot read, and for a copy that is not the
+    file with only the layer added."""
     text = source.read_bytes().decode("utf8")
     out = folder / source.name
+    layer = RUST_CONFIG["core"]
     if source.name == CONFIG_NAME:
         data = tomllib.loads(text)
-        core = data.setdefault("tool", {}).setdefault("sqlfluff", {})
-        core = core.setdefault("core", {})
-        core.update(RUST_CONFIG["core"])
+        tables = [data]
+        for name in ("tool", "sqlfluff", "core"):
+            table = tables[-1].setdefault(name, {})
+            if not isinstance(table, dict):
+                raise RustConfigConflict(
+                    f"the --config file {source} of the case has a value, not a"
+                    f" table, at {name!r} of tool.sqlfluff.core; the sqlfluff-rs"
+                    " layer goes in that table"
+                )
+            tables.append(table)
+        _refuse_path_keys(source, _toml_path_keys(tables[2]))
+        tables[3].update(layer)
         out.write_text(tomli_w.dumps(data), encoding="utf8")
         return out
-    lines = [f"{key} = {value}" for key, value in RUST_CONFIG["core"].items()]
+    before = _ini_sections(text, source)
+    _refuse_path_keys(
+        source,
+        [
+            f"{section}:{key}"
+            for section, keys in before.items()
+            if section == "sqlfluff" or section.startswith("sqlfluff:")
+            for key in keys
+            if any(p.lower().endswith(PATH_KEY_SUFFIXES) for p in key.split("."))
+        ],
+    )
+    lines = [f"{key} = {value}" for key, value in layer.items()]
     rows = text.splitlines()
     heads = [i for i, row in enumerate(rows) if row.strip() == "[sqlfluff]"]
-    if len(heads) > 1:
-        raise RustConfigConflict(
-            f"the --config file {source} has 2 [sqlfluff] sections"
-        )
     if heads:
         rows[heads[0] + 1 : heads[0] + 1] = lines
     else:
         rows += ["", "[sqlfluff]", *lines]
-    out.write_text("\n".join(rows) + "\n", encoding="utf8")
+    layered = "\n".join(rows) + "\n"
+    # The copy must be the file with only the layer added (for example, a
+    # [sqlfluff] line that is the text of a value is not the section).
+    want = {name: dict(keys) for name, keys in before.items()}
+    want.setdefault("sqlfluff", {}).update({k: str(v) for k, v in layer.items()})
+    if _ini_sections(layered, source) != want:
+        raise RustConfigConflict(
+            "the runner cannot add the sqlfluff-rs layer to the [sqlfluff]"
+            f" section of the --config file {source}"
+        )
+    out.write_text(layered, encoding="utf8")
     return out
 
 

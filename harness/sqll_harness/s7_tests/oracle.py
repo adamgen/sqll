@@ -1020,21 +1020,28 @@ def get_config_argv(inputs: dict[str, Any]) -> list[str]:
     return ["lint", *options, "-"]
 
 
-def _config_differences(got: dict[str, Any], want: dict[str, Any]) -> list[str]:
-    """The keys (joined with ":") whose values are different."""
+def _config_text(config: Any) -> str:
+    """A config as a text with its keys in order. 2 configs are the same only
+    if their texts are the same: thus True is not 1, and 1 is not 1.0 (in
+    Python they are equal)."""
+    return json.dumps(config, sort_keys=True)
 
-    def leaves(value: Any, prefix: str = "") -> dict[str, Any]:
+
+def _config_differences(got: dict[str, Any], want: dict[str, Any]) -> list[str]:
+    """The keys (joined with ":") whose values are different (_config_text).
+    The list can be empty for 2 configs that are not the same (2 keys with
+    ":" that give the same joined key)."""
+
+    def leaves(value: Any, prefix: str = "") -> dict[str, str]:
         if isinstance(value, dict) and value:
-            out: dict[str, Any] = {}
+            out: dict[str, str] = {}
             for key, item in value.items():
                 out.update(leaves(item, f"{prefix}{key}:"))
             return out
-        return {prefix.rstrip(":"): value}
+        return {prefix.rstrip(":"): _config_text(value)}
 
     left, right = leaves(got), leaves(want)
-    return sorted(
-        k for k in set(left) | set(right) if left.get(k, ...) != right.get(k, ...)
-    )
+    return sorted(k for k in set(left) | set(right) if left.get(k) != right.get(k))
 
 
 def _config(call: dict[str, Any]) -> list[Mapped]:
@@ -1072,8 +1079,8 @@ def _config(call: dict[str, Any]) -> list[Mapped]:
     if not configs:
         raise OracleError("the CLI run of the get_config call has no get_config call")
     for i, config in enumerate(configs):
-        different = _config_differences(config, call["outputs"])
-        if different:
+        if _config_text(config) != _config_text(call["outputs"]):
+            different = _config_differences(config, call["outputs"])
             raise OracleError(
                 f"get_config call {i} of the CLI run gives another config than the"
                 f" call of the node: the keys {different[:10]} are different"

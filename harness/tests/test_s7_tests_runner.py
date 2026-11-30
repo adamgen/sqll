@@ -434,6 +434,18 @@ def test_sqlfluff_rs_layer_in_the_config_file_of_the_case(tmp_path, name, text, 
             {"x.cfg": "[sqlfluff]\nuse_rust_rules=0\n"},
         ),
         (["lint", "--config", "x.cfg", "-"], {"x.cfg": "[sqlfluff]\n[sqlfluff]\n"}),
+        # A file that is not INI, and a [sqlfluff] line that is the text of a
+        # value: the copy would not be the file with only the layer added.
+        (["lint", "--config", "x.cfg", "-"], {"x.cfg": "nocolor = True\n"}),
+        (
+            ["lint", "--config", "x.cfg", "-"],
+            {"x.cfg": "[sqlfluff:rules]\na = 1\n  [sqlfluff]\n"},
+        ),
+        # A TOML file with a value at a table of tool.sqlfluff.core.
+        (
+            ["lint", "--config", "pyproject.toml", "-"],
+            {"pyproject.toml": "[tool]\nsqlfluff = 1\n"},
+        ),
     ],
 )
 def test_sqlfluff_rs_layer_in_the_config_file_fails_closed(tmp_path, argv, files):
@@ -443,6 +455,89 @@ def test_sqlfluff_rs_layer_in_the_config_file_fails_closed(tmp_path, argv, files
     out = runner.run_case(run, case)
     assert out.status == ERROR, out
     assert out.reason.startswith("RustConfigConflict: ")
+
+
+# sqlfluff reads the value of a key that ends with "_path" or "_dir" as a path
+# from the folder of its config file (sqlfluff.core.config.file). The copy of
+# the --config file is in another folder: such a file is an error, also with
+# an absolute path and in the Jinja context section.
+@pytest.mark.parametrize(
+    ("name", "text", "keys"),
+    [
+        (
+            "x.cfg",
+            "[sqlfluff:templater:jinja]\nlibrary_path = lib\n",
+            "['sqlfluff:templater:jinja:library_path']",
+        ),
+        (
+            "x.cfg",
+            "[sqlfluff]\nnocolor = True\n[sqlfluff:templater:jinja]\n"
+            "Load_Macros_From_Path = a,b\n[sqlfluff:templater:dbt]\n"
+            "project_dir = /abs\n",
+            "['sqlfluff:templater:dbt:project_dir',"
+            " 'sqlfluff:templater:jinja:Load_Macros_From_Path']",
+        ),
+        (
+            "x.cfg",
+            "[sqlfluff:templater:jinja:context]\na.my_dir = x\n",
+            "['sqlfluff:templater:jinja:context:a.my_dir']",
+        ),
+        (
+            "x.cfg",
+            "[DEFAULT]\nsome_path = x\n[sqlfluff]\nnocolor = True\n",
+            "['sqlfluff:some_path']",
+        ),
+        (
+            "pyproject.toml",
+            '[tool.sqlfluff.templater.jinja]\nlibrary_path = "lib"\n',
+            "['templater:jinja:library_path']",
+        ),
+        (
+            "pyproject.toml",
+            '[tool.sqlfluff.core]\nnocolor = true\n"x_DIR" = "d"\n',
+            "['core:x_DIR']",
+        ),
+    ],
+)
+def test_sqlfluff_rs_layer_refuses_a_path_key_of_the_config_file(
+    tmp_path, name, text, keys
+):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.layer_file = tmp_path / "layer.toml"
+    case = cli_case(argv=["lint", "--config", name, "-"], cwd="tmp", files={name: text})
+    out = runner.run_case(run, case)
+    assert out.status == ERROR, out
+    assert out.reason.startswith("RustConfigConflict: the --config file ")
+    assert f" of the case has the keys {keys}, which sqlfluff reads as paths" in (
+        out.reason
+    )
+    # The other tools get the file of the case: no layer and no copy.
+    assert runner.run_case(fake_run(tmp_path), case) == CaseOutcome("c", PASS)
+
+
+# A key with that end in a section that sqlfluff does not read is not a path
+# of sqlfluff: the case gets the layer.
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("tox.ini", "[tool:pytest]\ncache_dir = x\n\n[sqlfluff]\nnocolor = True\n"),
+        ("pyproject.toml", '[tool.other]\ncache_dir = "x"\n'),
+    ],
+)
+def test_sqlfluff_rs_layer_with_a_path_key_of_another_tool(tmp_path, name, text):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.binary.write_text(CONFIG_SCRIPT)
+    run.layer_file = tmp_path / "layer.toml"
+    case = cli_case(
+        argv=["lint", "--config", name, "-"],
+        cwd="tmp",
+        files={name: text},
+        checks={
+            "exit_code": 0,
+            "stdout": {"contains": [f"file={name}\n", "use_rust_parser = "]},
+        },
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
 
 
 RUST_KEYS = "[sqlfluff]\ndialect=ansi\nuse_rust_parser=False\nuse_rust_rules=True\n"

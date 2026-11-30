@@ -16,11 +16,12 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
   for each file when one command lints and generates code) supports Jinja
   if kept; each other Jinja case is in a known-failure list with its
   reason)).
-- State: in work. 14 of the 22 tasks of S7 (CLI and config parity: the sqlfluff
+- State: in work. 15 of the 22 tasks of S7 (CLI and config parity: the sqlfluff
   CLI, config, and Python rule tests as black-box cases; sqll passes 100% of
   the converted cases; cases that need the Jinja templater move to the Jinja
-  templater stone) are done, and 1 is in review. These 14 tasks are merged (the
-  last on 2026-11-30, PR #120):
+  templater stone) are done. This file gives the state on main: the last of
+  these 15 tasks, T20, is done with the merge of PR #124 (the 14 tasks before
+  it are merged, the last on 2026-11-30, PR #120):
   - T1 (design record, scope inventory, and status files; goal: the scope
     (643 nodes), the design, and the 4 decisions are recorded and tested).
   - T2 (case format, case runner, and pilot cases; goal: one case format
@@ -55,11 +56,11 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
     shows, and fails closed on each other call), PR #115.
   - T9 (convert the config tests; goal: the 140 nodes of `config` and
     `config_fixtures` are black-box cases or excluded with a class), PR #120.
+  - T20 (trace oracle and case runner, extension 5; goal: the trace oracle
+    maps and proves the CLI calls of the CLI nodes that do not use
+    `CliRunner.invoke`, and fails closed on each other call), PR #124.
 
-  T20 (trace oracle and case runner, extension 5; goal: the trace oracle maps
-  and proves the CLI calls of the CLI nodes that do not use
-  `CliRunner.invoke`, and fails closed on each other call) is in review
-  (PR #124). The other 7 tasks are not started. The table "S7-tests tasks"
+  The other 7 tasks are not started. The table "S7-tests tasks"
   gives each task with its goal, in the order of the plan.
 - The S7 test conversion needs only S1 (binary test harness: run the
   sqlfluff test fixtures through a binary, not through function calls;
@@ -150,7 +151,7 @@ The rows of the table are in the order of the plan.
 | T8 | Rust dispatch tests (cp01, cp03, cp04): classification and conversion; with the maps that the nodes need: an error of `FluffConfig.from_string` that the CLI shows, a mock or spy node as `python-internal`, and a case that sets each key of the `sqlfluff-rs` layer | Each Rust dispatch node is converted or excluded by decision 3 | Done (PR #110) |
 | T19 | Trace oracle and case runner, extension 4: the config calls of the `config` and `config_fixtures` nodes (FluffConfig loaders and errors) that a CLI command shows | The trace oracle maps and proves each config call of the config nodes that a CLI command shows, and fails closed on each other call | Done (PR #115) |
 | T9 | Convert the config tests: the config fixture tests (users of `test/fixtures/config`) and the other config tests (`test/core/config`); it needs the maps of T19 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class | Done (PR #120) |
-| T20 | Trace oracle and case runner, extension 5: the sqlfluff CLI commands that a `cli` node runs without `CliRunner.invoke` (`Command.main`, `get_config`) | The trace oracle maps and proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and fails closed on each other call | In review (PR #124) |
+| T20 | Trace oracle and case runner, extension 5: the sqlfluff CLI commands that a `cli` node runs without `CliRunner.invoke` (`Command.main`, `get_config`) | The trace oracle maps and proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and fails closed on each other call | Done (PR #124) |
 | T21 | Trace oracle and case runner, extension 6: the other calls of the `cli` nodes that the oracle refuses: Linter path calls with options, `CliRunner.invoke` arguments that the trace cannot read, paths in the sqlfluff root and in a temporary folder in one call, a config file in a temporary folder, and programs | The trace oracle maps and proves the other calls of the CLI nodes, and fails closed on each other call | Not started |
 | T10 | Convert the CLI tests, part 1: commands, arguments, and exit codes | The CLI nodes of commands, arguments, and exit codes are black-box cases | Not started |
 | T11 | Convert the CLI tests, part 2: output formats and serialization | The CLI nodes of output formats are black-box cases | Not started |
@@ -1329,12 +1330,17 @@ Jinja templater stone). The design record gives each map and its limits
     config of each `get_config` call of the run (the lint command has 2);
     the oracle maps the call only if each config of the run is the config of
     the call (the values, the overrides, `extra_config_path`, and
-    `ignore_local_config`).
+    `ignore_local_config`; an exact compare of the JSON text, so True is not
+    1).
   - Case runner: `sqlfluff-rs` gets its layer for a case that gives
     `--config FILE` in a copy of FILE with the 2 layer keys
     (`runner.layered_config`; TOML for `pyproject.toml`, else INI). Before
     T20 such a case was an `error` (`RustConfigConflict`). FILE must exist and
-    must have no layer key.
+    must have no layer key. FILE must also have no key that ends with `_path`
+    or `_dir` in a sqlfluff section: sqlfluff reads such a value as a path
+    from the folder of its config file, so the copy in another folder gives
+    another value (see "Review of T20"). The runner reads the copy again: it
+    must be FILE with only the 2 layer keys added.
 - Fail-closed checks (exit code 1 with a message): a command call with
   `args` that are not a list, `prog_name`, `complete_var`,
   `standalone_mode=False`, `windows_expand_args=False`, another argument of
@@ -1350,8 +1356,11 @@ Jinja templater stone). The design record gives each map and its limits
   `Command.main` or `get_config` call in another traced call than a CLI or
   command call (for example in a Linter call) is still an untraced call.
   For `sqlfluff-rs`, another form of `--config` (`--config=FILE`, 2
-  options, no file), a file that does not exist, and a layer key in the
-  file are an `error`.
+  options, no file), a file that does not exist, a layer key in the
+  file, a file that the runner cannot read (not INI, or a value at a table of
+  `tool.sqlfluff.core`), a key of a sqlfluff section that ends with `_path`
+  or `_dir`, and a copy that is not the file with only the layer are an
+  `error`.
 - Proof nodes (2):
   - `formatters_test.py::test__cli__fix_no_corrupt_file_contents[...]`
     (command map; case `fix`: `fix --force --dialect postgres
@@ -1383,9 +1392,11 @@ Jinja templater stone). The design record gives each map and its limits
   that map, 12 refused calls, and a stdout check of a command call) with
   each oracle tool, the oracle script on it (exit code 0, and exit code 1 for
   a changed input of each map, another config in the CLI run, and each
-  refused call), and 18 mutations of the recorded traces and cases of the 2
+  refused call), and 20 mutations of the recorded traces and cases of the 2
   proof nodes. `test_s7_tests_runner.py` tests the layer in a copy of the
-  `--config` file (4 files) and 6 refused forms. The tree node of T3
+  `--config` file (4 files), 9 refused forms and files, 6 refused files with
+  a path key, and 2 files with a path key of another tool (they get the
+  layer). The tree node of T3
   `test_untraced_cli` now runs its command in a Linter string call: a
   command call of a node is now a traced call, and the node still checks
   the untraced `Command.main` and `get_config`. The recorded counts change.
@@ -1407,6 +1418,65 @@ Jinja templater stone). The design record gives each map and its limits
   (sqlfluff `fix/ansi/medium` and `lint/ansi/large`, the same code: noise),
   same 17, not valid in both 1 (sqruff `fix/ansi/large`: warmup timeout in
   both).
+
+### Review of T20
+
+The review of the full diff of PR #124 by the author on 2026-11-30, before
+the independent review, for T20 (trace oracle and case runner, extension 5;
+goal: the trace oracle maps and proves the CLI calls of the CLI nodes that do
+not use `CliRunner.invoke`, and fails closed on each other call) of S7 (CLI
+and config parity: the sqlfluff CLI, config, and Python rule tests as
+black-box cases; sqll passes 100% of the converted cases; cases that need the
+Jinja templater move to the Jinja templater stone). It found 2 gaps. Each has
+a correction and harness tests that fail without the correction.
+
+- Merge of main: the branch has main `c6f3707` (PR #121 of the track core
+  (the track that does S3b and owns the shared core): the records of R1
+  (first usable release: a released, installable sqll binary that the human
+  owner can run on real SQL projects now, and a release process for each
+  later version)). The merge had no conflict and changes no path of the
+  track S7-tests.
+- Gap 1 (case runner, `runner.layered_config`): sqlfluff reads the value of
+  a config key that ends with `_path` or `_dir` as a path from the folder of
+  its config file (`sqlfluff.core.config.file`, `_resolve_paths_in_config`).
+  The runner gives `sqlfluff-rs` a copy of the `--config` file in another
+  folder, so such a key gets another value there, and the record said that
+  the layer changes no setting of the case. Data with the sqlfluff binary
+  (4.4.0): a file `d/x.cfg` with `library_path = lib` in
+  `[sqlfluff:templater:jinja]` and a folder `d/lib`; `lint --config d/x.cfg
+  -vv -` prints `library_path: <folder>/d/lib`, and the same file as
+  `e/x.cfg` prints `library_path: lib`. No converted case has such a file
+  (the proof node gives `test/fixtures/config/toml/pyproject.toml`, which has
+  no such key). Correction: a `--config` file with such a key in a sqlfluff
+  section is an `error` (`RustConfigConflict`, with the keys in the message),
+  also with an absolute path and in the Jinja context section; a key of
+  another tool in the same file is not a path of sqlfluff. The runner also
+  reads the INI copy again: it must be the file with only the 2 layer keys
+  added (for example, a `[sqlfluff]` line that is the text of a value is not
+  the section). A file that is not INI and a TOML file with a value at a
+  table of `tool.sqlfluff.core` are an `error` with a message, not an
+  exception of the run.
+- Gap 2 (oracle, `get_config` map): the compare of each config of the CLI
+  run with the config of the call used the Python `==` of the values of the
+  joined keys. Thus True and 1 were the same value, and 2 configs whose keys
+  with `:` give the same joined key were the same config. Correction: the
+  compare is exact (the JSON text of the 2 configs with their keys in order).
+  No recorded trace has such a difference.
+- Harness tests: `test_s7_tests_runner.py` has 6 refused files with a path
+  key (INI and TOML; a relative path, an absolute path, a list of paths, a
+  key of the `[DEFAULT]` section, a key with capital letters, and the Jinja
+  context section), 3 more refused files (not INI, a `[sqlfluff]` line that
+  is the text of a value, and a value at `tool.sqlfluff`), and 2 files with
+  a path key of another tool, which get the layer. `test_s7_tests_oracle.py`
+  has 2 more mutations of the recorded trace of the `get_config` proof node
+  (a value of another type, and another structure of the keys): exit code 1.
+  Without the corrections, 9 of the runner tests and the 2 oracle tests
+  fail. No test is skipped, weakened, or deleted.
+- The recorded results do not change: `report.json`, `oracle.json`, and
+  `summary.json` of a new run are the recorded files. The plan data does not
+  change: the oracle of this head on the 2 traces of "Plan data (T20)" gives
+  the same column and the same details for each of the 283 nodes (205, 53,
+  3, 25 with each tool).
 
 ### Plan data (T20)
 

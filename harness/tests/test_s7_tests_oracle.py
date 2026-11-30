@@ -1554,6 +1554,21 @@ def _other_verbose(trace):
     _call(trace, DEFAULT_CONFIG)["cli"]["configs"][1]["configs"]["core"]["verbose"] = 1
 
 
+def _other_type(trace):
+    # True and 1 are equal in Python; the configs are not the same.
+    core = _call(trace, DEFAULT_CONFIG)["cli"]["configs"][0]["configs"]["core"]
+    assert core["nocolor"] is True
+    core["nocolor"] = 1
+
+
+def _other_structure(trace):
+    # 2 configs that give the same joined keys ("a:b").
+    call = _call(trace, DEFAULT_CONFIG)
+    call["outputs"]["configs"]["a:b"] = 1
+    for config in call["cli"]["configs"]:
+        config["configs"]["a"] = {"b": 1}
+
+
 # T20: a command call with an input that the case cannot give (the trace marks
 # it), with no SystemExit, or with a stdout check; a get_config call whose CLI
 # run gives another config, runs another argv, has no get_config call, or is
@@ -1584,6 +1599,20 @@ UNMAPPED += [
         f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: get_config call 1 of"
         " the CLI run gives another config than the call of the node: the keys"
         " ['configs:core:verbose'] are different",
+    ),
+    (
+        "a get_config call whose CLI run gives a value of another type",
+        _other_type,
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: get_config call 0 of"
+        " the CLI run gives another config than the call of the node: the keys"
+        " ['configs:core:nocolor'] are different",
+    ),
+    (
+        "a get_config call whose CLI run gives another structure of the keys",
+        _other_structure,
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: get_config call 0 of"
+        " the CLI run gives another config than the call of the node: the keys"
+        " [] are different",
     ),
     (
         "a get_config call whose CLI run has another argv",
