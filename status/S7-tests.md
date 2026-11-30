@@ -1346,12 +1346,16 @@ Jinja templater stone). The design record gives each map and its limits
   `standalone_mode=False`, `windows_expand_args=False`, another argument of
   `Command.main`, the argument `-`, the environment variable `NO_COLOR`, a
   `unittest.mock` patch of the node, 2 temporary folders, paths in the
-  sqlfluff root with a temporary folder, a stdin, no `SystemExit`, or a
-  stdout or stderr check; a `get_config` call that raised (for example
-  `SystemExit` of an unknown dialect), in another folder, with a config
-  file in a temporary folder, with `require_dialect` True, with an argument
-  that no option gives, with no CLI run, or whose CLI run runs another argv,
-  raises, has no `get_config` call, or gives another config; a
+  sqlfluff root with a temporary folder, a config file in a temporary
+  folder with the sqlfluff root as the working folder, a stdin, no
+  `SystemExit`, or a stdout or stderr check; a `get_config` call that
+  raised (for example `SystemExit` of an unknown dialect), in another
+  folder, with a config file in a temporary folder or a config path that is
+  not a text, with `ignore_local_config` that is not a bool, with
+  `require_dialect` True, with an argument that no option gives (also a
+  `nocolor` that is not a bool), with a config that the trace could not
+  read, with no CLI run, or whose CLI run did not run, runs another argv or
+  stdin, raises, has no `get_config` call, or gives another config; a
   `python-internal` node with a command or `get_config` call. A
   `Command.main` or `get_config` call in another traced call than a CLI or
   command call (for example in a Linter call) is still an untraced call.
@@ -1359,8 +1363,8 @@ Jinja templater stone). The design record gives each map and its limits
   options, no file), a file that does not exist, a layer key in the
   file, a file that the runner cannot read (not INI, or a value at a table of
   `tool.sqlfluff.core`), a key of a sqlfluff section that ends with `_path`
-  or `_dir`, and a copy that is not the file with only the layer are an
-  `error`.
+  or `_dir`, a copy that is not the file with only the layer, and an output
+  that names the folder of the copy are an `error`.
 - Proof nodes (2):
   - `formatters_test.py::test__cli__fix_no_corrupt_file_contents[...]`
     (command map; case `fix`: `fix --force --dialect postgres
@@ -1389,14 +1393,14 @@ Jinja templater stone). The design record gives each map and its limits
   the assert `len(sql) == len(fixed)` of 2 parameters of the test, which no
   case check can cite.
 - Harness tests: `test_s7_tests_oracle.py` has a seventh test tree (5 nodes
-  that map, 12 refused calls, and a stdout check of a command call) with
+  that map, 23 refused calls, and a stdout check of a command call) with
   each oracle tool, the oracle script on it (exit code 0, and exit code 1 for
   a changed input of each map, another config in the CLI run, and each
-  refused call), and 20 mutations of the recorded traces and cases of the 2
+  refused call), and 24 mutations of the recorded traces and cases of the 2
   proof nodes. `test_s7_tests_runner.py` tests the layer in a copy of the
   `--config` file (4 files), 9 refused forms and files, 6 refused files with
-  a path key, and 2 files with a path key of another tool (they get the
-  layer). The tree node of T3
+  a path key, an output that names the copy (stdout and stderr), and 2 files
+  with a path key of another tool (they get the layer). The tree node of T3
   `test_untraced_cli` now runs its command in a Linter string call: a
   command call of a node is now a traced call, and the node still checks
   the untraced `Command.main` and `get_config`. The recorded counts change.
@@ -1496,6 +1500,83 @@ a correction and harness tests that fail without the correction.
   17, failure 0, not valid in both 1 (sqruff `fix/ansi/large`: warmup
   timeout in both). The corrections change only the S7 case runner and the
   S7 oracle: no tool code, adapter, bench code, or benchmark input changes.
+
+### Review of T20, round 2
+
+The second review of the full diff of PR #124 by the author on 2026-11-30,
+after the merge of main `c6f3707` and before the independent review, for T20
+(trace oracle and case runner, extension 5; goal: the trace oracle maps and
+proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and
+fails closed on each other call) of S7 (CLI and config parity: the sqlfluff
+CLI, config, and Python rule tests as black-box cases; sqll passes 100% of
+the converted cases; cases that need the Jinja templater move to the Jinja
+templater stone). It examined each new fail-closed check for a harness test
+that gives exit code 1 (an acceptance rule of the task). It found 1 gap of
+the case runner, 3 weak points of the `get_config` map, and checks with no
+test. Each has a correction or a test.
+
+- Gap (case runner): sqlfluff names its config file in some messages. Data
+  with the sqlfluff binary (4.4.0): a file `d/x.cfg` with `hanging_indents =
+  True` in `[sqlfluff:rules:L003]`; `lint --config d/x.cfg -` prints `Error
+  loading config: Config file '<folder>/d/x.cfg' set an outdated config
+  value rules:L003:hanging_indents.` (exit code 2), and the same file as
+  `e/x.cfg` prints `<folder>/e/x.cfg`. With `sqlfluff-rs`, the runner gives a
+  copy of the `--config` file in another folder, so the output named the
+  copy: a check of the path of the file of the case failed for `sqlfluff-rs`
+  only because of the copy (data with the 2 binaries through the runner, a
+  case with that file and a stdout check of `Config file '{tmp}/x.cfg' set
+  an outdated config value`: sqlfluff `pass`, `sqlfluff-rs` `fail`). Such a
+  failure could become a false line of a known-failure list. Correction: a
+  run whose stdout or stderr names the folder of the copy is an `error`
+  (`RustConfigConflict`) with a message; the same case now gives sqlfluff
+  `pass` and `sqlfluff-rs` `error`. No converted case has such an output
+  (the proof node of the `get_config` map passes with `sqlfluff-rs`). A later
+  task that needs such a case adds the map with its proof.
+- Weak point 1 (`get_config` map, the 2 option tables): a `nocolor` value
+  that is not a bool was looked up in the table of the flags. In Python, 1
+  is a key of a table with the key True, so `nocolor=1` gave `--nocolor`
+  (only the exact compare of the configs could then refuse the call), and a
+  value with no hash (a list) stopped the oracle with a `TypeError`, not
+  with a message. Correction: only a bool gives a flag; each other value is
+  refused with the message of an argument that no option gives.
+- Weak point 2 (oracle messages): a `get_config` call whose config the trace
+  could not read had the message "the trace has no CLI run", which was
+  false; and the message for another stdin of the CLI run did not give the
+  stdin. Correction: each case has its own, true message.
+- Weak point 3 (`trace-nodes`): the trace recorded the config of a
+  `get_config` call of the CLI run of a proof only if the call was not in
+  another scope of the trace. Each `get_config` call of the lint command is
+  outside such a scope, so the recorded traces do not change. Correction:
+  the trace records the config of each `get_config` call of that run, as the
+  design record says.
+- Tests for checks that had none: 11 nodes of the seventh test tree (a
+  command call with no `args`, `args` that are a text, `complete_var`,
+  `windows_expand_args=False`, another argument of `Command.main`, and a
+  config file in a temporary folder with the sqlfluff root as the working
+  folder; a `get_config` call with `ignore_local_config` None, a path
+  object as the config path, `nocolor=1`, `verbose=0`, and a list of rules):
+  each is refused with its message by the trace step and the oracle script
+  (exit code 1), with each oracle tool. 4 mutations of the recorded trace of
+  the `get_config` proof node (another stdin of the CLI run, a CLI run that
+  did not run, a config that the trace could not read, and a flag value
+  that is not a bool): exit code 1. 2 runner tests (an output that names the
+  copy, on stdout and on stderr; the other tools pass the same case). The
+  runner test of the layer now also checks that the copy is not in the
+  folder of the case (the fake binary printed its arguments before; now it
+  prints `where=outside`). On the oracle before the corrections, 4 of the
+  mutation tests fail (2 by the new messages, 1 by the false message, and 1
+  by the `TypeError`), and the 2 runner tests fail on the runner before the
+  correction. No test is skipped, weakened, or deleted.
+- The recorded results do not change: the traces of the 2 oracle tools,
+  `report.json`, `oracle.json`, and `summary.json` of a new run are the
+  recorded files (`cmp` of each file).
+- The plan data does not change: a new trace of the 283 `cli` nodes of "Plan
+  data (T20)" with the changed `trace-nodes` and oracle, with each tool
+  (sqlfluff: 283 passed; `sqlfluff[rs]`: 277 passed, 6 failed), gives the
+  same column and the same details for each node (205, 53, 3, 25 with each
+  tool). The trace wrote the 4 ignored files of limit 9 of the design record
+  in the submodule; they were removed, and `scripts/check-submodule` gave
+  exit code 0.
 
 ### Plan data (T20)
 

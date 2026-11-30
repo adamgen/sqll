@@ -228,7 +228,7 @@ def config_options(extra, ignore, kwargs: dict) -> list[str]:
     for key, value in kwargs.items():
         if key == "require_dialect" or value is None:
             continue
-        if key in GET_CONFIG_FLAGS and value in GET_CONFIG_FLAGS[key]:
+        if key in GET_CONFIG_FLAGS and type(value) is bool:
             options.append(GET_CONFIG_FLAGS[key][value])
         elif key == "verbose" and type(value) is int and value > 0:
             options.append("-" + "v" * value)
@@ -1094,7 +1094,8 @@ def install(tracer: Tracer, config_sig: inspect.Signature) -> None:
     @functools.wraps(get_config)
     def traced_config(*args, **kwargs):
         if tracer.active:
-            if tracer.active == [PROOF] and tracer.proof_configs is not None:
+            if tracer.proof_configs is not None:
+                # Each get_config call of the CLI run of a proof (config_proof).
                 config = get_config(*args, **kwargs)
                 tracer.proof_configs.append(config_record(config))
                 return config

@@ -1006,7 +1006,7 @@ def get_config_argv(inputs: dict[str, Any]) -> list[str]:
     for key, value in kwargs.items():
         if key == "require_dialect" or value is None:
             continue
-        if key in GET_CONFIG_FLAGS and value in GET_CONFIG_FLAGS[key]:
+        if key in GET_CONFIG_FLAGS and type(value) is bool:
             options.append(GET_CONFIG_FLAGS[key][value])
         elif key == "verbose" and type(value) is int and value > 0:
             options.append("-" + "v" * value)
@@ -1061,15 +1061,19 @@ def _config(call: dict[str, Any]) -> list[Mapped]:
     if inputs["cwd"] != ROOT_MARK:
         raise OracleError(f"a get_config call in the folder {inputs['cwd']}")
     argv = get_config_argv(inputs)
+    if "outputs" not in call:
+        reason = call.get("outputs_error", "the trace has no config of the call")
+        raise OracleError(f"the trace could not read the config of the call: {reason}")
     proof = call.get("cli")
-    if proof is None or "outputs" not in call:
+    if proof is None:
         reason = inputs.get("no_cli_input", "the trace has no CLI run")
         raise OracleError(f"the get_config call: {reason}")
     if "error" in proof:
         raise OracleError(f"the CLI run of the get_config call: {proof['error']}")
     if proof["argv"] != argv or proof["stdin"] != "":
         raise OracleError(
-            f"the trace ran {proof['argv']}, not the case {argv} of the map"
+            f"the trace ran {proof['argv']} with the stdin {proof['stdin']!r}, not"
+            f" the case {argv} of the map with an empty stdin"
         )
     if proof.get("exception"):
         raise OracleError(

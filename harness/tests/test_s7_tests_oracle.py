@@ -1618,7 +1618,8 @@ UNMAPPED += [
         "a get_config call whose CLI run has another argv",
         _config_proof(DEFAULT_CONFIG, argv=["lint", "-"]),
         f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the trace ran"
-        f" ['lint', '-'], not the case {_DEFAULT_ARGV} of the map",
+        f" ['lint', '-'] with the stdin '', not the case {_DEFAULT_ARGV} of the map"
+        " with an empty stdin",
     ),
     (
         "a get_config call whose CLI run has no get_config call",
@@ -1631,6 +1632,32 @@ UNMAPPED += [
         _config_proof(DEFAULT_CONFIG, exception="KeyError: 'x'"),
         f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the CLI run of the"
         " get_config call raised KeyError: 'x'",
+    ),
+    (
+        "a get_config call whose CLI run has another stdin",
+        _config_proof(DEFAULT_CONFIG, stdin="SELECT 1\n"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the trace ran"
+        f" {_DEFAULT_ARGV} with the stdin 'SELECT 1\\n', not the case"
+        f" {_DEFAULT_ARGV} of the map with an empty stdin",
+    ),
+    (
+        "a get_config call whose CLI run did not run",
+        _config_proof(DEFAULT_CONFIG, error="OSError: x"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the CLI run of the"
+        " get_config call: OSError: x",
+    ),
+    (
+        "a get_config call whose config the trace could not read",
+        lambda t: _call(t, DEFAULT_CONFIG).pop("outputs")
+        and _call(t, DEFAULT_CONFIG).update(outputs_error="TypeError: x"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the trace could not"
+        " read the config of the call: TypeError: x",
+    ),
+    (
+        "a get_config call with a flag value that is not a bool",
+        lambda t: _call(t, DEFAULT_CONFIG)["inputs"]["kwargs"].update(nocolor=[1]),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the get_config"
+        " argument nocolor=[1]: no lint option of the map gives it",
     ),
     (
         "a get_config call with no CLI run",
@@ -3820,6 +3847,7 @@ def test_the_oracle_script_on_the_maps_of_t19(tmp_path, monkeypatch, capsys):
 TREE_T20 = """
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -3932,6 +3960,59 @@ def test_config_tmp(tmp_path):
 def test_config_cwd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     get_config(None, False, nocolor=None, require_dialect=False)
+
+
+def test_command_no_args(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["sqlfluff"])
+    with pytest.raises(SystemExit):
+        version.main()
+
+
+def test_command_args_text():
+    with pytest.raises(SystemExit):
+        version.main("x")
+
+
+def test_command_complete_var():
+    with pytest.raises(SystemExit):
+        version.main([], complete_var="_S7_COMPLETE")
+
+
+def test_command_windows_expand_args():
+    with pytest.raises(SystemExit):
+        version.main([], windows_expand_args=False)
+
+
+def test_command_extra():
+    with pytest.raises(SystemExit):
+        version.main([], max_content_width=80)
+
+
+def test_command_root_config(tmp_path):
+    (tmp_path / ".sqlfluff").write_text("[sqlfluff]\\ndialect = ansi\\n")
+    (tmp_path / "b.sql").write_text(SQL)
+    with pytest.raises(SystemExit):
+        lint([str(tmp_path / "b.sql")])
+
+
+def test_config_ignore_none():
+    get_config(None, None, nocolor=None, require_dialect=False)
+
+
+def test_config_path_object():
+    get_config(Path("x.cfg"), False, nocolor=None, require_dialect=False)
+
+
+def test_config_flag_number():
+    get_config(None, False, nocolor=1, require_dialect=False)
+
+
+def test_config_verbose_zero():
+    get_config(None, False, nocolor=None, verbose=0, require_dialect=False)
+
+
+def test_config_rules_list():
+    get_config(None, False, nocolor=None, rules=["LT01"], require_dialect=False)
 """
 T20_SQL = "SELECT a from b\n"
 T20_X_CFG = "[sqlfluff]\nmax_line_length = 50\n"
@@ -3955,6 +4036,23 @@ T20_REFUSED = {
     " lint option of the map gives it",
     "test_config_tmp": "get_config extra_config_path='{tmp}/x.cfg'",
     "test_config_cwd": "a get_config call in the folder ",
+    "test_command_no_args": "Command.main with no args: the command reads sys.argv",
+    "test_command_args_text": "Command.main args of type str",
+    "test_command_complete_var": "Command.main complete_var='_S7_COMPLETE'",
+    "test_command_windows_expand_args": "Command.main windows_expand_args=False",
+    "test_command_extra": "Command.main arguments ['max_content_width']",
+    "test_command_root_config": "the temporary folder has the config or ignore"
+    " files ['.sqlfluff']; the case runs in the folder, the call did not, and the"
+    " trace has no run of the call in the folder",
+    "test_config_ignore_none": "get_config ignore_local_config=None",
+    "test_config_path_object": "the get_config call: extra_config_path of type"
+    " <class 'pathlib.",
+    "test_config_flag_number": "the get_config argument nocolor=1: no lint option"
+    " of the map gives it",
+    "test_config_verbose_zero": "the get_config argument verbose=0: no lint option"
+    " of the map gives it",
+    "test_config_rules_list": "the get_config argument rules=['LT01']: no lint"
+    " option of the map gives it",
 }
 
 

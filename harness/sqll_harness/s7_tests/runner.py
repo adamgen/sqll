@@ -544,6 +544,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             path.write_bytes(text.encode("utf8"))
         cwd = tmp if case.cwd == "tmp" else SQLFLUFF_ROOT
         argv = _substitute(case.sqruff if run.name == "sqruff" else case.argv, tmp)
+        copy_folder: Path | None = None
         if run.layer_file is not None and argv[0] in CONFIG_COMMANDS:
             if _check_rust_inputs(case, argv, cwd):
                 config = _config_file(argv, cwd)
@@ -552,10 +553,12 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
                 else:
                     # T20: the case gives --config; the layer goes in a copy
                     # of that file, in a folder that is not a case folder.
-                    folder = stack.enter_context(
-                        tempfile.TemporaryDirectory(prefix="sqll-s7-layer-")
+                    copy_folder = Path(
+                        stack.enter_context(
+                            tempfile.TemporaryDirectory(prefix="sqll-s7-layer-")
+                        )
                     )
-                    layered = layered_config(config, Path(folder))
+                    layered = layered_config(config, copy_folder)
                     argv = list(argv)
                     argv[argv.index("--config") + 1] = str(layered)
         proc = subprocess.run(
@@ -569,6 +572,17 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
         )
         stdout = proc.stdout.decode("utf8", "replace")
         stderr = proc.stderr.decode("utf8", "replace")
+        if copy_folder is not None:
+            # sqlfluff names its config file in some messages (for example
+            # "Config file '<path>' set an outdated config value"). With the
+            # copy, the output has another path than the output of the case.
+            for folder in {str(copy_folder), str(copy_folder.resolve())}:
+                if folder in stdout + stderr:
+                    raise RustConfigConflict(
+                        "the output names the copy of the --config file of the"
+                        " case, which has the sqlfluff-rs layer; the output of"
+                        " the case names the file of the case"
+                    )
         if case.cwd == "tmp":
             # The checks give the temporary folder as {tmp}, as the trace
             # oracle does.

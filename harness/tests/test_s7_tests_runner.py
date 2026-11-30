@@ -354,11 +354,23 @@ def test_sqlfluff_rs_layer_conflict_is_an_error(tmp_path, case):
 # and proves the CLI calls of the CLI nodes that do not use CliRunner.invoke,
 # and fails closed on each other call): a case that gives "--config FILE" gets
 # the sqlfluff-rs layer in a copy of FILE, in a folder that is not a case
-# folder. The binary prints the copy.
+# folder. The binary prints the name and the text of the copy, and "outside" if
+# the copy is not in the working folder (the folder of the case).
 CONFIG_SCRIPT = """#!/bin/sh
-printf 'arg=%s\\n' "$@"
 while [ $# -gt 0 ]; do
-  if [ "$1" = --config ]; then echo "file=$(basename "$2")"; cat "$2"; fi
+  if [ "$1" = --config ]; then
+    echo "file=$(basename "$2")"
+    case "$2" in "$PWD"/*) echo where=inside ;; /*) echo where=outside ;; esac
+    cat "$2"
+  fi
+  shift
+done
+"""
+# The binary prints the path of its --config file, as sqlfluff does in some
+# messages (for example "Config file '<path>' set an outdated config value").
+CONFIG_PATH_SCRIPT = """#!/bin/sh
+while [ $# -gt 0 ]; do
+  if [ "$1" = --config ]; then echo "Config file '$2' set a value" >&$FD; fi
   shift
 done
 """
@@ -390,7 +402,10 @@ def test_sqlfluff_rs_layer_in_the_config_file_of_the_case(tmp_path, name, text, 
         files={name: text},
         checks={
             "exit_code": 0,
-            "stdout": {"contains": [f"file={name}\n"], "not_contains": ["{tmp}"]},
+            "stdout": {
+                "contains": [f"file={name}\n", "where=outside\n"],
+                "not_contains": ["{tmp}"],
+            },
         },
     )
     assert runner.run_case(run, case) == CaseOutcome("c", PASS)
@@ -455,6 +470,40 @@ def test_sqlfluff_rs_layer_in_the_config_file_fails_closed(tmp_path, argv, files
     out = runner.run_case(run, case)
     assert out.status == ERROR, out
     assert out.reason.startswith("RustConfigConflict: ")
+
+
+# An output that names the copy of the --config file is an error: the output
+# of the case names the file of the case. The other tools get the file of the
+# case, and their output names it.
+@pytest.mark.parametrize("stream", [1, 2])
+def test_sqlfluff_rs_layer_refuses_an_output_with_the_path_of_the_copy(
+    tmp_path, stream
+):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.binary.write_text(CONFIG_PATH_SCRIPT)
+    run.env["FD"] = str(stream)
+    run.layer_file = tmp_path / "layer.toml"
+    name = ("stdout", "stderr")[stream - 1]
+    case = cli_case(
+        argv=["lint", "--config", "{tmp}/x.cfg", "-"],
+        cwd="tmp",
+        files={"x.cfg": "[sqlfluff]\nnocolor = True\n"},
+        checks={
+            "exit_code": 0,
+            name: {"equals": "Config file '{tmp}/x.cfg' set a value\n"},
+        },
+    )
+    out = runner.run_case(run, case)
+    assert out.status == ERROR, out
+    assert out.reason == (
+        "RustConfigConflict: the output names the copy of the --config file of the"
+        " case, which has the sqlfluff-rs layer; the output of the case names the"
+        " file of the case"
+    )
+    other = fake_run(tmp_path)
+    other.binary.write_text(CONFIG_PATH_SCRIPT)
+    other.env["FD"] = str(stream)
+    assert runner.run_case(other, case) == CaseOutcome("c", PASS)
 
 
 # sqlfluff reads the value of a key that ends with "_path" or "_dir" as a path
