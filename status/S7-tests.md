@@ -1477,6 +1477,25 @@ a correction and harness tests that fail without the correction.
   change: the oracle of this head on the 2 traces of "Plan data (T20)" gives
   the same column and the same details for each of the 283 nodes (205, 53,
   3, 25 with each tool).
+- Proof at the commit of the corrections, `efc980f` (this machine, machine
+  lock): `scripts/verify --s7`: 8 of 8 checks pass, `s7-run` 49.7 s,
+  `s7-oracle` 24.3 s (on the merge of main `8b2e46c`, before the
+  corrections: 47.3 s and 25.4 s; the corrections add no case and no traced
+  node, so the difference is noise). `scripts/verify --s6` (the suites of S6
+  (templater parity: sqll passes 100% of the placeholder and Python
+  format-string templater fixtures that do not need a Python runtime) use
+  the same runner and oracle): 9 of 9 checks pass, `s6-run` 12.2 s,
+  `s6-oracle` 5.3 s. `scripts/check-submodule`: exit code 0.
+- Speed (G3: sqll is faster than sqlfluff on each benchmark, not slower
+  than sqruff on any benchmark, and a change that makes a benchmark slower
+  gives the reason): `sqll-harness bench compare` of the base report of
+  T20 (`779ef01`) and a new full-profile report at `efc980f` (dialect ansi,
+  sqlfluff and sqruff; this machine, serial, machine lock): 20 compared,
+  slower 0, faster 2 (sqlfluff `fix/ansi/medium` and `lint/ansi/large`; the
+  tools and the bench code are the same, thus noise of the base run), same
+  17, failure 0, not valid in both 1 (sqruff `fix/ansi/large`: warmup
+  timeout in both). The corrections change only the S7 case runner and the
+  S7 oracle: no tool code, adapter, bench code, or benchmark input changes.
 
 ### Plan data (T20)
 
