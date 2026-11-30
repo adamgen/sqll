@@ -13,7 +13,8 @@ import pytest
 import yaml
 
 from sqll_harness.paths import REPO_ROOT, SQLFLUFF_ROOT
-from sqll_harness.s7_tests import caseformat
+from sqll_harness.s7_tests import caseformat, oracle
+from sqll_harness.s7_tests.asserts import find_asserts
 from sqll_harness.s7_tests.caseformat import CaseFormatError
 
 SCOPE = caseformat.load_scope()
@@ -614,6 +615,21 @@ def test_resolve_check(tmp_path):
 
 
 def test_each_recorded_node_has_an_asserts_map():
+    # An empty map is permitted only if the source test has asserts and the
+    # not-reproduced record has a row for each of them (T9, convert the config
+    # tests: test__api__immutable_config, whose 2 asserts read a FluffConfig
+    # object).
+    rows = {(r.node, r.assert_id) for r in oracle.load_not_reproduced().records}
+    empty = []
     for _, data in _raw_case_files():
         for node in data["nodes"]:
-            assert node["asserts"], node["node"]
+            assert isinstance(node["asserts"], dict), node["node"]
+            if node["asserts"]:
+                continue
+            found = {a.id for a in find_asserts(SQLFLUFF_ROOT, node["node"])}
+            assert found, node["node"]
+            assert {(node["node"], a) for a in found} <= rows, node["node"]
+            empty.append(node["node"])
+    assert empty == [
+        "test/core/config/fluffconfig_test.py::test__api__immutable_config"
+    ]

@@ -222,6 +222,323 @@
    "untraced": [],
    "processes": []
   },
+  "test/core/config/fluffconfig_test.py::test__config__nested_config_tests": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "linter",
+     "inputs": {
+      "method": "lint_path",
+      "paths": [
+       "test/fixtures/config/inheritance_b"
+      ],
+      "options": {},
+      "linter": {
+       "config": {
+        "method": "FluffConfig",
+        "args": {
+         "overrides": {
+          "exclude_rules": "CP02",
+          "dialect": "ansi"
+         }
+        }
+       }
+      },
+      "cwd": "{sqlfluff}",
+      "overrides": {
+       "values": {
+        "exclude_rules": "CP02",
+        "dialect": "ansi"
+       },
+       "extra_config_path": null,
+       "ignore_local_config": false,
+       "proof": []
+      }
+     },
+     "outputs": {
+      "records": [
+       {
+        "filepath": "test/fixtures/config/inheritance_b/example.sql",
+        "violations": [
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT01",
+          "description": "Expected only single space before 'SELeCT' keyword. Found '   '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 1,
+            "end_line_pos": 4,
+            "end_file_pos": 3
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 1,
+          "end_line_pos": 4,
+          "end_file_pos": 3
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 4,
+          "code": "CP01",
+          "description": "Keywords must be consistently upper case.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "SELECT",
+            "start_line_no": 1,
+            "start_line_pos": 4,
+            "start_file_pos": 3,
+            "end_line_no": 1,
+            "end_line_pos": 10,
+            "end_file_pos": 9
+           }
+          ],
+          "start_file_pos": 3,
+          "end_line_no": 1,
+          "end_line_pos": 10,
+          "end_file_pos": 9
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 10,
+          "code": "LT01",
+          "description": "Expected only single space before naked identifier. Found '  '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 10,
+            "start_file_pos": 9,
+            "end_line_no": 1,
+            "end_line_pos": 12,
+            "end_file_pos": 11
+           }
+          ],
+          "start_file_pos": 9,
+          "end_line_no": 1,
+          "end_line_pos": 12,
+          "end_file_pos": 11
+         }
+        ],
+        "statistics": {
+         "source_chars": 14,
+         "templated_chars": 14,
+         "segments": 13,
+         "raw_segments": 7
+        }
+       },
+       {
+        "filepath": "test/fixtures/config/inheritance_b/nested/example.sql",
+        "violations": [
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT01",
+          "description": "Expected only single space before 'SELeCT' keyword. Found '   '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 1,
+            "end_line_pos": 4,
+            "end_file_pos": 3
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 1,
+          "end_line_pos": 4,
+          "end_file_pos": 3
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT02",
+          "description": "First line should not be indented.",
+          "name": "layout.indent",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "delete",
+            "edit": "",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 1,
+            "end_line_pos": 4,
+            "end_file_pos": 3
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 1,
+          "end_line_pos": 4,
+          "end_file_pos": 3
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 4,
+          "code": "CP01",
+          "description": "Keywords must be consistently upper case.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "SELECT",
+            "start_line_no": 1,
+            "start_line_pos": 4,
+            "start_file_pos": 3,
+            "end_line_no": 1,
+            "end_line_pos": 10,
+            "end_file_pos": 9
+           }
+          ],
+          "start_file_pos": 3,
+          "end_line_no": 1,
+          "end_line_pos": 10,
+          "end_file_pos": 9
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 10,
+          "code": "LT01",
+          "description": "Expected only single space before naked identifier. Found '  '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 10,
+            "start_file_pos": 9,
+            "end_line_no": 1,
+            "end_line_pos": 12,
+            "end_file_pos": 11
+           }
+          ],
+          "start_file_pos": 9,
+          "end_line_no": 1,
+          "end_line_pos": 12,
+          "end_file_pos": 11
+         }
+        ],
+        "statistics": {
+         "source_chars": 14,
+         "templated_chars": 14,
+         "segments": 13,
+         "raw_segments": 7
+        }
+       }
+      ],
+      "exit_code": 1
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "error",
+     "error": "SQLFluffUserError: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder",
+     "inputs": {
+      "function": "FluffConfig",
+      "cli_input": {
+       "files": {
+        ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "-"
+      ],
+      "stdin": "",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+      },
+      "exit_code": 2,
+      "stdout": "Error loading config: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder\n",
+      "stderr": "",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+      },
+      "errors": [
+       {
+        "function": "FluffConfig.from_root",
+        "error": "SQLFluffUserError: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder"
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "error",
+     "error": "SQLFluffUserError: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder",
+     "inputs": {
+      "function": "FluffConfig",
+      "cli_input": {
+       "files": {
+        ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "-"
+      ],
+      "stdin": "",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+      },
+      "exit_code": 2,
+      "stdout": "Error loading config: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder\n",
+      "stderr": "",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+      },
+      "errors": [
+       {
+        "function": "FluffConfig.from_root",
+        "error": "SQLFluffUserError: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder"
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
   "test/core/config/fluffconfig_test.py::test__config__glob_exclude_config_tests": {
    "outcome": "passed",
    "calls": [
@@ -417,6 +734,175 @@
    "untraced": [],
    "processes": []
   },
+  "test/core/config/fluffconfig_test.py::test__config__rules_set_to_none": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "linter",
+     "inputs": {
+      "method": "lint_path",
+      "paths": [
+       "test/fixtures/config/rules_set_to_none/test.sql"
+      ],
+      "options": {},
+      "linter": {
+       "config": {
+        "method": "from_path",
+        "args": {
+         "path": "test/fixtures/config/rules_set_to_none"
+        }
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "outputs": {
+      "records": [
+       {
+        "filepath": "test/fixtures/config/rules_set_to_none/test.sql",
+        "violations": [
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT13",
+          "description": "Files must not begin with newlines or whitespace.",
+          "name": "layout.start_of_file",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "delete",
+            "edit": "",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 2,
+            "end_line_pos": 1,
+            "end_file_pos": 1
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 13,
+          "end_line_pos": 1,
+          "end_file_pos": 266
+         },
+         {
+          "start_line_no": 12,
+          "start_line_pos": 8,
+          "code": "AM04",
+          "description": "Query produces an unknown number of result columns.",
+          "name": "ambiguous.column_count",
+          "warning": false,
+          "fixes": [],
+          "start_file_pos": 255,
+          "end_line_no": 12,
+          "end_line_pos": 9,
+          "end_file_pos": 256
+         },
+         {
+          "start_line_no": 12,
+          "start_line_pos": 10,
+          "code": "CP01",
+          "description": "Keywords must be consistently upper case.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "FROM",
+            "start_line_no": 12,
+            "start_line_pos": 10,
+            "start_file_pos": 257,
+            "end_line_no": 12,
+            "end_line_pos": 14,
+            "end_file_pos": 261
+           }
+          ],
+          "start_file_pos": 257,
+          "end_line_no": 12,
+          "end_line_pos": 14,
+          "end_file_pos": 261
+         }
+        ],
+        "statistics": {
+         "source_chars": 266,
+         "templated_chars": 266,
+         "segments": 44,
+         "raw_segments": 32
+        }
+       }
+      ],
+      "exit_code": 1
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__rules_group_with_exclude": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "linter",
+     "inputs": {
+      "method": "lint_path",
+      "paths": [
+       "test/fixtures/config/rules_group_with_exclude/test.sql"
+      ],
+      "options": {},
+      "linter": {
+       "config": {
+        "method": "from_path",
+        "args": {
+         "path": "test/fixtures/config/rules_group_with_exclude"
+        }
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "outputs": {
+      "records": [
+       {
+        "filepath": "test/fixtures/config/rules_group_with_exclude/test.sql",
+        "violations": [
+         {
+          "start_line_no": 15,
+          "start_line_pos": 1,
+          "code": "CP01",
+          "description": "Keywords must be consistently upper case.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "FROM",
+            "start_line_no": 15,
+            "start_line_pos": 1,
+            "start_file_pos": 255,
+            "end_line_no": 15,
+            "end_line_pos": 5,
+            "end_file_pos": 259
+           }
+          ],
+          "start_file_pos": 255,
+          "end_line_no": 15,
+          "end_line_pos": 5,
+          "end_file_pos": 259
+         }
+        ],
+        "statistics": {
+         "source_chars": 264,
+         "templated_chars": 264,
+         "segments": 54,
+         "raw_segments": 39
+        }
+       }
+      ],
+      "exit_code": 1
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
   "test/core/config/fluffconfig_test.py::test__config_missing_dialect": {
    "outcome": "passed",
    "calls": [
@@ -489,6 +975,142 @@
         "error": "SQLFluffUserError: Config file '{tmp}/.sqlfluff' set an outdated config value rules:L003:lint_templated_tokens."
        }
       ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__invalid_prefer_quoted_keyword_style": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "error",
+     "error": "SQLFluffUserError: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']",
+     "inputs": {
+      "function": "RuleSet.get_rulepack",
+      "config_file": {
+       "text": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+      },
+      "config_proof": [],
+      "cli_input": {
+       "files": {
+        ".sqlfluff": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "-"
+      ],
+      "stdin": "",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "\nUser Error: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']\n",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+      },
+      "errors": [
+       {
+        "function": "RuleSet.get_rulepack",
+        "error": "SQLFluffUserError: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']"
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__api__immutable_config": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "api",
+     "inputs": {
+      "function": "parse",
+      "sql": "-- sqlfluff:dialect: postgres\nSELECT * FROM table1\n",
+      "dialect": null,
+      "config": {
+       "method": "from_path",
+       "args": {
+        "path": "test/fixtures/api/config_path_test/extra_configs/.sqlfluff"
+       }
+      },
+      "config_path": null,
+      "cwd": "{sqlfluff}",
+      "config_file": {
+       "text": "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+      },
+      "config_proof": []
+     },
+     "outputs": {
+      "file": [
+       {
+        "inline_comment": "-- sqlfluff:dialect: postgres"
+       },
+       {
+        "newline": "\n"
+       },
+       {
+        "statement": {
+         "select_statement": {
+          "select_clause": {
+           "keyword": "SELECT",
+           "whitespace": " ",
+           "select_clause_element": {
+            "wildcard_expression": {
+             "wildcard_identifier": {
+              "star": "*"
+             }
+            }
+           }
+          },
+          "whitespace": " ",
+          "from_clause": {
+           "keyword": "FROM",
+           "whitespace": " ",
+           "from_expression": {
+            "from_expression_element": {
+             "table_expression": {
+              "table_reference": {
+               "naked_identifier": "table1"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       {
+        "newline": "\n"
+       }
+      ]
+     },
+     "cli": {
+      "argv": [
+       "parse",
+       "-f",
+       "json",
+       "-"
+      ],
+      "stdin": "-- sqlfluff:dialect: postgres\nSELECT * FROM table1\n",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+      },
+      "exit_code": 0,
+      "stdout": "[{\"filepath\": \"stdin\", \"segments\": {\"file\": [{\"inline_comment\": \"-- sqlfluff:dialect: postgres\"}, {\"newline\": \"\\n\"}, {\"statement\": {\"select_statement\": {\"select_clause\": {\"keyword\": \"SELECT\", \"whitespace\": \" \", \"select_clause_element\": {\"wildcard_expression\": {\"wildcard_identifier\": {\"star\": \"*\"}}}}, \"whitespace\": \" \", \"from_clause\": {\"keyword\": \"FROM\", \"whitespace\": \" \", \"from_expression\": {\"from_expression_element\": {\"table_expression\": {\"table_reference\": {\"naked_identifier\": \"table1\"}}}}}}}}, {\"newline\": \"\\n\"}]}}]\n",
+      "stderr": "",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+      },
+      "errors": []
      }
     }
    ],
@@ -23756,6 +24378,800 @@
    "mocks": [
     "Linter.get_rulepack"
    ]
+  },
+  "test/core/config/fluffconfig_test.py::test__config__from_strings": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[raw-RawTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[jinja-JinjaTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[python-PythonTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[placeholder-PlaceholderTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__get_section": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__get": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__from_kwargs": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__from_string": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__deprecated_max_line_length_is_applied": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:types:comma:line_position:leading\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:foo:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[--sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__warn_unknown_rule": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__process_inline_config": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__process_inline_config__malformed_equals_syntax": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__process_raw_file_for_config[-- sqlfluff:max_line_length:25\\n-- sqlfluff:rules:LT05,LT06\\n-- sqlfluff:exclude_rules:LT01,LT02\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_path_glob_patterns": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_path_exact_files": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_path_no_matches": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_comma_separated": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_no_matches_fallback": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_skips_jinja_context": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_dotted_keys_nested_structure": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_dotted_keys_type_coercion": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_simple_keys_without_dots": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_dotted_keys_all_sections": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_file_dir": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_from_string": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_file_f": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_file_missing_extra": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_with_config_dir": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_extra_config_dir": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_extra_config_tilde": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_nested": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_parent": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_placeholder_cfg": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-True-True-~/.config/sqlfluff-paths_checked0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-False-False-~/.config/my/special/path/sqlfluff-paths_checked1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-False-False-~/Library/Application Support/sqlfluff-paths_checked2]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-True-False-~/.config/my/special/path/sqlfluff-paths_checked3]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__load_user_appdir_config": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "sqlfluff.core.config.loader.load_config_at_path",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__toml_list_config": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_nested_template_context[jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_nested_template_context[python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_nested_template_context[dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml_invalid_syntax": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml_utf8_bom_hint": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml_non_table_rules": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__format_toml_parse_error_regex_location": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__format_toml_parse_error_line_only_location": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_direct": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_precedence_same_file": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_max_line_length_migration": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_max_line_length_precedence": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_new_key_display": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[.sqlfluff-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[setup.cfg-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/pyproject.toml-`core:max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/custom.toml-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/Pyproject.TOML-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[<config string>-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_semicolon_newline_translation": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[false-forbid]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[true-allow]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict0-Found value 'foo' instead of a valid layout section]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict1-Only sections of the form `sqlfluff:layout:type:...` are valid]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict2-Expected a section]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict3-Found the following invalid keys: {'bar'}]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict4-Found the an unexpected section rather than value]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict0-set an invalid value for `implicit_indents`: 'invalid']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict1-set an invalid value for `implicit_indents`: 'true']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict2-set an invalid value for `implicit_indents`: 'REQUIRE']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict3-set an invalid value for `implicit_indents`: '']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict4-set an invalid value for `implicit_indents`: 123]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict2]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict3]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict4]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict0-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict1-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict2-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict3-25]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict0-set an invalid value for `max_parse_depth`: 'invalid']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict1-set an invalid value for `max_parse_depth`: True]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict2-set an invalid value for `max_parse_depth`: -1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict0-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict1-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict2-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict3-2500]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict0-set an invalid value for `max_parse_nodes`: 'invalid']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict1-set an invalid value for `max_parse_nodes`: True]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict2-set an invalid value for `max_parse_nodes`: -1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict2]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict3]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict0-render_variant_limit-set an invalid value for `render_variant_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict1-render_variant_limit-set an invalid value for `render_variant_limit`: True]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict2-render_variant_limit-set an invalid value for `render_variant_limit`: 0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict3-runaway_limit-set an invalid value for `runaway_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict4-runaway_limit-set an invalid value for `runaway_limit`: -1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict0-set an invalid value for `render_variant_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict1-set an invalid value for `runaway_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures/config/inheritance_a/nested/blah.sql-test/fixtures-result0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures-test/fixtures/config/inheritance_a-result1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/linter/discovery_test.py::test__linter__path_from_paths__dot": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
   },
   "test/rules/cp01_rust_dispatch_test.py::test__cp01_dispatch__engages_rust_only_when_enabled": {
    "outcome": "skipped",

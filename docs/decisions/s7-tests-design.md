@@ -167,7 +167,10 @@ nodes:
 - `asserts` (T3): each assert of the source test (see "Trace oracle") and
   one or more checks that cite it, as `<case name>:<path>`, for example
   `directed:stdout.contains[0]` or `raised:violations[0].records[1]`.
-  `[n]` is an index of a list; `.key` and `[key]` are keys.
+  `[n]` is an index of a list; `.key` and `[key]` are keys. The map is
+  empty only if a row of the not-reproduced record has each assert of the
+  source test (T9: `test__api__immutable_config`; a harness test checks
+  it).
 - Checks: `exit_code`; `stdout` and `stderr` with `equals`, `startswith`,
   `contains`, `not_contains`, or `json`; `files` (cli, `cwd: tmp`): the
   content of each changed or new file; `violations` (cli `lint -f json`
@@ -365,7 +368,11 @@ reason class:
   function. The trace oracle checks this class (no traced call). A mock or
   spy node is `python-internal` (decision 3): it can have a Linter or test
   helper call only if it patches with `unittest.mock` (T8: Rust dispatch
-  tests cp01, cp03, cp04, classification and conversion).
+  tests cp01, cp03, cp04, classification and conversion). T9 (convert the
+  config tests; goal: the 140 nodes of `config` and `config_fixtures` are
+  black-box cases or excluded with a class) gives this class to the 129
+  config nodes with no traced call: each reads a FluffConfig object or calls
+  a loader, validate, or path function of sqlfluff in Python.
 - `needs-python-runtime`: G1.3, for example a Python plugin.
 - `engine-comparison`: the node compares 2 engines and has no expected
   value. This includes the 87 `fix_parity` nodes, as the S1 owner decision
@@ -589,9 +596,13 @@ with the original sqlfluff tests. T3 made it.
     the oracle maps the call only if the call returned and the parse tree
     of the CLI run is the tree that the call returned (`[{"filepath":
     "stdin", "segments": <the tree>}]`). The outputs of the case are those
-    of that run. No converted node uses this map yet: the one config node
-    with the call (`test__api__immutable_config`) asserts that the config
-    object does not change, which a CLI command does not show.
+    of that run. T9 (convert the config tests; goal: the 140 nodes of
+    `config` and `config_fixtures` are black-box cases or excluded with a
+    class) converts the one config node with the call
+    (`test__api__immutable_config`): its case checks the parse tree, and its
+    2 asserts, which read the config object before and after the call, are
+    rows of the not-reproduced record (a CLI command does not show a config
+    object).
 - Nodes: each converted node and each `python-internal` node of the runner
   report (`results/S7-tests/report.json`).
 - Checks for each tool (`sqll_harness/s7_tests/oracle.py`):
