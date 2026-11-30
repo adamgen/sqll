@@ -27,7 +27,7 @@ import pytest
 from sqll_harness import tools
 from sqll_harness.adapters import sqll as sqll_adapter
 from sqll_harness.adapters.base import Unsupported
-from sqll_harness.bench import definitions, registry
+from sqll_harness.bench import definitions, registry, templaters
 from sqll_harness.bench import sqll as sqll_bench
 from sqll_harness.bench.adapter import INPUT_FILE, Context, settings
 from sqll_harness.bench.sqll import (
@@ -76,9 +76,16 @@ if args == ["parse", "--help"]:
     sys.exit(0)
 if args[:1] not in (["parse"], ["lint"], ["fix"]):
     sys.exit(2)
+config = {{}}
 if "--config" in args and not {legacy}:
     with open(args[args.index("--config") + 1], "rb") as f:
-        dialect = tomllib.load(f)["tool"]["sqlfluff"]["core"]["dialect"]
+        config = tomllib.load(f)["tool"]["sqlfluff"]
+    dialect = config["core"]["dialect"]
+    templater = config["core"].get("templater", "raw")
+    if templater not in {templaters!r}:
+        print("Error: unsupported: setting core:templater = " + repr(templater)
+              + ". sqll has only the raw templater (S6, S11)", file=sys.stderr)
+        sys.exit(2)
 elif "--dialect" in args:
     dialect = args[args.index("--dialect") + 1]
 else:
@@ -95,7 +102,16 @@ if args[0] == "fix":
     with open(path, "w", encoding="utf8") as f:
         f.write(text.lower())
     sys.exit(0)
-# A tree whose leaf text is the input, in the record shape of sqlfluff.
+# A tree whose leaf text is the templated text, in the record shape of
+# sqlfluff.
+templater = config.get("core", {{}}).get("templater", "raw")
+if templater == "placeholder":
+    from sqll_harness.bench.templaters import render
+    params = dict(config["templater"]["placeholder"])
+    text = render("placeholder-" + params.pop("param_style"), text, params)
+elif templater == "python":
+    from sqll_harness.bench.templaters import render
+    text = render("python", text, config["templater"]["python"]["context"])
 lines = text.splitlines(keepends=True)
 print(json.dumps([{{"filepath": path, "segments": {{"file": [
     {{"line": line}} for line in lines]}}}}]))
@@ -108,10 +124,12 @@ def fake_sqll(
     source: str = "0" * 64,
     have: tuple[str, ...] = ("CP01", "CP03"),
     legacy: bool = False,
+    templaters: tuple[str, ...] = ("raw",),
 ):
     """Return (binary, log). The log has one line for each parse, lint, or
     fix run: [cwd, argv, dialect]. have: the rules of the fake. legacy: a
-    binary from before S3b C11 (no --config)."""
+    binary from before S3b C11 (no --config). templaters: the templaters of
+    the fake; it fails closed on another one, as sqll does."""
     log = tmp_path / "sqll-calls.jsonl"
     binary = tmp_path / "bin" / "sqll"
     binary.parent.mkdir(parents=True, exist_ok=True)
@@ -124,6 +142,7 @@ def fake_sqll(
             have=have,
             every=EVERY,
             legacy=legacy,
+            templaters=templaters,
         )
     )
     binary.chmod(0o755)
@@ -402,7 +421,8 @@ def test_through_the_registry_sqll_runs_each_benchmark_of_the_definitions(
     bench_inputs_dir, tmp_path, monkeypatch
 ):
     """All 28 start and 84 parse benchmarks are valid, lint and fix are
-    unsupported with no run, and the definitions do not change."""
+    unsupported with no run, each templater benchmark is unsupported with
+    the item of sqll and the S6 task, and the definitions do not change."""
     before = definitions.DEFINITIONS.read_bytes()
     binary, log = fake_sqll(tmp_path)
     monkeypatch.setenv("SQLL_BIN", str(binary))
@@ -422,6 +442,15 @@ def test_through_the_registry_sqll_runs_each_benchmark_of_the_definitions(
     for b, m in results:
         key = (b["command"], m.status)
         counts[key] = counts.get(key, 0) + 1
+        if templaters.is_group(b["dialect"]):
+            name = templaters.templater_of(templaters.split(b["dialect"])[1])
+            assert m.status == UNSUPPORTED
+            assert m.reason == (
+                f"unsupported: templater {name} ({templaters.SQLL_TASK[name]}): "
+                f"setting core:templater = '{name}'. sqll has only the raw "
+                "templater (S6, S11)"
+            )
+            continue
         if m.status == UNSUPPORTED:
             assert m.reason == ALL_REASON.format(command=b["command"])
         else:
@@ -429,14 +458,16 @@ def test_through_the_registry_sqll_runs_each_benchmark_of_the_definitions(
     assert counts == {
         ("start", VALID): 28,
         ("parse", VALID): 84,
-        ("lint", UNSUPPORTED): 84,
-        ("fix", UNSUPPORTED): 84,
+        ("parse", UNSUPPORTED): 39,
+        ("lint", UNSUPPORTED): 84 + 39,
+        ("fix", UNSUPPORTED): 84 + 39,
     }
-    # Only parse runs, each with the dialect of its benchmark.
+    # Only parse runs of the dialect benchmarks, each with the dialect of
+    # its benchmark. The probe runs of the templater settings fail closed.
     runs = calls(log)
     assert len(runs) == 2 * 112
     dialects = {dialect for _, _, dialect in runs}
-    assert dialects == set(by_dialect)
+    assert dialects == {d for d in by_dialect if not templaters.is_group(d)}
     assert definitions.DEFINITIONS.read_bytes() == before
 
 

@@ -849,6 +849,7 @@ def test_only_the_unsharded_runs_have_a_ci_diff():
         "s6-run",
         "bench-full",
         "bench-full-baseline",
+        "bench-full-g3",
         "corpus-full",
         "corpus-full-baseline",
     ]
@@ -858,6 +859,7 @@ FULL_BENCH = [
     "bench-full",
     "submodule-after-full-bench",
     "bench-full-baseline",
+    "bench-full-g3",
     "corpus-full",
     "submodule-after-full-corpus",
     "corpus-full-baseline",

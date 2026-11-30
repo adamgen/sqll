@@ -875,11 +875,21 @@ jobs:
 
       # The stable data of the smoke run (sqlfluff ref, tool versions and
       # settings, inputs, and the status of each result) must be that of the
-      # recorded baseline. No timing is compared (harness/bench.md).
+      # recorded baselines: the dialect benchmarks (S2) and the templater
+      # benchmarks (S6 T10). No timing is compared (harness/bench.md).
       - name: Check the smoke report against the baseline
         run: >-
           uv run --frozen --project harness sqll-harness bench check
           out/bench.json --baseline results/s2/baseline.json
+          --baseline results/S6/bench-baseline.json
+
+      # G3 on the templater benchmarks where sqll is supported: faster than
+      # sqlfluff, and not slower than sqruff with no recorded reason
+      # (harness/bench.md, "Templater benchmarks").
+      - name: Check G3 on the templater benchmarks
+        run: >-
+          uv run --frozen --project harness sqll-harness bench g3
+          out/bench.json
 
       - name: Check that the sqlfluff submodule is clean
         run: scripts/check-submodule "after the benchmarks"
@@ -976,12 +986,18 @@ jobs:
 
       # The stable data of the full run (sqlfluff ref, tool versions and
       # settings, inputs, and the status of each result) must be that of the
-      # recorded baseline, with each result of it (--full). No timing is
+      # recorded baselines, with each result of them (--full). No timing is
       # compared (harness/bench.md).
       - name: Check the merged report against the baseline
         run: >-
           uv run --frozen --project harness sqll-harness bench check
-          out/bench.json --baseline results/s2/baseline.json --full
+          out/bench.json --baseline results/s2/baseline.json
+          --baseline results/S6/bench-baseline.json --full
+
+      - name: Check G3 on the templater benchmarks
+        run: >-
+          uv run --frozen --project harness sqll-harness bench g3
+          out/bench.json
 
       - if: always()
         uses: actions/upload-artifact@v7

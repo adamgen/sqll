@@ -1,8 +1,13 @@
-"""The recorded S2 baseline (results/s2/baseline.json) and the drift check
-of a run against it (harness/bench.md, "Baseline").
+"""The recorded baselines and the drift check of a run against them
+(harness/bench.md, "Baseline"): results/s2/baseline.json (the S2 baseline:
+the dialect benchmarks) and results/S6/bench-baseline.json (the templater
+benchmarks of S6 T10).
 
-recorded() returns each reason why a report cannot be the baseline: it must
-be a full run of all tools on all benchmarks of the definitions. drift()
+recorded() returns each reason why a report cannot be a baseline: it must
+be a full run of all tools on all benchmarks of one family of the
+definitions (FAMILIES). combine() makes one baseline of the baselines of a
+check; they must not have the same group, and must have the same tool
+records. drift()
 compares the stable data of a run with the baseline: the sqlfluff ref, the
 tool versions and settings, the input records, and for each result its
 benchmark and status (and, if both are valid, its work). It does not
@@ -19,25 +24,46 @@ from ..paths import REPO_ROOT
 from . import registry, report
 from . import run as bench_run
 from .inputs import SIZES
+from .templaters import is_group
 from .timer import VALID
 
 BASELINE = REPO_ROOT / "results" / "s2" / "baseline.json"
+TEMPLATER_BASELINE = REPO_ROOT / "results" / "S6" / "bench-baseline.json"
+BASELINES = (BASELINE, TEMPLATER_BASELINE)
+DIALECTS = "dialects"
+TEMPLATERS = "templaters"
+FAMILIES = (DIALECTS, TEMPLATERS)
 PROFILE = "full"
 # The fields of a result that give its benchmark.
 BENCHMARK = ("command", "dialect", "size", "input")
 
 
+def family(group: str) -> str:
+    """Return the family of a group: TEMPLATERS or DIALECTS."""
+    return TEMPLATERS if is_group(group) else DIALECTS
+
+
+def groups_of(defs: Mapping[str, Any], name: str) -> list[str]:
+    """Return the groups (dialects or templater groups) of a family."""
+    return sorted(
+        {b["dialect"] for b in defs["benchmarks"] if family(b["dialect"]) == name}
+    )
+
+
 def recorded(base: Mapping[str, Any], defs: Mapping[str, Any]) -> list[str]:
-    """Return each error that stops this report from being the baseline: a
+    """Return each error that stops this report from being a baseline: a
     schema error, a scope that is not all tools of the registry on all
-    benchmarks of the definitions, another profile or sqlfluff ref, a
-    worktree with changes, or a result or input that is not complete."""
+    benchmarks of one family of the definitions, another profile or
+    sqlfluff ref, a worktree with changes, or a result or input that is not
+    complete."""
     errors = report.check(base)
     if errors:
         return [f"schema: {e}" for e in errors]
+    dialects = base["scope"]["dialects"]
+    name = family(dialects[0]) if dialects else DIALECTS
     want_scope = report.scope(
         registry.names(),
-        sorted({b["dialect"] for b in defs["benchmarks"]}),
+        groups_of(defs, name),
         report.ALL_COMMANDS,
         tuple(SIZES),
         None,
@@ -45,7 +71,7 @@ def recorded(base: Mapping[str, Any], defs: Mapping[str, Any]) -> list[str]:
     if base["scope"] != want_scope:
         errors.append(
             "the scope is not all tools of the registry on all benchmarks "
-            f"of the definitions: {base['scope']}"
+            f"of the {name} of the definitions: {base['scope']}"
         )
     if base["profile"] != PROFILE:
         errors.append(f"profile {base['profile']}, not {PROFILE}")
@@ -56,12 +82,50 @@ def recorded(base: Mapping[str, Any], defs: Mapping[str, Any]) -> list[str]:
     if not base["harness"]["clean"]:
         errors.append("the harness worktree had changes")
     errors += bench_run.incomplete(base, defs)
-    want = sorted(b["id"] for b in defs["benchmarks"])
+    groups = set(want_scope["dialects"])
+    want = sorted(b["id"] for b in defs["benchmarks"] if b["dialect"] in groups)
     for tool in base["scope"]["tools"]:
         have = sorted(r["id"] for r in base["results"] if r["tool"] == tool)
         if have != want:
             errors.append(f"{tool}: the benchmark ids are not those of the definitions")
     return errors
+
+
+def combine(bases: list[tuple[str, Mapping[str, Any]]]) -> tuple[dict, list[str]]:
+    """Return (one baseline, errors) of the (name, baseline) pairs of a
+    check: the union of their inputs and results. Each must have the same
+    sqlfluff ref and the same record of each tool, and no 2 may have the
+    same group. Call it on baselines that recorded() accepts."""
+    if not bases:
+        raise ValueError("no baseline")
+    first_name, first = bases[0]
+    errors = []
+    seen: dict[str, str] = {}
+    inputs: dict[str, Any] = {}
+    results: list[Any] = []
+    for name, base in bases:
+        if base["sqlfluff_ref"] != first["sqlfluff_ref"]:
+            errors.append(f"{name}: the sqlfluff ref is not that of {first_name}")
+        if base["tools"] != first["tools"]:
+            errors.append(
+                f"{name}: the tool versions or settings are not those of {first_name}"
+            )
+        for group in base["scope"]["dialects"]:
+            if group in seen:
+                errors.append(f"{name}: group {group} is also in {seen[group]}")
+            seen[group] = name
+        for key, record in base["inputs"].items():
+            if inputs.setdefault(key, record) != record:
+                errors.append(f"{name}: the record of input {key} differs")
+        results += base["results"]
+    merged = {
+        "sqlfluff_ref": first["sqlfluff_ref"],
+        "profile": first["profile"],
+        "tools": first["tools"],
+        "inputs": inputs,
+        "results": results,
+    }
+    return merged, errors
 
 
 def _key(r: Mapping[str, Any]) -> tuple[str, str]:

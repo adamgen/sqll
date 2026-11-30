@@ -1,5 +1,5 @@
 """Command line: sqll-harness run | merge | tools | known-failures | summarize |
-bench (inputs | reference | run | merge | check | compare) |
+bench (inputs | reference | run | merge | check | compare | g3) |
 s7 (run | merge | summarize | known-failures).
 
 "s7 run --scope s6" runs the cases of the scope file of S6 (templater
@@ -24,6 +24,7 @@ from .adapters.base import Unsupported
 from .bench import baseline as bench_baseline
 from .bench import compare as bench_compare
 from .bench import definitions as bench_definitions
+from .bench import gate as bench_gate
 from .bench import inputs as bench_inputs
 from .bench import reference as bench_reference
 from .bench import registry as bench_registry
@@ -254,18 +255,36 @@ def _parser() -> argparse.ArgumentParser:
     bchk.add_argument(
         "--baseline",
         type=Path,
+        action="append",
         metavar="BASELINE_JSON",
-        help="Also fail if this file is not a full baseline, or if the stable "
-        "data of the report (sqlfluff ref, tool versions and settings, inputs, "
-        "and the status of each result) is not that of it. Timings are not "
-        "compared.",
+        help="Also fail if this file is not a full baseline of one family "
+        "(dialects or templaters), or if the stable data of the report "
+        "(sqlfluff ref, tool versions and settings, inputs, and the status of "
+        "each result) is not that of the baselines. Repeat for each family "
+        "(results/s2/baseline.json, results/S6/bench-baseline.json). Timings "
+        "are not compared.",
     )
     bchk.add_argument(
         "--full",
         action="store_true",
         help="With --baseline: also fail if the report does not have the profile "
-        "and each result of the baseline (a full run).",
+        "and each result of each baseline (a full run).",
     )
+    bg3 = bench_sub.add_parser(
+        "g3",
+        help="The G3 check of the templater benchmarks: fail if sqll is "
+        "supported on one and is not faster than sqlfluff, or is slower than "
+        "sqruff with no recorded reason.",
+    )
+    bg3.add_argument("report", type=Path)
+    bg3.add_argument(
+        "--reasons",
+        type=Path,
+        default=bench_gate.REASONS,
+        help="The recorded reasons of the templater benchmarks where sqll is "
+        "slower than sqruff. Default: results/S6/bench-slower.txt.",
+    )
+    bg3.add_argument("--definitions", type=Path, default=bench_definitions.DEFINITIONS)
     bcmp = bench_sub.add_parser(
         "compare",
         help="Compare 2 benchmark reports: flag each benchmark that is slower "
@@ -658,19 +677,26 @@ def bench_check_command(args: argparse.Namespace) -> int:
     try:
         rep = bench_report.load(args.report)
         defs = bench_definitions.load(args.definitions)
-        base = bench_report.load(args.baseline) if args.baseline else None
+        bases = [(str(p), bench_report.load(p)) for p in args.baseline or []]
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    base = None
     errors = bench_report.check(rep)
     if not errors:
         errors = bench_run.incomplete(rep, defs)
-    if base is not None and not errors:
-        errors = [f"baseline: {e}" for e in bench_baseline.recorded(base, defs)]
+    if bases and not errors:
+        for name, one in bases:
+            errors += [
+                f"baseline {name}: {e}" for e in bench_baseline.recorded(one, defs)
+            ]
+        if not errors:
+            base, errors = bench_baseline.combine(bases)
         if not errors:
             errors = bench_baseline.drift(rep, base)
             if args.full:
-                errors += bench_baseline.missing(rep, base)
+                for _, one in bases:
+                    errors += bench_baseline.missing(rep, one)
     for line in errors:
         print(line)
     if errors:
@@ -678,13 +704,33 @@ def bench_check_command(args: argparse.Namespace) -> int:
         return 1
     print(f"{args.report}: no schema error; complete for its scope.")
     if base is not None:
+        names = ", ".join(name for name, _ in bases)
         print(
             f"The stable data of {len(rep['results'])} results is that of the "
-            f"baseline {args.baseline}."
+            f"baseline {names}."
         )
     if args.full:
         print("The report has the profile and each result of the baseline.")
     return 0
+
+
+def bench_g3_command(args: argparse.Namespace) -> int:
+    try:
+        rep = bench_report.load(args.report)
+        defs = bench_definitions.load(args.definitions)
+        reasons = bench_gate.load_reasons(args.reasons)
+    except (OSError, ValueError, bench_gate.GateError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    errors = bench_report.check(rep)
+    if errors:
+        for line in errors:
+            print(line)
+        print(f"FAIL: {args.report} has a schema error.")
+        return 1
+    result = bench_gate.check(rep, defs, reasons)
+    _print_out(bench_gate.lines(result))
+    return 0 if result.ok else 1
 
 
 def bench_compare_command(args: argparse.Namespace) -> int:
@@ -739,6 +785,8 @@ def main(argv: list[str] | None = None) -> int:
         return bench_check_command(args)
     if args.command == "bench" and args.bench_command == "compare":
         return bench_compare_command(args)
+    if args.command == "bench" and args.bench_command == "g3":
+        return bench_g3_command(args)
     if args.command == "s7":
         return s7_command.main(args)
     return 2

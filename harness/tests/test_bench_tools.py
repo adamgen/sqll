@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from conftest import needs_all_tools
 
-from sqll_harness.bench import definitions, registry
+from sqll_harness.bench import definitions, registry, templaters
 from sqll_harness.bench.adapter import INPUT_FILE, Context
 from sqll_harness.bench.timer import INVALID, PROFILES, UNSUPPORTED, VALID, Policy
 from sqll_harness.tools import RUST_PARSER_LOG
@@ -199,7 +199,11 @@ def test_each_fix_run_gets_an_unchanged_copy(tmp_path, bench_inputs_dir):
 
 
 def test_only_soql_is_an_unsupported_dialect():
-    dialects = {b["dialect"] for b in DEFS["benchmarks"]}
+    dialects = {
+        b["dialect"]
+        for b in DEFS["benchmarks"]
+        if not templaters.is_group(b["dialect"])
+    }
     assert len(dialects) == 28
     for tool in TOOLS:
         adapter = registry.get(tool)

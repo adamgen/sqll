@@ -12,12 +12,16 @@ import pytest
 
 from sqll_harness import cli
 from sqll_harness.adapters import sqll as sqll_adapter
-from sqll_harness.bench import baseline, definitions, registry, report
+from sqll_harness.bench import baseline, definitions, registry, report, templaters
 from sqll_harness.bench import run as bench_run
 from sqll_harness.bench.timer import ERROR, INVALID, STATUSES, UNSUPPORTED, VALID
 from sqll_harness.paths import REPO_ROOT
 
 DEFS = definitions.load()
+# The S2 baseline has the dialect benchmarks; the templater benchmarks have
+# their own baseline (tests/test_bench_templaters.py).
+S2_BENCHMARKS = [b for b in DEFS["benchmarks"] if not templaters.is_group(b["dialect"])]
+S2_INPUTS = sorted(n for n in DEFS["inputs"] if n not in DEFS["templated"])
 BASE = report.load(baseline.BASELINE)
 TOOLS = ["sqlfluff", "sqlfluff-rs", "sqll", "sqruff"]
 VERSIONS = {
@@ -63,11 +67,11 @@ def test_the_baseline_is_of_the_pinned_sqlfluff_and_tools():
 
 
 def test_the_baseline_has_the_benchmarks_and_inputs_of_the_definitions():
-    want = {b["id"]: b for b in DEFS["benchmarks"]}
+    want = {b["id"]: b for b in S2_BENCHMARKS}
     assert len(want) == 280
     for r in BASE["results"]:
         assert {k: r[k] for k in ("id", *baseline.BENCHMARK)} == want[r["id"]]
-    assert sorted(BASE["inputs"]) == sorted(DEFS["inputs"])
+    assert sorted(BASE["inputs"]) == S2_INPUTS
     for name, record in BASE["inputs"].items():
         assert record["sha256"] == DEFS["inputs"][name]["sha256"], name
         assert record == {k: DEFS["inputs"][name][k] for k in report.INPUT}
@@ -76,7 +80,7 @@ def test_the_baseline_has_the_benchmarks_and_inputs_of_the_definitions():
 def test_the_baseline_has_one_result_for_each_benchmark_and_tool():
     keys = Counter((r["id"], r["tool"]) for r in BASE["results"])
     assert set(keys.values()) == {1}
-    assert set(keys) == {(b["id"], t) for b in DEFS["benchmarks"] for t in TOOLS}
+    assert set(keys) == {(b["id"], t) for b in S2_BENCHMARKS for t in TOOLS}
     assert len(keys) == 280 * 4
     for r in BASE["results"]:
         assert r["status"] in STATUSES
@@ -330,7 +334,9 @@ def test_check_refuses_a_baseline_that_is_not_full(tmp_path, capsys):
     base_path = _write(tmp_path, PART, "baseline.json")
     path = _write(tmp_path, PART)
     assert bench("check", path, "--baseline", base_path) == 1
-    assert "baseline: the scope is not all tools" in capsys.readouterr().out
+    assert f"baseline {base_path}: the scope is not all tools" in (
+        capsys.readouterr().out
+    )
 
 
 def test_check_refuses_a_missing_baseline(tmp_path, capsys):
@@ -420,7 +426,7 @@ def test_status_lists_each_result_that_is_not_valid_with_its_reason():
         # "all N `<command>/*`": each benchmark of the command.
         m = re.fullmatch(r"all (\d+) `(\w+)/\*`", ids)
         if m:
-            every = [b["id"] for b in DEFS["benchmarks"] if b["command"] == m[2]]
+            every = [b["id"] for b in S2_BENCHMARKS if b["command"] == m[2]]
             assert len(every) == int(m[1])
             ids = ", ".join(f"`{i}`" for i in every)
         for i in ids.split(", "):

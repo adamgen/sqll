@@ -128,7 +128,9 @@ def test_the_profiles_give_the_benchmarks_of_bench_md():
         "lint",
         "fix",
     ]
-    assert len(smoke) == len(DIALECTS) * 4 == 112
+    # 28 dialects (start and small) and 13 templater groups (small; no start).
+    assert len(smoke) == 28 * 4 + 13 * 3 == 151
+    assert len(DIALECTS) == 28 + 13
     assert {b["size"] for b in smoke} == {None, "small"}
     _, full = bench_run.plan(DEFS, tools=tools, profile="full")
     assert full == DEFS["benchmarks"]
@@ -189,12 +191,12 @@ def test_a_smoke_run_writes_a_complete_report(smoke):
         "version": "1.0",
         "settings": OtherDouble().config(None),
     }
-    assert len(rep["results"]) == 2 * 112
+    assert len(rep["results"]) == 2 * 151
     found = statuses(rep)
     assert found[("lint/mysql/small", "double-b")] == INVALID
     assert found[("start/soql", "double-b")] == UNSUPPORTED
     other = [v for (i, t), v in found.items() if t == "double-b"]
-    assert other.count(VALID) == 112 - 4 - 4
+    assert other.count(VALID) == 151 - 4 - 4
     assert all(v == VALID for (i, t), v in found.items() if t == "sqlfluff")
     for r in rep["results"]:
         assert (
@@ -207,7 +209,7 @@ def test_the_tools_of_a_benchmark_run_in_turn(smoke):
     """run_in_turn gets the series of all tools of one benchmark, so the
     tools do their timed runs in turn (test_bench_timer.py)."""
     calls = smoke["calls"]
-    assert len(calls) == 112
+    assert len(calls) == 151
     for folders in calls:
         # <tmp>/sqll-bench-*/runs/<tool>/<id>/runs
         named = []
@@ -261,7 +263,7 @@ def test_the_merged_shards_are_the_unsharded_run(smoke):
     # The shards have no common dialect. Thus only the start input is in
     # more than one shard (harness/README.md, "Benchmark runs").
     dialects = [{r["dialect"] for r in s["results"]} for s in shards]
-    assert sum(len(d) for d in dialects) == len(set().union(*dialects)) == 28
+    assert sum(len(d) for d in dialects) == len(set().union(*dialects)) == 28 + 13
     assert all("start" in s["inputs"] for s in shards)
     others = [name for s in shards for name in s["inputs"] if name != "start"]
     assert len(others) == len(set(others)) == len(full["inputs"]) - 1

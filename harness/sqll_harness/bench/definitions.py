@@ -5,7 +5,10 @@ the bytes, lines, and sha256 of each built input, and the sqlfluff reference
 of each input (the lint rule codes, and if fix changes the file; made by
 "sqll-harness bench reference"). make() makes them from a build; check()
 compares a build with the recorded definitions, so a change of a fixture, of
-the exclusion list, or of the builder fails closed. check_reference() finds
+the exclusion list, or of the builder fails closed. The templater groups
+(templaters.py) have no start benchmark; "templated" gives the base input,
+the parameter count, and the sha256 of the settings of each templater
+input. check_reference() finds
 a missing reference or a reference of another input.
 """
 
@@ -20,27 +23,30 @@ from .inputs import (
     START,
     Build,
 )
+from .templaters import is_group
 
 DEFINITIONS = Path(__file__).with_name("definitions.json")
-FORMAT = 2
+FORMAT = 3
 REFERENCE_TOOL = "sqlfluff"
 REFERENCE_FIELDS = ("sha256", "lint_codes", "fix_changes")
 COMMANDS = ("parse", "lint", "fix")
 
 
 def benchmarks(dialects: list[str]) -> list[dict]:
-    """Return the benchmarks of these dialects, in run order."""
+    """Return the benchmarks of these dialects and templater groups, in run
+    order. A templater group has no start benchmark."""
     out = []
     for dialect in dialects:
-        out.append(
-            {
-                "id": f"start/{dialect}",
-                "command": START,
-                "dialect": dialect,
-                "size": None,
-                "input": START,
-            }
-        )
+        if not is_group(dialect):
+            out.append(
+                {
+                    "id": f"start/{dialect}",
+                    "command": START,
+                    "dialect": dialect,
+                    "size": None,
+                    "input": START,
+                }
+            )
         for command in COMMANDS:
             for size in SIZES:
                 out.append(
@@ -75,8 +81,22 @@ def make(result: Build, reference: dict | None = None) -> dict:
             name: {"bytes": len(i.data), "lines": i.lines, "sha256": i.sha256}
             for name, i in result.inputs.items()
         },
+        "templated": templated(result),
         "reference": reference or {"sqlfluff_version": None, "inputs": {}},
-        "benchmarks": benchmarks(result.dialects),
+        "benchmarks": benchmarks(result.groups),
+    }
+
+
+def templated(result: Build) -> dict:
+    """Return {input: {base, params, settings_sha256}} of the templater
+    inputs of a build."""
+    return {
+        name: {
+            "base": t.base,
+            "params": t.params,
+            "settings_sha256": t.settings_sha256,
+        }
+        for name, t in result.templated.items()
     }
 
 
@@ -91,6 +111,10 @@ def render(defs: dict) -> str:
         lines.append(f" {json.dumps(key)}: {one(defs[key])},")
     lines.append(' "inputs": {')
     items = [f"  {json.dumps(k)}: {one(v)}" for k, v in defs["inputs"].items()]
+    lines.append(",\n".join(items))
+    lines.append(" },")
+    lines.append(' "templated": {')
+    items = [f"  {json.dumps(k)}: {one(v)}" for k, v in defs["templated"].items()]
     lines.append(",\n".join(items))
     lines.append(" },")
     ref = defs["reference"]
@@ -128,6 +152,12 @@ def check(recorded: dict, result: Build) -> list[str]:
             errors.append(f"input {name}: in the definitions, but not built")
         elif old != cur:
             errors.append(f"input {name}: recorded {old}, built {cur}")
+    if recorded.get("templated") != new["templated"]:
+        old_t, cur_t = recorded.get("templated") or {}, new["templated"]
+        names = sorted(
+            n for n in set(old_t) | set(cur_t) if old_t.get(n) != cur_t.get(n)
+        )
+        errors.append(f"templated: {len(names)} inputs differ: {names[:5]}")
     if recorded.get("benchmarks") != new["benchmarks"]:
         old_ids = [b.get("id") for b in recorded.get("benchmarks", [])]
         new_ids = [b["id"] for b in new["benchmarks"]]

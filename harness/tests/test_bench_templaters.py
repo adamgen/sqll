@@ -1,0 +1,531 @@
+"""The templater benchmarks (harness/bench.md, "Templater benchmarks"; T10
+(goal of the task: each templater benchmark measures sqlfluff, sqruff, and
+sqll on the same input; sqll is faster than sqlfluff on each and not slower
+than sqruff on any, and a slower benchmark has its reason) of S6 (templater
+parity: sqll passes 100% of the placeholder and Python format-string
+templater fixtures that do not need a Python runtime)): the inputs, the
+settings of each tool, the baseline, and the G3 check."""
+
+import ast
+import configparser
+import copy
+import hashlib
+import json
+import subprocess
+import tomllib
+from collections import Counter
+from pathlib import Path
+
+import pytest
+from test_sqll_bench import fake_sqll
+
+from sqll_harness import cli
+from sqll_harness.bench import baseline, definitions, gate, inputs, registry, report
+from sqll_harness.bench import templaters as tpl
+from sqll_harness.bench.adapter import INPUT_FILE, Context, check_tree
+from sqll_harness.bench.timer import ERROR, PROFILES, UNSUPPORTED, VALID
+from sqll_harness.paths import REPO_ROOT, SQLFLUFF_ROOT
+
+DEFS = definitions.load()
+GROUPS = tpl.groups()
+TEMPLATED = DEFS["templated"]
+BENCHMARKS = [b for b in DEFS["benchmarks"] if tpl.is_group(b["dialect"])]
+TOOLS = ["sqlfluff", "sqlfluff-rs", "sqll", "sqruff"]
+SMOKE = PROFILES["smoke"]
+PLACEHOLDER_PY = SQLFLUFF_ROOT / "src/sqlfluff/core/templaters/placeholder.py"
+
+
+@pytest.fixture(scope="module")
+def pinned():
+    return inputs.build(SQLFLUFF_ROOT)
+
+
+# The groups and the definitions.
+
+
+def _known_styles() -> dict[str, str]:
+    """The KNOWN_STYLES regexes of the pinned sqlfluff, read with ast."""
+    tree = ast.parse(PLACEHOLDER_PY.read_text(encoding="utf8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "KNOWN_STYLES":
+            return {
+                k.value: v.args[0].value
+                for k, v in zip(node.value.keys, node.value.values, strict=True)
+            }
+    raise AssertionError("no KNOWN_STYLES")
+
+
+def test_the_styles_are_those_of_the_pinned_sqlfluff():
+    known = _known_styles()
+    assert list(tpl.STYLES) == list(known)
+    for style, pattern in tpl.STYLES.items():
+        # The "re" module needs a named back reference; sqlfluff uses "\1".
+        assert pattern == known[style].replace(r"\1", "(?P=quotation)"), style
+    assert set(tpl.FORMS) == set(tpl.STYLES)
+
+
+def test_sqruff_has_each_style(tmp_path):
+    """Each param_style of the pinned sqlfluff is a style of the pinned
+    sqruff: its placeholder templater replaces a placeholder of the style."""
+    adapter = registry.get("sqruff")
+    for style in tpl.STYLES:
+        form, key = tpl.FORMS[style]
+        settings = {
+            "core": {"templater": "placeholder"},
+            "templater": {
+                "placeholder": {"param_style": style, key.format(i=1): "4242"}
+            },
+        }
+        folder = tmp_path / style
+        config = adapter.write_config(adapter.config("tsql", settings), folder)
+        (folder / INPUT_FILE).write_text(f"SELECT {form.format(i=1)}\n")
+        proc = subprocess.run(
+            adapter.argv("parse", config, INPUT_FILE),
+            cwd=folder,
+            capture_output=True,
+            env=adapter.env(),
+            check=False,
+            timeout=60,
+        )
+        assert proc.returncode == 0, (style, proc.stderr)
+        assert "".join(_leaves(adapter.read_tree(proc.stdout, INPUT_FILE))) == (
+            "SELECT 4242\n"
+        ), style
+
+
+def _leaves(record):
+    from sqll_harness.bench.adapter import leaves
+
+    return list(leaves(record))
+
+
+def test_the_definitions_have_13_groups_of_9_benchmarks():
+    assert GROUPS == sorted(
+        [f"tsql+placeholder-{s}" for s in tpl.STYLES] + ["tsql+python"]
+    )
+    assert len(GROUPS) == 13
+    assert sorted({b["dialect"] for b in BENCHMARKS}) == GROUPS
+    for group in GROUPS:
+        mine = [b["id"] for b in BENCHMARKS if b["dialect"] == group]
+        assert mine == [
+            f"{c}/{group}/{s}"
+            for c in ("parse", "lint", "fix")
+            for s in ("small", "medium", "large")
+        ]
+    assert sorted(TEMPLATED) == sorted({b["input"] for b in BENCHMARKS})
+    for name, entry in TEMPLATED.items():
+        assert entry["base"] == "tsql/" + name.split("/")[1]
+        assert entry["params"] > 0
+
+
+def test_each_templater_input_has_a_sqlfluff_reference():
+    ref = DEFS["reference"]["inputs"]
+    for name in TEMPLATED:
+        assert ref[name]["sha256"] == DEFS["inputs"][name]["sha256"]
+    assert definitions.check_reference(DEFS) == []
+
+
+# The inputs.
+
+
+def test_each_templater_input_gives_its_base_input(pinned):
+    """The templated text of each input is the S2 input of tsql, byte for
+    byte, and the parameter counts and settings are those of the
+    definitions."""
+    assert sorted(pinned.templated) == sorted(TEMPLATED)
+    for name, t in pinned.templated.items():
+        base = pinned.inputs[t.base]
+        _, variant = tpl.split(name.split("/")[0])
+        section = t.settings["templater"]
+        if variant == tpl.PYTHON:
+            params = section["python"]["context"]
+        else:
+            params = dict(section["placeholder"])
+            assert params.pop("param_style") == variant.split("-", 1)[1]
+        assert len(params) == t.params == TEMPLATED[name]["params"]
+        source = t.data.decode("utf8")
+        assert tpl.render(variant, source, params).encode("utf8") == base.data
+        assert source != base.data.decode("utf8")
+        assert t.settings_sha256 == TEMPLATED[name]["settings_sha256"]
+        assert t.settings["core"] == {"templater": tpl.templater_of(variant)}
+    counts = {n: t.params for n, t in pinned.templated.items()}
+    assert {n.split("/")[1]: c for n, c in counts.items()} == {
+        "small": 10,
+        "medium": 36,
+        "large": 99,
+    }
+
+
+def test_the_python_text_is_that_of_str_format(pinned):
+    """The python templater of sqlfluff renders with str.format and the
+    context values of ast.literal_eval."""
+    t = pinned.templated["tsql+python/large"]
+    context = {
+        k: tpl.eval_value(v)
+        for k, v in t.settings["templater"]["python"]["context"].items()
+    }
+    text = t.data.decode("utf8").format(**context)
+    assert text.encode("utf8") == pinned.inputs["tsql/large"].data
+
+
+@pytest.mark.parametrize(
+    "data, leaves, found",
+    [
+        (
+            "SELECT 1, 'ab c' FROM t;",
+            [("numeric_literal", "1"), ("quoted_literal", "'ab c'")],
+            [(7, "1", "numeric"), (10, "'ab c'", "quoted")],
+        ),
+        ("SELECT 10", [("integer_literal", "10")], [(7, "10", "numeric")]),
+        # Only literal leaves.
+        ("SELECT 1", [("naked_identifier", "1")], []),
+        # A literal next to a word character, a brace, or a colon stays.
+        ("SELECT x.1", [("numeric_literal", "1")], []),
+        ("SELECT {1}", [("numeric_literal", "1")], []),
+        ("SELECT a:1", [("numeric_literal", "1")], []),
+        # The value must be the same after ast.literal_eval and in INI files.
+        ("SELECT 1.50", [("numeric_literal", "1.50")], []),
+        ("SELECT 'a#b'", [("quoted_literal", "'a#b'")], []),
+        ("SELECT 'a '", [("quoted_literal", "'a '")], []),
+        ("SELECT '1_0'", [("quoted_literal", "'1_0'")], []),
+        ("SELECT 007", [("numeric_literal", "007")], [(7, "007", "numeric")]),
+    ],
+)
+def test_the_literal_rules(data, leaves, found):
+    tree = ("file", (("keyword", "SELECT"), *leaves))
+    got = tpl.literals(data, tree)
+    assert [(lit.start, lit.text, lit.kind) for lit in got] == found
+
+
+def test_a_text_that_a_style_finds_stops_the_build():
+    text = "SELECT a ? b, 1;\n"
+    found = [tpl.Literal(14, "1", "numeric")]
+    with pytest.raises(tpl.TemplaterBuildError, match="question_mark regex finds"):
+        tpl.make("tsql+placeholder-question_mark", "tsql/small", text, found)
+    # Another style does not find it.
+    t = tpl.make("tsql+placeholder-colon", "tsql/small", text, found)
+    assert t.data == b"SELECT a ? b, :p1;\n"
+
+
+def test_the_python_input_escapes_the_braces():
+    text = "SELECT '{a}', 7;\n"
+    t = tpl.make("tsql+python", "tsql/small", text, [tpl.Literal(14, "7", "numeric")])
+    assert t.data == b"SELECT '{{a}}', {p1};\n"
+
+
+# Each tool gets the same input and settings.
+
+
+@pytest.fixture(scope="module")
+def ctx(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("inputs")
+    built = inputs.build(SQLFLUFF_ROOT)
+    inputs.write(built, folder)
+    return Context(DEFS, folder, tmp_path_factory.mktemp("work"))
+
+
+def _read_back(tool: str, path: Path) -> dict:
+    """Return the settings of a config file in the sqlfluff structure:
+    core.dialect, core.templater, and the templater section."""
+    if tool == "sqruff":
+        ini = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+        ini.optionxform = str
+        ini.read_string(path.read_text(encoding="utf8"))
+        core = dict(ini["sqruff"])
+        section = {}
+        for name in ini.sections():
+            if name.startswith("sqruff:templater:"):
+                parts = name.split(":")[2:]
+                node = section
+                for p in parts[:-1]:
+                    node = node.setdefault(p, {})
+                node[parts[-1]] = dict(ini[name])
+    else:
+        data = tomllib.loads(path.read_text(encoding="utf8"))["tool"]["sqlfluff"]
+        core = data["core"]
+        section = data["templater"]
+    return {
+        "dialect": core["dialect"],
+        "templater": core["templater"],
+        "section": section,
+    }
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_each_tool_gets_the_same_input_and_settings(tool, ctx, tmp_path, monkeypatch):
+    adapter = registry.get(tool)
+    monkeypatch.setattr(adapter, "unsupported_command", lambda c, s: None)
+    monkeypatch.setattr(adapter, "unsupported", lambda s: None)
+    for b in BENCHMARKS:
+        dialect, settings = ctx.settings_of(b)
+        assert dialect == "tsql"
+        bj = adapter.job(b, ctx, tmp_path / tool / b["id"])
+        assert bj.job is not None, (b["id"], bj.reason)
+        run_folder = tmp_path / tool / "run" / b["id"]
+        run_folder.mkdir(parents=True)
+        bj.job.prepare(run_folder)
+        data = (run_folder / INPUT_FILE).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == DEFS["inputs"][b["input"]]["sha256"]
+        config = next((tmp_path / tool / b["id"] / "config").iterdir())
+        got = _read_back(tool, config)
+        want = {
+            "dialect": "tsql",
+            "templater": settings["core"]["templater"],
+            "section": settings["templater"],
+        }
+        assert got == want, b["id"]
+
+
+def test_a_changed_settings_file_gives_an_error(ctx, tmp_path):
+    folder = tmp_path / "inputs"
+    built = inputs.build(SQLFLUFF_ROOT)
+    inputs.write(built, folder)
+    name = "tsql+placeholder-colon/small"
+    path = folder / inputs.settings_file(name)
+    settings = json.loads(path.read_text())
+    settings["templater"]["placeholder"]["p1"] = "0"
+    path.write_text(json.dumps(settings))
+    mine = Context(DEFS, folder, tmp_path / "work")
+    b = next(x for x in BENCHMARKS if x["input"] == name)
+    bj = registry.get("sqlfluff").job(b, mine)
+    assert bj.job is None and bj.status == ERROR
+    assert "is not the templater settings of the definitions" in bj.reason
+
+
+def test_the_parse_check_compares_the_tree_with_the_templated_text(ctx):
+    adapter = registry.get("sqlfluff")
+    name = "tsql+placeholder-colon/small"
+    source = ctx.input_data(name)
+    templated = ctx.input_data("tsql/small")
+    assert ctx.templated_text(name, source) == templated
+    assert ctx.templated_text("tsql/small", templated) == templated
+
+    def tree(text: bytes) -> bytes:
+        record = {"file": [{"raw": text.decode("utf8")}]}
+        return json.dumps([{"filepath": INPUT_FILE, "segments": record}]).encode()
+
+    assert check_tree(adapter, tree(templated), templated) is None
+    assert "is not the input text" in check_tree(adapter, tree(source), templated)
+
+
+# sqll: unsupported now; compared when it has the templater.
+
+
+def test_sqll_runs_a_templater_benchmark_when_it_has_the_templater(
+    ctx, tmp_path, monkeypatch
+):
+    binary, log = fake_sqll(tmp_path, templaters=("raw", "placeholder", "python"))
+    monkeypatch.setenv("SQLL_BIN", str(binary))
+    tool = registry.get("sqll")
+    found = Counter()
+    for b in BENCHMARKS:
+        m = tool.job(b, ctx).measure(SMOKE)
+        found[(b["command"], m.status)] += 1
+        if b["command"] == "parse":
+            assert m.status == VALID, (b["id"], m.reason)
+        else:
+            # The settings select all rules; the fake has 2 of them.
+            assert m.reason.startswith("unsupported: rule "), m.reason
+    assert found == {
+        ("parse", VALID): 39,
+        ("lint", UNSUPPORTED): 39,
+        ("fix", UNSUPPORTED): 39,
+    }
+
+
+# The recorded baseline of the templater benchmarks.
+
+BASE = report.load(baseline.TEMPLATER_BASELINE)
+S2 = report.load(baseline.BASELINE)
+
+
+def test_the_templater_baseline_is_a_full_run_of_all_tools():
+    assert baseline.recorded(BASE, DEFS) == []
+    assert BASE["profile"] == "full" and BASE["harness"]["clean"] is True
+    assert BASE["scope"]["dialects"] == GROUPS
+    assert BASE["scope"]["tools"] == TOOLS
+    keys = Counter((r["id"], r["tool"]) for r in BASE["results"])
+    assert set(keys) == {(b["id"], t) for b in BENCHMARKS for t in TOOLS}
+    assert set(keys.values()) == {1}
+    assert sorted(BASE["inputs"]) == sorted(TEMPLATED)
+
+
+def test_the_two_baselines_combine_with_no_error():
+    merged, errors = baseline.combine([("s2", S2), ("s6", BASE)])
+    assert errors == []
+    assert len(merged["results"]) == (280 + 117) * 4
+    assert baseline.drift(BASE, merged) == []
+    assert baseline.drift(S2, merged) == []
+
+
+def test_the_baseline_statuses():
+    """sqll is unsupported on each templater benchmark, with the reason of
+    sqll and the S6 task that adds the templater."""
+    for r in BASE["results"]:
+        if r["tool"] != "sqll":
+            continue
+        name = tpl.templater_of(tpl.split(r["dialect"])[1])
+        assert r["status"] == UNSUPPORTED
+        assert r["reason"].startswith(
+            f"unsupported: templater {name} ({tpl.SQLL_TASK[name]}): "
+        ), r["reason"]
+    sqlfluff = {r["status"] for r in BASE["results"] if r["tool"] == "sqlfluff"}
+    assert sqlfluff == {VALID}
+
+
+@pytest.mark.parametrize(
+    "change, match",
+    [
+        (lambda b: b["scope"]["dialects"].pop(), "the scope is not all tools"),
+        (lambda b: b["results"].pop(), "no result for 1"),
+    ],
+)
+def test_a_part_of_the_templater_baseline_is_not_a_baseline(change, match):
+    base = copy.deepcopy(BASE)
+    change(base)
+    assert any(match in e for e in baseline.recorded(base, DEFS))
+
+
+def test_combine_refuses_a_group_in_two_baselines_and_other_tool_records():
+    _, errors = baseline.combine([("a", BASE), ("b", BASE)])
+    assert any("is also in a" in e for e in errors)
+    other = copy.deepcopy(S2)
+    other["tools"]["sqruff"]["version"] = "0.0.1"
+    _, errors = baseline.combine([("s2", other), ("s6", BASE)])
+    assert errors == ["s6: the tool versions or settings are not those of s2"]
+
+
+def _write(tmp_path: Path, rep: dict, name: str) -> Path:
+    path = tmp_path / name
+    path.write_text(json.dumps(rep))
+    return path
+
+
+def test_check_with_both_baselines(tmp_path, capsys):
+    path = _write(tmp_path, BASE, "bench.json")
+    args = ["bench", "check", str(path)]
+    both = [
+        "--baseline",
+        str(baseline.BASELINE),
+        "--baseline",
+        str(baseline.TEMPLATER_BASELINE),
+    ]
+    assert cli.main([*args, *both]) == 0
+    assert "is that of the baseline" in capsys.readouterr().out
+    # Only the S2 baseline: the templater results are not in it.
+    assert cli.main([*args, "--baseline", str(baseline.BASELINE)]) == 1
+    assert "no result in the baseline" in capsys.readouterr().out
+    # --full: the report must have each result of each baseline.
+    assert cli.main([*args, *both, "--full"]) == 1
+    assert "no result for 1120 results of the baseline" in capsys.readouterr().out
+
+
+# The G3 check.
+
+
+def _valid(r: dict, median: float) -> None:
+    r["status"], r["reason"] = VALID, None
+    r["stats"] = {
+        "wall_s": {"n": 3, "median": median, "min": median, "max": median, "mad": 0.0},
+        "cpu_s": {"n": 3, "median": median, "min": median, "max": median, "mad": 0.0},
+    }
+
+
+def _with_sqll(medians: dict[str, float], bench_id: str = "parse/tsql+python/large"):
+    rep = copy.deepcopy(BASE)
+    for r in rep["results"]:
+        if r["id"] == bench_id and r["tool"] in medians:
+            _valid(r, medians[r["tool"]])
+    return rep
+
+
+def test_the_g3_check_passes_on_the_baseline(capsys):
+    result = gate.check(BASE, DEFS, {})
+    assert result.ok and result.compared == []
+    assert len(result.not_compared) == 117
+    assert cli.main(["bench", "g3", str(baseline.TEMPLATER_BASELINE)]) == 0
+    out = capsys.readouterr().out
+    assert "0 compared, 117 not compared" in out
+    assert "The G3 check of the templater benchmarks passes." in out
+
+
+def test_the_recorded_reasons_file_is_valid():
+    assert gate.load_reasons(gate.REASONS) == {}
+
+
+@pytest.mark.parametrize(
+    "medians, reasons, error",
+    [
+        ({"sqll": 0.05, "sqlfluff": 1.0, "sqruff": 0.06}, {}, None),
+        # Not faster than sqlfluff (G3.4).
+        ({"sqll": 1.0, "sqlfluff": 1.0, "sqruff": 2.0}, {}, "not faster than sqlfluff"),
+        # Slower than sqruff over the noise limit, with no reason (G3.5).
+        ({"sqll": 0.2, "sqlfluff": 1.0, "sqruff": 0.1}, {}, "no recorded reason"),
+        # The same, with a recorded reason.
+        (
+            {"sqll": 0.2, "sqlfluff": 1.0, "sqruff": 0.1},
+            {"parse/tsql+python/large": "a reason"},
+            None,
+        ),
+        # In the noise limit (25%): not slower.
+        ({"sqll": 0.12, "sqlfluff": 1.0, "sqruff": 0.1}, {}, None),
+    ],
+)
+def test_the_g3_check_of_a_supported_benchmark(medians, reasons, error):
+    result = gate.check(_with_sqll(medians), DEFS, reasons)
+    assert result.compared == ["parse/tsql+python/large"]
+    if error is None:
+        assert result.ok, result.errors
+    else:
+        assert len(result.errors) == 1 and error in result.errors[0]
+
+
+def test_the_g3_check_fails_on_a_sqll_result_that_is_not_valid():
+    rep = copy.deepcopy(BASE)
+    r = next(x for x in rep["results"] if x["tool"] == "sqll")
+    r["status"], r["reason"] = "invalid", "invalid: warmup run: exit code 1"
+    result = gate.check(rep, DEFS, {})
+    assert result.errors == [
+        f"{r['id']}: sqll runs it, but its status is invalid: {r['reason']}"
+    ]
+
+
+def test_the_g3_check_skips_a_tool_that_is_not_valid():
+    rep = _with_sqll({"sqll": 0.05})
+    for r in rep["results"]:
+        if r["id"] == "parse/tsql+python/large" and r["tool"] == "sqruff":
+            r["status"], r["reason"], r["stats"] = "invalid", "invalid: x", None
+    result = gate.check(rep, DEFS, {})
+    assert result.ok and any("sqruff is invalid; skipped" in n for n in result.notes)
+
+
+def test_the_g3_check_fails_closed():
+    rep = copy.deepcopy(BASE)
+    rep["results"] = [r for r in rep["results"] if r["tool"] != "sqll"]
+    assert gate.check(rep, DEFS, {}).errors == [
+        "the report has no templater benchmark of sqll"
+    ]
+    errors = gate.check(BASE, DEFS, {"parse/tsql/large": "x"}).errors
+    assert errors == ["parse/tsql/large: a reason, but not a templater benchmark"]
+
+
+def test_a_reason_must_have_text(tmp_path):
+    path = tmp_path / "slower.txt"
+    path.write_text("parse/tsql+python/large\n")
+    with pytest.raises(gate.GateError, match="no reason"):
+        gate.load_reasons(path)
+
+
+# The status file.
+
+
+def test_status_s6_has_the_baseline_counts():
+    text = (REPO_ROOT / "status" / "S6.md").read_text(encoding="utf8")
+    for tool in TOOLS:
+        mine = [r for r in BASE["results"] if r["tool"] == tool]
+        counts = Counter(r["status"] for r in mine)
+        row = (
+            f"| {tool} | {counts[VALID]} | {counts['invalid']} | "
+            f"{counts[UNSUPPORTED]} |"
+        )
+        assert row in text, row

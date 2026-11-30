@@ -11,7 +11,7 @@ import pytest
 
 from sqll_harness import cli, known_failures
 from sqll_harness.adapters import ADAPTERS
-from sqll_harness.bench import definitions, inputs
+from sqll_harness.bench import definitions, inputs, templaters
 from sqll_harness.paths import KNOWN_FAILURES_DIR, OUT_DIR, REPO_ROOT, SQLFLUFF_ROOT
 
 RECORDED = definitions.load()
@@ -45,7 +45,7 @@ def test_two_builds_are_byte_identical(tmp_path):
     a, b = _files(tmp_path / "a"), _files(tmp_path / "b")
     assert a == b
     # The inputs of the definitions, and the manifest.
-    assert len(a) == len(RECORDED["inputs"]) + 1
+    assert len(a) == len(RECORDED["inputs"]) + len(RECORDED["templated"]) + 1
     assert inputs.MANIFEST in a
 
 
@@ -69,10 +69,14 @@ def test_each_built_input_has_the_recorded_sha256(pinned):
 def test_each_dialect_folder_has_its_benchmarks_and_inputs():
     folders = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir())
     assert len(folders) == 28 and "soql" in folders
-    recorded = sorted({b["dialect"] for b in RECORDED["benchmarks"]})
+    recorded = sorted(
+        {b["dialect"] for b in RECORDED["benchmarks"]} - set(templaters.groups())
+    )
     assert recorded == folders
     ids = [b["id"] for b in RECORDED["benchmarks"]]
-    assert len(ids) == len(set(ids)) == 28 * 10
+    # The dialect benchmarks, and the templater benchmarks (13 groups of 9;
+    # tests/test_bench_templaters.py).
+    assert len(ids) == len(set(ids)) == 28 * 10 + 13 * 9
     for dialect in folders:
         mine = [b for b in RECORDED["benchmarks"] if b["dialect"] == dialect]
         assert [b["id"] for b in mine] == [f"start/{dialect}"] + [
@@ -137,10 +141,13 @@ def test_selection_counts_of_bench_md(pinned):
     }
     assert sel["added"]["newline"] == []
     assert len(sel["added"]["terminator"]) == 312
+    dialect_inputs = {
+        k: v for k, v in man["inputs"].items() if k not in man["templated"]
+    }
     ranges = {
         size: (
-            min(v["bytes"] for k, v in man["inputs"].items() if k.endswith(size)),
-            max(v["bytes"] for k, v in man["inputs"].items() if k.endswith(size)),
+            min(v["bytes"] for k, v in dialect_inputs.items() if k.endswith(size)),
+            max(v["bytes"] for k, v in dialect_inputs.items() if k.endswith(size)),
         )
         for size in inputs.SIZES
     }
@@ -149,7 +156,7 @@ def test_selection_counts_of_bench_md(pinned):
         "medium": (4017, 4096),
         "large": (16350, 16383),
     }
-    repeated = {k for k, v in man["inputs"].items() if v["repeats"]}
+    repeated = {k for k, v in dialect_inputs.items() if v["repeats"]}
     assert len(repeated) == 34
     for dialect, pieces in pinned.selection.pieces.items():
         for size, target in inputs.SIZES.items():
@@ -162,7 +169,7 @@ def test_each_input_is_a_join_of_unchanged_fixture_files(pinned):
         p.path: p for dialect in pinned.selection.pieces.values() for p in dialect
     }
     for name, built in pinned.inputs.items():
-        if name == inputs.START:
+        if name == inputs.START or name in pinned.templated:
             continue
         dialect = name.split("/")[0]
         assert built.files and all(f.startswith(f"{dialect}/") for f in built.files)
