@@ -33,20 +33,18 @@ STATE = (
     f"owner, 2026-11-01) for sqlfluff, `sqlfluff[rs]`, and sqruff. {APPROVED} "
     "for the sqll results"
 )
-# The 3-line summary of the proof of the approval, in the S9 row of
-# STATUS.md and in the state of status/S9.md.
-APPROVAL_SUMMARY = [
-    "CI push run 46461416583 on main `335d6e6` (the merge of PR #118): 87 of"
-    ' 87 jobs passed; `corpus-merge` gives "The stable data of 656 results is'
-    ' that of the baseline", and the 6 `corpus-full` shards and'
-    " `corpus-smoke` (360 results) passed",
-    "local runs give the same data: `validate`, `fetch`, `scripts/s9/select"
-    " --download --check`, and `check --full` pass",
-    "sqll gives the sqlfluff result on 145 of 145 untemplated files, the 19"
-    " Jinja results are `unsupported` with their reason, and the wall time"
-    " ratios of the pairs are 0.024 (to sqlfluff) and 0.614 (to sqruff),"
-    " with no slow file",
-]
+# The names of AGENTS.md, "Names": a stone, a goal of CONSTITUTION.md, or a
+# task. A part of a path (`results/S9/baseline.json`, `scripts/s9/select`)
+# is not a name.
+NAME = r"(?<![\w/.])(?:S\d+b?|G\d|R\d|[TC]\d+b?)(?![\w/.*])"
+AGENTS = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf8")
+# The goal of the stone, as each record of the approval gives it after the
+# name (AGENTS.md, "Names").
+S9_GOAL = (
+    "S9 (external corpus: large, complex SQL files from public sources, with"
+    " their source and license; the report shows parse success and speed for"
+    " each file, for each tool)"
+)
 # The tasks of S9 and their pull requests (the table "S9 tasks").
 TASK_PRS = {
     "T1": 29,
@@ -99,17 +97,101 @@ def _state() -> str:
     return _words(STATUS[start : STATUS.index("\n- History:", start)])
 
 
+def _same_as_sqlfluff() -> tuple[list[str], list[str]]:
+    """The untemplated files where sqll gives the status and the unparsable
+    data of sqlfluff, and all the untemplated files."""
+    raw = [f.id for f in MANIFEST.files if f.templater == RAW]
+    same = [
+        f
+        for f in raw
+        if (BY_KEY[(f, "sqll")]["status"], BY_KEY[(f, "sqll")]["unparsable"])
+        == (BY_KEY[(f, "sqlfluff")]["status"], BY_KEY[(f, "sqlfluff")]["unparsable"])
+    ]
+    return same, raw
+
+
+def _summary_numbers() -> dict[str, object]:
+    """The numbers of the 2 summaries of the proof (the state of
+    status/S9.md and the S9 row of STATUS.md), calculated from the manifest
+    and the baseline."""
+    sqll = [r for r in BASE["results"] if r["tool"] == "sqll"]
+    unsupported = [r["file"] for r in sqll if r["status"] == report.UNSUPPORTED]
+    jinja = [f.id for f in MANIFEST.files if f.templater == JINJA]
+    assert sorted(unsupported) == sorted(jinja)
+    same, raw = _same_as_sqlfluff()
+    pairs = {pair["other"]: pair for pair in BASE["pairs"]}
+    assert sorted(pairs) == ["sqlfluff", "sqruff"]
+    # "With no slow file": the list of slow files of each pair is empty.
+    assert all(pair["slow_files"] == [] for pair in pairs.values())
+    return {
+        "results": len(BASE["results"]),
+        "sqll": len(sqll),
+        "same": len(same),
+        "raw": len(raw),
+        "jinja": len(unsupported),
+        "sqlfluff": f"{pairs['sqlfluff']['wall_ratio']:.3f}",
+        "sqruff": f"{pairs['sqruff']['wall_ratio']:.3f}",
+    }
+
+
+def _state_summary() -> str:
+    """The exact summary of the proof in the state of status/S9.md. The
+    S9 row of STATUS.md has its own, shorter text (`_index_state`)."""
+    n = _summary_numbers()
+    return (
+        "The orchestrator approved the sqll results by the standing delegation"
+        " (CONSTITUTION.md, section 5) after an independent check found no"
+        ' blocking gap. The data of the check: section "Approval of the sqll'
+        ' results" below. Summary of the proof:'
+        " 1. CI push run 46461416583 on main `335d6e6` (the merge of PR #118):"
+        ' 87 of 87 jobs passed; `corpus-merge` gives "The stable data of'
+        f' {n["results"]} results is that of the baseline", and the 6'
+        " `corpus-full` shards and `corpus-smoke` (360 results) passed."
+        " 2. Local runs give the same data: `validate`, `fetch`,"
+        " `scripts/s9/select --download --check`, and `check --full` pass; 541"
+        " tests of `harness/tests/test_s9_*.py` pass; a new full run of sqll"
+        f" gives the stable data of the {n['sqll']} sqll results of the"
+        " baseline (all on 2026-11-30)."
+        f" 3. sqll gives the sqlfluff result on {n['same']} of {n['raw']}"
+        f" untemplated files, the {n['jinja']} Jinja results are `unsupported`"
+        " with their reason, and the wall time ratios of the pairs are"
+        f" {n['sqlfluff']} (to sqlfluff) and {n['sqruff']} (to sqruff), with no"
+        " slow file."
+        ' The open items after the approval: "S9 exit", "Open items".'
+    )
+
+
+def _index_state() -> str:
+    """The exact state cell of the S9 row of STATUS.md: the approval, the
+    date, the short summary of the proof, and the link. The row is short
+    because STATUS.md has a word limit (test_protocol_docs.py); the full
+    data is in status/S9.md."""
+    n = _summary_numbers()
+    return (
+        f"{APPROVED} for the sqll results; approved (human owner, 2026-11-01)"
+        f" for sqlfluff, `sqlfluff[rs]`, and sqruff (track S9). {S9_GOAL}. Each"
+        " task of the plan is merged. Proof of the independent check on main"
+        " `335d6e6`: (1) CI push run 46461416583: 87 of 87 jobs passed, and"
+        f" `corpus-merge` gives the stable data of the {n['results']} results"
+        " of the baseline; (2) local runs and a new full run of sqll give the"
+        f" same data ({n['sqll']} sqll results); (3) sqll gives the sqlfluff"
+        f" result on {n['same']} of {n['raw']} untemplated files, the"
+        f" {n['jinja']} Jinja results are `unsupported`, and the wall time"
+        f" ratios are {n['sqlfluff']} (to sqlfluff) and {n['sqruff']} (to"
+        " sqruff), with no slow file. Details: [status/S9.md](status/S9.md),"
+        ' "Approval of the sqll results"'
+    )
+
+
 def test_the_state_has_the_summary_of_the_approval():
+    """The state of status/S9.md has the exact text of the approval and of
+    the 3 lines of the summary, with the numbers of the baseline."""
     state = _state()
-    assert (
-        "after an independent check found no blocking gap. The data of the"
-        ' check: section "Approval of the sqll results" below. Summary of the'
-        " proof:"
-    ) in state
-    for n, line in enumerate(APPROVAL_SUMMARY, 1):
-        # A line starts with a capital letter, but the name sqll does not.
-        first = line if line.startswith("sqll ") else f"{line[0].upper()}{line[1:]}"
-        assert f"{n}. {first}" in state, n
+    assert state.count(_state_summary()) == 1
+    assert state.endswith(
+        f'{_state_summary()} The last 6 rows of "S9 tasks" give each task of'
+        " the sqll part and its state."
+    )
 
 
 def test_each_task_is_done():
@@ -119,44 +201,39 @@ def test_each_task_is_done():
 
 
 def test_index_row_records_the_approval():
-    """The S9 row of STATUS.md gives the approval, the date, and the 3-line
-    summary of the proof."""
+    """The S9 row of STATUS.md is the exact text of the approval: the
+    approval, the date, each of the 3 lines of the summary of the proof
+    (with the numbers of the baseline), and the link."""
     (row,) = [x for x in INDEX.splitlines() if x.startswith("| S9 |")]
     cells = [c.strip() for c in row.strip("|").split("|")]
+    assert len(cells) == 4
     assert cells[0] == cells[1] == "S9"
-    assert cells[2].startswith(
-        f"{APPROVED} for the sqll results; approved (human owner, 2026-11-01)"
-        " for sqlfluff, `sqlfluff[rs]`, and sqruff (track S9). S9 (external"
-        " corpus: large, complex SQL files from public sources, with their"
-        " source and license; the report shows parse success and speed for"
-        " each file, for each tool). Each task of the plan is merged (T1 to"
-        " T14; the sqll part: PR #87, #88, #89, #102, #114, #118)."
-    )
-    for n, line in enumerate(APPROVAL_SUMMARY, 1):
-        assert f"({n}) {line}" in cells[2], n
+    assert cells[2] == _index_state()
+    assert cells[3] == "[status/S9.md](status/S9.md)"
+    # The parts of the exact text that the record needs.
+    assert cells[2].startswith(f"{APPROVED} for the sqll results;")
+    for n in (1, 2, 3):
+        assert cells[2].count(f"({n}) ") == 1, n
     assert '[status/S9.md](status/S9.md), "Approval of the sqll results"' in cells[2]
     assert "Next task" not in row and "In work" not in row
-    assert cells[3] == "[status/S9.md](status/S9.md)"
+    # AGENTS.md, "Names": each name in the row has its goal, and the row
+    # names no task.
+    assert re.findall(NAME, cells[2]) == ["S9", "S9"]
+    assert f"(track S9). {S9_GOAL}." in cells[2]
 
 
 def test_status_records_the_approval_and_its_data():
     part = _section("Approval of the sqll results")
     assert part.startswith(
         f"## Approval of the sqll results {APPROVED[:-1]}; CONSTITUTION.md,"
-        " section 5) for the sqll results. An independent agent that did not"
-        " author the S9 work checked it on main `335d6e6` (the merge of PR"
-        " #118) in a temporary worktree, and removed the worktree at the end."
-        " Result: no blocking gap."
+        f" section 5) for the sqll results of {S9_GOAL}. An independent agent"
+        " that did not author the work of this stone checked it on main"
+        " `335d6e6` (the merge of PR #118) in a temporary worktree, and removed"
+        " the worktree at the end. Result: no blocking gap."
     )
     results = BASE["results"]
     timed = [r for r in results if r["status"] in report.TIMED_STATUSES]
-    raw = [f.id for f in MANIFEST.files if f.templater == RAW]
-    same = [
-        f
-        for f in raw
-        if (BY_KEY[(f, "sqll")]["status"], BY_KEY[(f, "sqll")]["unparsable"])
-        == (BY_KEY[(f, "sqlfluff")]["status"], BY_KEY[(f, "sqlfluff")]["unparsable"])
-    ]
+    same, raw = _same_as_sqlfluff()
     for item in (
         "[46461416583](https://github.com/adamgen/sqll/actions/runs/46461416583)"
         " on `335d6e6`: 87 of 87 jobs passed",
@@ -188,6 +265,63 @@ def test_status_records_the_approval_and_its_data():
             f" {_largest(pair['other'], 'wall_s'):.3f}"
         ) in part
         assert pair["slow_files"] == []
+        # The speed goal on the corpus: sqll is faster in total.
+        assert pair["wall_ratio"] < 1 and pair["cpu_ratio"] < 1
+    assert (
+        "is met on the corpus: on the files where both tools of a pair are"
+        " `ok`, sqll is faster than sqlfluff and faster than sqruff in total,"
+        " and sqll is not slower on any file (the pairs above)."
+    ) in part
+    assert all(
+        _largest(o, k) < 1 for o in ("sqlfluff", "sqruff") for k in ("wall_s", "cpu_s")
+    )
+
+
+def test_the_approval_has_the_gaps_of_the_check():
+    """The exact text of the 3 gaps of the independent check."""
+    part = _section("Approval of the sqll results")
+    assert part.endswith(
+        "Gaps of the check, none blocking. The approval record (this file and"
+        " STATUS.md) closes each:"
+        " 1. The row of this stone in STATUS.md was out of date: it said that"
+        " the sqll results were in work, and it named a next task that was"
+        f" merged (PR #{TASK_PRS['T12']}). It now records the approval."
+        f" 2. The row of the exit task of sqll (PR #{TASK_PRS['T14']}) in the"
+        ' task table said "In review", and the local proof named `2c25cce`,'
+        f" but the final head of PR #{TASK_PRS['T14']} is `a68dff7` (a merge of"
+        " main that changes only 4 files of another track). That row is now"
+        f' "Done (PR #{TASK_PRS["T14"]})", and the row "Local proof on the'
+        ' final commit" names both commits and that track.'
+        " 3. Nit: the section of the pair results of sqll gave the largest"
+        " ratio of one file only in wall time. It now also gives the CPU time"
+        " values."
+    )
+    proof = _proofs()["Local proof on the final commit"]
+    assert "`2c25cce`" in proof and "`a68dff7`" in proof
+    assert "that changes only 4 files of the S6 track (templater parity:" in proof
+
+
+def test_the_approval_gives_the_full_goal_of_each_name():
+    """AGENTS.md, "Names": each name of a stone or of a goal in the section
+    of the approval has its full goal after it, and the section names no
+    task. The goals are those of the table of AGENTS.md."""
+    table = dict(re.findall(r"(?m)^\| (\S+) \| (.+?) \|$", AGENTS))
+
+    def norm(text: str) -> str:
+        # The sentences of a goal can be divided by "." or by ";".
+        return re.sub(r"[.;]", ";", text).lower()
+
+    part = _section("Approval of the sqll results")
+    # Each name occurs one time, so each occurrence has the goal below.
+    assert sorted(re.findall(NAME, part)) == ["G1", "G3", "G4", "S11", "S8", "S9"]
+    # The goal of S11 has the name S8, and the text gives the goal of S8
+    # after that name.
+    s8 = f"S8 ({table['S8']})"
+    assert table["S11"].count("S8 supports") == 1
+    goals = dict(table, S11=table["S11"].replace("S8 supports", f"{s8} supports"))
+    assert norm(S9_GOAL) == norm(f"S9 ({table['S9']})")
+    for name in ("S9", "S8", "S11", "G1", "G3", "G4"):
+        assert norm(f"{name} ({goals[name]})") in norm(part), name
 
 
 def _largest(other: str, key: str) -> float:
