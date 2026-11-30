@@ -1,0 +1,175 @@
+{
+ "kind": "sqll-s6-summary",
+ "format": 1,
+ "sqlfluff": {
+  "version": "4.4.0",
+  "commit": "0348222a3bcdb0226563f7349c5a39beb0641955"
+ },
+ "suites": [
+  "s6_placeholder",
+  "s6_python"
+ ],
+ "tools": {
+  "sqlfluff": {
+   "version": "4.4.0"
+  },
+  "sqruff": {
+   "version": "0.41.0"
+  },
+  "sqll": {
+   "version": "0.1.0+tables.5371ded8ae219be1a62cd34b1b793d36c41bc9fa432f344de5d84f48d2d059e8"
+  }
+ },
+ "counts": {
+  "in_scope": 54,
+  "converted": 54,
+  "excluded": 0,
+  "not_yet_converted": 0,
+  "needs_jinja": 0,
+  "groups": {
+   "placeholder": {
+    "in_scope": 26,
+    "converted": 26,
+    "excluded": 0,
+    "not_yet_converted": 0
+   },
+   "python": {
+    "in_scope": 28,
+    "converted": 28,
+    "excluded": 0,
+    "not_yet_converted": 0
+   }
+  },
+  "excluded_by_class": {
+   "python-internal": 0,
+   "needs-python-runtime": 0,
+   "engine-comparison": 0,
+   "environment": 0
+  }
+ },
+ "parity": {
+  "sqlfluff": {
+   "nodes": 54,
+   "passed": 54,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": 100.0,
+   "percent_of_in_scope": 100.0
+  },
+  "sqruff": {
+   "nodes": 54,
+   "passed": 0,
+   "failed": 54,
+   "error": 0,
+   "percent_of_converted": 0.0,
+   "percent_of_in_scope": 0.0
+  },
+  "sqll": {
+   "nodes": 54,
+   "passed": 0,
+   "failed": 54,
+   "error": 0,
+   "percent_of_converted": 0.0,
+   "percent_of_in_scope": 0.0
+  }
+ },
+ "s11_jinja": {
+  "sqlfluff": {
+   "nodes": 0,
+   "passed": 0,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": null,
+   "percent_of_in_scope": 0.0
+  },
+  "sqruff": {
+   "nodes": 0,
+   "passed": 0,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": null,
+   "percent_of_in_scope": 0.0
+  },
+  "sqll": {
+   "nodes": 0,
+   "passed": 0,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": null,
+   "percent_of_in_scope": 0.0
+  }
+ },
+ "suite_results": {
+  "s6_placeholder": {
+   "in_scope": 26,
+   "converted": 26,
+   "excluded": 0,
+   "not_yet_converted": 0,
+   "needs_jinja": 0,
+   "parity": {
+    "sqlfluff": {
+     "nodes": 26,
+     "passed": 26,
+     "failed": 0,
+     "error": 0,
+     "percent_of_converted": 100.0,
+     "percent_of_in_scope": 100.0
+    },
+    "sqruff": {
+     "nodes": 26,
+     "passed": 0,
+     "failed": 26,
+     "error": 0,
+     "percent_of_converted": 0.0,
+     "percent_of_in_scope": 0.0
+    },
+    "sqll": {
+     "nodes": 26,
+     "passed": 0,
+     "failed": 26,
+     "error": 0,
+     "percent_of_converted": 0.0,
+     "percent_of_in_scope": 0.0
+    }
+   }
+  },
+  "s6_python": {
+   "in_scope": 28,
+   "converted": 28,
+   "excluded": 0,
+   "not_yet_converted": 0,
+   "needs_jinja": 0,
+   "parity": {
+    "sqlfluff": {
+     "nodes": 28,
+     "passed": 28,
+     "failed": 0,
+     "error": 0,
+     "percent_of_converted": 100.0,
+     "percent_of_in_scope": 100.0
+    },
+    "sqruff": {
+     "nodes": 28,
+     "passed": 0,
+     "failed": 28,
+     "error": 0,
+     "percent_of_converted": 0.0,
+     "percent_of_in_scope": 0.0
+    },
+    "sqll": {
+     "nodes": 28,
+     "passed": 0,
+     "failed": 28,
+     "error": 0,
+     "percent_of_converted": 0.0,
+     "percent_of_in_scope": 0.0
+    }
+   }
+  }
+ },
+ "known_failures": {
+  "sqlfluff": 0,
+  "sqruff": 54,
+  "sqll": 54
+ }
+}

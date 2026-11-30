@@ -2548,46 +2548,46 @@ rules/TQ04/test_pass_default_disabled  # unsupported: rule TQ04
 rules/TQ04/test_pass_force_enable_non_tsql_dialect  # unsupported: rule TQ04
 rules/TQ04/test_pass_implicit_alias_without_equals  # unsupported: rule TQ04
 rules/TQ04/test_pass_select_variable_assignment  # unsupported: rule TQ04
-templater/jinja_a/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_b/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_config  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_cross_ref  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_is_incremental  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_ref  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_return  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_source  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_test  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_this  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_this_callable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_var_default  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_zip  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_c_dbt/dbt_builtins_zip_strict  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_e/jinja  # unsupported: templater jinja: jinja.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
-templater/jinja_exclude_macro_path/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_exclude_macro_path/model_directory/jinja_sub_directory  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_f/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_g_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_h_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_i_raw/raw_tag  # unsupported: templater jinja: raw_tag.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
-templater/jinja_i_raw/raw_tag_2  # unsupported: templater jinja: raw_tag_2.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
-templater/jinja_j_libraries/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_k_config_override_path_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/001  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/002  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/003  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/004  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/005  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/006  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/007  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/008  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/009  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/010  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_l_metas/011  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_m_libraries_module/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_n_nested_macros/explicit_import  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_n_nested_macros/implicit_import  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_o_config_override_dbt_builtins/override_dbt_builtins  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_p_disable_dbt_builtins/disable_dbt_builtins  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_q_multiple_path_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_s_filters_in_library/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-templater/jinja_t_loader_search_path/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
+templater/jinja_a/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_b/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_config  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_cross_ref  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_is_incremental  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_ref  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_return  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_source  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_test  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_this  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_this_callable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_var_default  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_zip  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_c_dbt/dbt_builtins_zip_strict  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_e/jinja  # unsupported: templater jinja: jinja.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json); jinja: S11
+templater/jinja_exclude_macro_path/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_exclude_macro_path/model_directory/jinja_sub_directory  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_f/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_g_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_h_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_i_raw/raw_tag  # unsupported: templater jinja: raw_tag.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json); jinja: S11
+templater/jinja_i_raw/raw_tag_2  # unsupported: templater jinja: raw_tag_2.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json); jinja: S11
+templater/jinja_j_libraries/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_k_config_override_path_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/001  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/002  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/003  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/004  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/005  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/006  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/007  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/008  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/009  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/010  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_l_metas/011  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_m_libraries_module/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_n_nested_macros/explicit_import  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_n_nested_macros/implicit_import  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_o_config_override_dbt_builtins/override_dbt_builtins  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_p_disable_dbt_builtins/disable_dbt_builtins  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_q_multiple_path_macros/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_s_filters_in_library/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11
+templater/jinja_t_loader_search_path/jinja  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings); jinja: S11

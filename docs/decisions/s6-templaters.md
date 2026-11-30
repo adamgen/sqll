@@ -376,6 +376,43 @@ The 25 internal nodes call internal functions of the Python templater
   converted cases; cases that need the Jinja templater move to S11) is
   complete. Thus sqll cannot run these cases until then.
 
+## CI
+
+T5 (CI runs the cases of this stone for each tool, records the results,
+and lints `scripts/s6`) of S6 (templater parity: sqll passes 100% of the
+placeholder and Python format-string templater fixtures that do not need a
+Python runtime) made the CI part of the black-box form. It uses the runner
+and the trace oracle of the test conversion of S7 (CLI and config parity:
+the sqlfluff CLI, config, and Python rule tests as black-box cases; sqll
+passes 100% of the converted cases; cases that need the Jinja templater
+move to S11) with `--scope s6`. It adds no second runner.
+
+- `ci/matrix.d/S6.json` gives the suites `s6_placeholder` and `s6_python`
+  for sqlfluff, sqruff, and sqll, 1 shard each. `ci/matrix.py --s6` gives
+  them to the `s6` jobs; they are not in the matrix of the `test` jobs.
+- Each `s6` job runs `sqll-harness s7 run --scope s6` for one suite and one
+  tool, with `--known-failures results/S6/known_failures` and `--check
+  results/S6/report.json`. The `s6` jobs need the `build` job: a sqll job
+  runs the binary of the `sqll-build` artifact.
+- The `s6-report` job merges the reports (`s7 merge --scope s6 --expect
+  ci/matrix.d`, with the known-failure check), compares the summary with
+  `results/S6/summary.json`, and runs the trace oracle
+  (`scripts/s7-tests/oracle --scope s6 --check results/S6/oracle.json`).
+- A job fails on a new failure that is not in a list, on a listed node that
+  passes (thus a sqll pass that is not recorded), and on a report or
+  summary that is not the recorded file.
+- The known-failure lists are `results/S6/known_failures/<tool>.txt`. The
+  reason of each sqll node gives the task that removes it: T6 for the
+  placeholder nodes and T8 for the python nodes. sqlfluff has no known
+  failure. No task of this stone removes a sqruff failure: the harness only
+  records the results of sqruff.
+- The 43 templater suite cases are in `known_failures/sqll.txt` (the lists
+  of the S1 harness) with the reason `jinja: S11` at the end.
+- `scripts/s6/record.py` records `report.json`, `summary.json`,
+  `oracle.json`, and `oracle-trace-sqlfluff.json` in `results/S6/` with one
+  command. `scripts/verify --s6` runs the checks of the CI jobs locally
+  (`out/verify-s6.json`).
+
 ## Port
 
 - Source: sqlfluff 4.4.0 `src/sqlfluff/core/templaters/placeholder.py` and

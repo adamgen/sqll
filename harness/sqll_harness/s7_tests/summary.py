@@ -5,6 +5,11 @@ summarize() makes it from a report of all S7 suites and tools: the merged
 report of the CI jobs, or the report of one run of all suites (scripts/verify).
 CI and scripts/verify compare it with the recorded file, so the recorded
 results cannot drift.
+
+The summary of another scope (sqll_harness.s7_tests.scopes; for example
+results/S6/summary.json of S6, templater parity) is the same: the suites
+and tools come from the scope data, and the kind is the kind of the scope
+(kind_of).
 """
 
 import difflib
@@ -14,25 +19,34 @@ from typing import Any
 
 from ..cases import PASS
 from . import report as s7_report
-from .suites import SUITES, TOOLS
+from .suites import suite_table, tool_list
 
 KIND = "sqll-s7-tests-summary"
 FORMAT = 1
+
+
+def kind_of(scope_name: str) -> str:
+    """The kind of the summary of a scope: KIND for the S7 scope (s7),
+    "sqll-<name>-summary" for another scope."""
+    return KIND if scope_name == "s7" else f"sqll-{scope_name}-summary"
 
 
 class SummaryError(Exception):
     """The report cannot give a correct summary."""
 
 
-def summarize(data: dict[str, Any], scope: dict[str, Any]) -> dict[str, Any]:
-    """The summary of a report of all S7 suites and tools."""
+def summarize(
+    data: dict[str, Any], scope: dict[str, Any], kind: str = KIND
+) -> dict[str, Any]:
+    """The summary of a report of all suites and tools of the scope data
+    (default: the S7 scope.json). kind: the kind of the scope (kind_of)."""
     try:
         s7_report.check(data, scope)
     except s7_report.ReportError as exc:
         raise SummaryError(str(exc)) from None
-    if data["suites"] != sorted(SUITES):
+    if data["suites"] != sorted(suite_table(scope)):
         raise SummaryError(f"the report has the suites {data['suites']}, not all")
-    if list(data["tools"]) != list(TOOLS):
+    if list(data["tools"]) != list(tool_list(scope)):
         raise SummaryError(f"the report has the tools {list(data['tools'])}, not all")
     by_suite = {}
     for suite in data["suites"]:
@@ -47,7 +61,7 @@ def summarize(data: dict[str, Any], scope: dict[str, Any]) -> dict[str, Any]:
             "parity": part["parity"],
         }
     return {
-        "kind": KIND,
+        "kind": kind,
         "format": FORMAT,
         "sqlfluff": data["sqlfluff"],
         "suites": data["suites"],
