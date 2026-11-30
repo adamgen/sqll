@@ -12,7 +12,7 @@ open ends.
 
 | Stone | Track | State | Details |
 |---|---|---|---|
-| R1 | release | In work (track release: the track that does R1). R1 (first usable release: a released, installable sqll binary that the human owner can run on real SQL projects now, and a release process for each later version) has the highest priority and does not wait for S5. T1 (goal of the task: the stone, the track, the status file, and the design record of R1 are recorded) is in review. Design record: [docs/decisions/r1-release.md](docs/decisions/r1-release.md) | [status/R1.md](status/R1.md) |
+| R1 | release | In work (track release: the track that does R1). R1 (first usable release: a released, installable sqll binary that the human owner can run on real SQL projects now, and a release process for each later version) has the highest priority and does not wait for S5. T1 (goal of the task: the stone, the track, the status file, and the design record of R1 are recorded and tested) is in review (PR #121). Design record: [docs/decisions/r1-release.md](docs/decisions/r1-release.md) | [status/R1.md](status/R1.md) |
 | S1 | | Complete. The human owner approved it on 2026-10-19 | [status/S1.md](status/S1.md) |
 | S2 | | Complete. The human owner approved it on 2026-10-26 | [status/S2.md](status/S2.md) |
 | S3 | S3 | Approved (human owner, 2026-11-06). Exit record (T20): [docs/decisions/s3-exit.md](docs/decisions/s3-exit.md); the base is sqlfluffrs (human owner, 2026-10-29). License: MIT (the human owner delegated the choice, 2026-11-01). Decision record: [docs/decisions/s3-base.md](docs/decisions/s3-base.md) | [status/S3.md](status/S3.md) |
