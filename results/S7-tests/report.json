@@ -23,9 +23,9 @@
  },
  "counts": {
   "in_scope": 643,
-  "converted": 114,
-  "excluded": 108,
-  "not_yet_converted": 421,
+  "converted": 121,
+  "excluded": 237,
+  "not_yet_converted": 285,
   "needs_jinja": 16,
   "groups": {
    "cli": {
@@ -42,19 +42,19 @@
    },
    "config": {
     "in_scope": 137,
-    "converted": 4,
-    "excluded": 0,
-    "not_yet_converted": 133
+    "converted": 11,
+    "excluded": 126,
+    "not_yet_converted": 0
    },
    "config_fixtures": {
     "in_scope": 3,
     "converted": 0,
-    "excluded": 0,
-    "not_yet_converted": 3
+    "excluded": 3,
+    "not_yet_converted": 0
    }
   },
   "excluded_by_class": {
-   "python-internal": 14,
+   "python-internal": 143,
    "needs-python-runtime": 2,
    "engine-comparison": 92,
    "environment": 0
@@ -62,27 +62,27 @@
  },
  "parity": {
   "sqlfluff": {
-   "nodes": 98,
-   "passed": 98,
+   "nodes": 105,
+   "passed": 105,
    "failed": 0,
    "error": 0,
    "percent_of_converted": 100.0,
-   "percent_of_in_scope": 15.24
+   "percent_of_in_scope": 16.33
   },
   "sqlfluff-rs": {
-   "nodes": 98,
-   "passed": 97,
+   "nodes": 105,
+   "passed": 104,
    "failed": 1,
    "error": 0,
-   "percent_of_converted": 98.98,
-   "percent_of_in_scope": 15.09
+   "percent_of_converted": 99.05,
+   "percent_of_in_scope": 16.17
   },
   "sqruff": {
-   "nodes": 98,
+   "nodes": 105,
    "passed": 8,
-   "failed": 90,
+   "failed": 97,
    "error": 0,
-   "percent_of_converted": 8.16,
+   "percent_of_converted": 7.62,
    "percent_of_in_scope": 1.24
   }
  },
@@ -341,6 +341,87 @@
    }
   },
   {
+   "id": "test/core/config/fluffconfig_test.py::test__config__nested_config_tests",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "nested",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "unknown_templater",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "empty_templater",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
    "id": "test/core/config/fluffconfig_test.py::test__config__glob_exclude_config_tests",
    "group": "config",
    "case_file": "core/config/fluffconfig_test.yml",
@@ -387,6 +468,60 @@
      "failed_cases": [
       {
        "name": "glob_include",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__rules_set_to_none",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "rules_none",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__rules_group_with_exclude",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "group_exclude",
        "status": "fail",
        "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
       }
@@ -443,6 +578,60 @@
        "name": "outdated",
        "status": "fail",
        "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__invalid_prefer_quoted_keyword_style",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "invalid_style",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__api__immutable_config",
+   "group": "config",
+   "case_file": "core/config/fluffconfig_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "parse",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
       }
      ]
     }
@@ -3452,6 +3641,780 @@
    "group": "cli",
    "class": "needs-python-runtime",
    "reason": "It runs \"python -m sqlfluff --help\", the entry point of the Python module."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__from_strings",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the values of a FluffConfig object from FluffConfig.from_strings, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[raw-RawTemplater-False]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the templater object of a FluffConfig object (get_templater and the internal config), and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[jinja-JinjaTemplater-False]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the templater object of a FluffConfig object (get_templater and the internal config), and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[python-PythonTemplater-False]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the templater object of a FluffConfig object (get_templater and the internal config), and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__templater_selection[placeholder-PlaceholderTemplater-False]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the templater object of a FluffConfig object (get_templater and the internal config), and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__get_section",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the sections of a FluffConfig object with get_section, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__get",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the values of a FluffConfig object with get, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__from_kwargs",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the values of a FluffConfig object from FluffConfig.from_kwargs, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__from_string",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads the values of a FluffConfig object from FluffConfig.from_string, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__deprecated_max_line_length_is_applied",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It reads max_line_length of a FluffConfig object from FluffConfig.from_string, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:types:comma:line_position:leading\\nSELECT 1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_raw_file_for_config in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:foo:bar\\nSELECT 1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_raw_file_for_config in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:bar\\nSELECT 1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_raw_file_for_config in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_raw_file_for_config in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[--sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_raw_file_for_config in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__config__warn_unknown_rule",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls Linter.get_rulepack in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__process_inline_config",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_inline_config in Python and reads the values of the FluffConfig object, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__process_inline_config__malformed_equals_syntax",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_inline_config in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test__process_raw_file_for_config[-- sqlfluff:max_line_length:25\\n-- sqlfluff:rules:LT05,LT06\\n-- sqlfluff:exclude_rules:LT01,LT02\\nSELECT 1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls FluffConfig.process_raw_file_for_config in Python and reads the values of the FluffConfig object, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test_resolve_path_glob_patterns",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the path function _resolve_path of sqlfluff.core.config.file in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test_resolve_path_exact_files",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the path function _resolve_path of sqlfluff.core.config.file in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test_resolve_path_no_matches",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the path function _resolve_path of sqlfluff.core.config.file in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_comma_separated",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the path function _resolve_paths_in_config of sqlfluff.core.config.file in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_no_matches_fallback",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the path function _resolve_paths_in_config of sqlfluff.core.config.file in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_skips_jinja_context",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the path function _resolve_paths_in_config of sqlfluff.core.config.file in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_nested_structure",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_ini_string in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_type_coercion",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_ini_string in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/ini_test.py::test__config__ini_simple_keys_without_dots",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_ini_string in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/ini_test.py::test__config__ini_dotted_keys_all_sections",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_ini_string in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_file_dir",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_at_path in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_from_string",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_string in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_file_f",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_at_path in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_file_missing_extra",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_up_to_path in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_with_config_dir",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_at_path in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_extra_config_dir",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_up_to_path in Python and expects its error, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_extra_config_tilde",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_up_to_path in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_nested",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_up_to_path in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_parent",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_up_to_path in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_toml",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_placeholder_cfg",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-True-True-~/.config/sqlfluff-paths_checked0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function _get_user_config_dir_path in Python with a mock of os.path.exists and os.listdir, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-False-False-~/.config/my/special/path/sqlfluff-paths_checked1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function _get_user_config_dir_path in Python with a mock of os.path.exists and os.listdir, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-False-False-~/Library/Application Support/sqlfluff-paths_checked2]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function _get_user_config_dir_path in Python with a mock of os.path.exists and os.listdir, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-True-False-~/.config/my/special/path/sqlfluff-paths_checked3]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function _get_user_config_dir_path in Python with a mock of os.path.exists and os.listdir, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_user_appdir_config",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function _load_user_appdir_config in Python with a mock of os.path.exists and load_config_at_path, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_list_config",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and reads the values of a FluffConfig object, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[jinja]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[python]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_nested_template_context[dbt]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[jinja]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file, get_context, and process of a templater in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[python]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file, get_context, and process of a templater in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-jinja]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-python]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-dbt]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-jinja]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-python]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-dbt]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-jinja]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-python]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-dbt]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-jinja]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-python]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-dbt]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and compares the templater context, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_toml_invalid_syntax",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and reads its error message, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_toml_utf8_bom_hint",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and reads its error message, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__load_toml_non_table_rules",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the loader function load_config_file in Python and reads its error message, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__format_toml_parse_error_regex_location",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the function _format_toml_parse_error in Python with a dummy exception, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/loader_test.py::test__config__format_toml_parse_error_line_only_location",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the function _format_toml_parse_error in Python with a dummy exception, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_direct",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_precedence_same_file",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_max_line_length_migration",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_max_line_length_precedence",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_new_key_display",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[.sqlfluff-`max_line_length`]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[setup.cfg-`max_line_length`]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/pyproject.toml-`core:max_line_length`]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/custom.toml-`max_line_length`]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/Pyproject.TOML-`max_line_length`]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[<config string>-`max_line_length`]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python and reads the log records, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_semicolon_newline_translation",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[false-forbid]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[true-allow]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict_for_removed in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict0-Found value 'foo' instead of a valid layout section]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_layout_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict1-Only sections of the form `sqlfluff:layout:type:...` are valid]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_layout_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict2-Expected a section]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_layout_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict3-Found the following invalid keys: {'bar'}]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_layout_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_layouts[config_dict4-Found the an unexpected section rather than value]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_layout_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict0-set an invalid value for `implicit_indents`: 'invalid']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict1-set an invalid value for `implicit_indents`: 'true']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict2-set an invalid value for `implicit_indents`: 'REQUIRE']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict3-set an invalid value for `implicit_indents`: '']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict4-set an invalid value for `implicit_indents`: 123]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict2]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict3]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict4]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_indentation_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict0-0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict1-0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict2-0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict3-25]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict0-set an invalid value for `max_parse_depth`: 'invalid']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict1-set an invalid value for `max_parse_depth`: True]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict2-set an invalid value for `max_parse_depth`: -1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_depth_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict0-0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict1-0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict2-0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict3-2500]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict0-set an invalid value for `max_parse_nodes`: 'invalid']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict1-set an invalid value for `max_parse_nodes`: True]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict2-set an invalid value for `max_parse_nodes`: -1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_max_parse_nodes_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict2]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict3]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict0-render_variant_limit-set an invalid value for `render_variant_limit`: 'lots']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict1-render_variant_limit-set an invalid value for `render_variant_limit`: True]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict2-render_variant_limit-set an invalid value for `render_variant_limit`: 0]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict3-runaway_limit-set an invalid value for `runaway_limit`: 'lots']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict4-runaway_limit-set an invalid value for `runaway_limit`: -1]",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function _validate_int_config in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict0-set an invalid value for `render_variant_limit`: 'lots']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict1-set an invalid value for `runaway_limit`: 'lots']",
+   "group": "config",
+   "class": "python-internal",
+   "reason": "It calls the validate function validate_config_dict in Python on a dictionary, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures/config/inheritance_a/nested/blah.sql-test/fixtures-result0]",
+   "group": "config_fixtures",
+   "class": "python-internal",
+   "reason": "It calls the path function iter_intermediate_paths in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures-test/fixtures/config/inheritance_a-result1]",
+   "group": "config_fixtures",
+   "class": "python-internal",
+   "reason": "It calls the path function iter_intermediate_paths in Python, and calls no CLI command and no simple-API function."
+  },
+  {
+   "id": "test/core/linter/discovery_test.py::test__linter__path_from_paths__dot",
+   "group": "config_fixtures",
+   "class": "python-internal",
+   "reason": "It calls the path function paths_from_path in Python on the checkout, and calls no CLI command and no simple-API function."
   },
   {
    "id": "test/rules/cp01_rust_dispatch_test.py::test__cp01_dispatch__fix_parity[select a, b FROM t WHERE x = 1 ORDER by a-consistent]",
