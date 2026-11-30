@@ -12,6 +12,7 @@ open ends.
 
 | Stone | Track | State | Details |
 |---|---|---|---|
+| R1 | release | In work (track release: the track that does R1). R1 (first usable release: a released, installable sqll binary that the human owner can run on real SQL projects now, and a release process for each later version) has the highest priority and does not wait for S5. T1 (goal of the task: the stone, the track, the status file, and the design record of R1 are recorded and tested) is in review (PR #121). Design record: [docs/decisions/r1-release.md](docs/decisions/r1-release.md) | [status/R1.md](status/R1.md) |
 | S1 | | Complete. The human owner approved it on 2026-10-19 | [status/S1.md](status/S1.md) |
 | S2 | | Complete. The human owner approved it on 2026-10-26 | [status/S2.md](status/S2.md) |
 | S3 | S3 | Approved (human owner, 2026-11-06). Exit record (T20): [docs/decisions/s3-exit.md](docs/decisions/s3-exit.md); the base is sqlfluffrs (human owner, 2026-10-29). License: MIT (the human owner delegated the choice, 2026-11-01). Decision record: [docs/decisions/s3-base.md](docs/decisions/s3-base.md) | [status/S3.md](status/S3.md) |
@@ -20,20 +21,19 @@ open ends.
 | S6 | S6 | In work (track S6). S6 (templater parity: 100% of the placeholder and Python format-string templater fixtures that do not need a Python runtime). T1 (design record, fixture set from the data, status file, and track paths; goal: the scope and design of S6 are recorded and tested) is merged (PR #86). The orchestrator decided the 6 items of [docs/decisions/s6-templaters.md](docs/decisions/s6-templaters.md) on 2026-11-12 under the standing delegation and accepted the recommendation of each item (PR #92). Next task: T2 (goal: the case runner and the trace oracle of the track S7-tests (the track that converts the S7 tests to black-box cases) run the cases of S6 with its scope file; cross-track with that track and the track core (the track that does S3b and owns the shared core)) | [status/S6.md](status/S6.md) |
 | S7 test conversion | S7-tests | In work (track S7-tests) | [status/S7-tests.md](status/S7-tests.md) |
 | S9 | S9 | Approved (orchestrator under the standing delegation of the human owner, 2026-11-30) for the sqll results; approved (human owner, 2026-11-01) for sqlfluff, `sqlfluff[rs]`, and sqruff (track S9). S9 (external corpus: large, complex SQL files from public sources, with their source and license; the report shows parse success and speed for each file, for each tool). Each task of the plan is merged (T1 to T14; the sqll part: PR #87, #88, #89, #102, #114, #118). Proof of the independent check: (1) CI push run 46461416583 on main `335d6e6` (the merge of PR #118): 87 of 87 jobs passed; `corpus-merge` gives "The stable data of 656 results is that of the baseline", and the 6 `corpus-full` shards and `corpus-smoke` (360 results) passed; (2) local runs give the same data: `validate`, `fetch`, `scripts/s9/select --download --check`, and `check --full` pass, 541 S9 tests pass, and a new full run of sqll gives the stable data of the 164 sqll results of the baseline; (3) sqll gives the sqlfluff result on 145 of 145 untemplated files, the 19 Jinja results are `unsupported` with their reason, and the wall time ratios of the pairs are 0.024 (to sqlfluff) and 0.614 (to sqruff), with no slow file. Details: [status/S9.md](status/S9.md), "Approval of the sqll results" | [status/S9.md](status/S9.md) |
-| S5, S7 sqll part, S8, S10 | | Not started. See "Needs:" in STONES.md. S5 (rule parity: 100% of the rule fixtures, lint and fix; cases that need the Jinja templater move to the Jinja templater stone). The sqll part of S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as black-box cases; track S7-sqll: sqll passes 100% of the converted cases; cases that need the Jinja templater move to the Jinja templater stone). S8 (code generation: types of query parameters and result columns as JSON Schema; the JSON Schema output is valid and correct for each parameter style, code made from the schema by one existing tool compiles, and the harness shows one parse for each file when one command lints and generates code). S10 (PL/pgSQL bodies: parse and lint SQL in PostgreSQL function bodies; a test set of PL/pgSQL functions parses with no unparsable segments) | |
+| S5 | S5 | In work (track S5). S5 (rule parity: 100% of the rule fixtures, lint and fix; cases that need the Jinja templater move to the Jinja templater stone) | [status/S5.md](status/S5.md) |
+| S7 sqll part, S8, S10 | | Not started. See "Needs:" in STONES.md. The sqll part of S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as black-box cases; track S7-sqll: sqll passes 100% of the converted cases; cases that need the Jinja templater move to the Jinja templater stone). S8 (code generation: types of query parameters and result columns as JSON Schema; the JSON Schema output is valid and correct for each parameter style, code made from the schema by one existing tool compiles, and the harness shows one parse for each file when one command lints and generates code). S10 (PL/pgSQL bodies: parse and lint SQL in PostgreSQL function bodies; a test set of PL/pgSQL functions parses with no unparsable segments) | |
 | S11 | | Not started. S11 (Jinja templater: the last stone; decision of the human owner (2026-11-07): do not write a Jinja engine in sqll; decide with data how sqll supports Jinja; sqll passes 100% of the Jinja cases that the decision keeps, and the code generation stone supports Jinja if kept; each other Jinja case is in a known-failure list with its reason) | |
-
-S7 test conversion (track S7-tests: the test conversion of S7 (CLI and config
-parity: the sqlfluff CLI, config, and Python rule tests as black-box cases;
-sqll passes 100% of the converted cases; cases that need the Jinja templater
-move to the Jinja templater stone)): T5 (CI jobs, oracle step, and local
-verify for the S7 suites; goal: CI and `scripts/verify` run the S7 suites
-and record the results) is merged (PR #83). Next task: T6
-(convert the rule tests, part 1; goal: the lint-only rule nodes are
-black-box cases).
 
 Approvals: the orchestrator approves the stones and the human decisions by
 the standing delegation of the human owner (CONSTITUTION.md, section 5).
+
+Approval of the human owner (2026-11-30): GitHub Releases of sqll, that is
+a tag `v*` and a GitHub release with binaries and notes. The orchestrator
+can publish them. The publication of a package to a registry (crates.io,
+PyPI, Homebrew, and others) still needs the human owner. Source: the
+request of the human owner of 2026-11-30 ("let's spin a version when it's
+ready to use"; STONES.md, R1).
 
 Parity, known failures, and the S1 decisions: [status/S1.md](status/S1.md).
 The benchmark baseline: [status/S2.md](status/S2.md).
