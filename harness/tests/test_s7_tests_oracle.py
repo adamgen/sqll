@@ -33,7 +33,9 @@ TRACES = {
     for tool in oracle.TOOLS
 }
 CASES = caseformat.load()
-NONE = oracle.NotReproduced([], False)
+# The recorded not-reproduced record: the 6 rows of T9 (convert the config
+# tests), with the pointer section of decision 4.
+RECORDS = oracle.load_not_reproduced()
 DESIGN = (REPO_ROOT / "docs" / "decisions" / "s7-tests-design.md").read_text("utf8")
 needs_oracles = needs("sqlfluff-oracle/bin/python", "sqlfluff-rs-oracle/bin/python")
 
@@ -113,18 +115,24 @@ FIX_RUN = (
 # file of the case, and an error of FluffConfig.from_kwargs() that the CLI
 # gives from its dialect check.
 FLUFFCONFIG = "test/core/config/fluffconfig_test.py"
+# The source files of the config and config_fixtures nodes (T9).
+CONFIG_FILES = (
+    "test/core/config/",
+    "test/core/helpers/file_test.py::",
+    "test/core/linter/discovery_test.py::",
+)
 OUTDATED = f"{FLUFFCONFIG}::test__config__validate_configs_indirect"
 NO_DIALECT = f"{FLUFFCONFIG}::test__config_missing_dialect"
 
 
-def check(tool="sqlfluff", trace=None, nodes=None, report=None, records=NONE):
+def check(tool="sqlfluff", trace=None, nodes=None, report=None, records=None):
     return oracle.check_tool(
         tool,
         TRACES[tool] if trace is None else trace,
         CASES.nodes if nodes is None else nodes,
         REPORT if report is None else report,
         SQLFLUFF_ROOT,
-        records,
+        RECORDS if records is None else records,
     )
 
 
@@ -155,17 +163,27 @@ def test_the_oracle_agrees_with_each_converted_case(tool):
     # The 15 pilot nodes of T2, the 23 rule nodes of T6, the 2 proof nodes
     # of T16, the 2 proof nodes of T17, the 49 rule nodes of T7, the 15
     # Jinja rule nodes of T18, the 1 Rust dispatch node of T8, the 5 rule
-    # nodes of T22, and the 2 config proof nodes of T19.
-    assert result["counts"]["agree"] == result["counts"]["nodes"] == 114
+    # nodes of T22, the 2 config proof nodes of T19, and the 7 config nodes
+    # of T9.
+    assert result["counts"]["agree"] == result["counts"]["nodes"] == 121
     status = {n["id"]: n["results"][tool]["status"] for n in REPORT["nodes"]}
     for node in result["nodes"]:
         assert node["trace"] == status[node["id"]], node["id"]
         assert node["pytest"] == {"pass": "passed", "fail": "failed"}[node["trace"]]
         assert node["errors"] == []
-    # Each assert of the source tests: 226 (97 before T7, 184 before T18,
-    # 213 before T8, 214 before T22, 223 before T19), each cited by a check.
-    assert result["counts"]["asserts"] == 226
-    assert result["counts"]["not_reproduced"] == 0
+    # Each assert of the source tests: 250 (97 before T7, 184 before T18,
+    # 213 before T8, 214 before T22, 223 before T19, 226 before T9). A check
+    # cites each, but the 6 asserts of the not-reproduced record (T9: 2
+    # templater_selection error nodes, L107 and L108, and
+    # test__api__immutable_config, L429 and L433).
+    assert result["counts"]["asserts"] == 250
+    assert result["counts"]["not_reproduced"] == 6
+    reproduced = {n["id"]: n["not_reproduced"] for n in result["nodes"]}
+    assert {k: v for k, v in reproduced.items() if v} == {
+        f"{FLUFFCONFIG}::test__config__templater_selection[afefhlsakufe-None-True]": 2,
+        f"{FLUFFCONFIG}::test__config__templater_selection[-None-True]": 2,
+        f"{FLUFFCONFIG}::test__api__immutable_config": 2,
+    }
     internal = [e["id"] for e in REPORT["excluded"] if e["class"] == "python-internal"]
     assert [n["id"] for n in result["python_internal"]] == internal
     # The 9 mock and spy nodes of T8: Linter string calls with a
@@ -173,7 +191,12 @@ def test_the_oracle_agrees_with_each_converted_case(tool):
     # each skips.
     rust = [n for n in internal if "_rust_dispatch_test.py::" in n]
     assert len(rust) == 9
-    assert [n for n in internal if n not in rust] == [
+    # The 129 config nodes of T9 (convert the config tests): each reads a
+    # FluffConfig object or calls a loader, validate, or path function in
+    # Python, and the trace has no call of the node.
+    config = [n for n in internal if n.startswith(CONFIG_FILES)]
+    assert len(config) == 129
+    assert [n for n in internal if n not in rust and n not in config] == [
         INTERNAL,
         AM09_INTERNAL,
         JJ01_INTERNAL,
@@ -212,14 +235,26 @@ def test_each_trace_is_of_its_tool():
 
 def test_the_pointer_section_makes_the_record_a_part_of_rule_7():
     # Decision 4: T4 adds the pointer section in harness/not-reproduced.md.
-    # No case uses a row yet.
+    # T9 (convert the config tests) adds the first 6 rows: each is of a
+    # converted node, and no check cites its assert.
     records = oracle.load_not_reproduced()
-    assert records.records == [] and records.errors == []
+    assert records.errors == []
+    assert [(r.node.split("::")[1], r.assert_id) for r in records.records] == [
+        ("test__config__templater_selection[afefhlsakufe-None-True]", "L107"),
+        ("test__config__templater_selection[afefhlsakufe-None-True]", "L108"),
+        ("test__config__templater_selection[-None-True]", "L107"),
+        ("test__config__templater_selection[-None-True]", "L108"),
+        ("test__api__immutable_config", "L429"),
+        ("test__api__immutable_config", "L433"),
+    ]
+    assert all(r.node.startswith(f"{FLUFFCONFIG}::") for r in records.records)
     assert records.pointer
-    assert RECORDED["not_reproduced"] == {"records": 0, "pointer": True}
+    assert RECORDED["not_reproduced"] == {"records": 6, "pointer": True}
+    cited = {n.id: n.asserts for n in CASES.nodes}
+    for r in records.records:
+        assert r.assert_id not in cited[r.node], r
     for tool in oracle.TOOLS:
-        assert RECORDED["tools"][tool]["counts"]["not_reproduced"] == 0
-        assert all(n["not_reproduced"] == 0 for n in RECORDED["tools"][tool]["nodes"])
+        assert RECORDED["tools"][tool]["counts"]["not_reproduced"] == 6
 
 
 def test_design_record_gives_the_limits():
@@ -1458,14 +1493,19 @@ def test_an_unmapped_call_makes_the_oracle_exit_1(
 
 def test_a_record_is_refused_before_the_pointer_section():
     nodes = _set(DIRECTED, _uncite("L108"))
+    # The 6 rows of the record (T9, convert the config tests) and 1 more row.
+    rows = [*oracle.load_not_reproduced().records]
     row = oracle.Record(DIRECTED, "L108", "a reason")
-    result = check(nodes=nodes, records=oracle.NotReproduced([row], False))
+    result = check(nodes=nodes, records=oracle.NotReproduced([*rows, row], False))
     assert errors_with(result, "no pointer section to s7-tests-not-reproduced.md")
     assert errors_with(result, "no case may use a record before it")
     # With the pointer section (T4), the row covers the assert.
-    result = check(nodes=nodes, records=oracle.NotReproduced([row], True))
+    result = check(nodes=nodes, records=oracle.NotReproduced([*rows, row], True))
     assert result["errors"] == []
-    assert result["counts"]["not_reproduced"] == 1
+    assert result["counts"]["not_reproduced"] == 7
+    # Without the 6 rows of T9, their asserts have no citation and no row.
+    result = check(nodes=nodes, records=oracle.NotReproduced([row], True))
+    assert len(errors_with(result, "no check cites it and no record has it")) == 6
 
 
 @pytest.mark.parametrize(
@@ -2448,6 +2488,10 @@ def _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes) -> int:
     script = _oracle_script()
     cases = dataclasses.replace(CASES, nodes=nodes)
     monkeypatch.setattr(script.caseformat, "load", lambda: cases)
+    # The rows of the recorded not-reproduced record are of the recorded
+    # nodes, not of the nodes of the test tree: the tree has no row.
+    no_rows = oracle.NotReproduced([], RECORDS.pointer)
+    monkeypatch.setattr(script.oracle, "load_not_reproduced", lambda: no_rows)
     monkeypatch.setattr(script, "SQLFLUFF_ROOT", root)
     monkeypatch.setattr(script, "sqlfluff_ref", lambda _: caseformat.SQLFLUFF_COMMIT)
     ids = {n.id for n in nodes}

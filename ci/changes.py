@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tell if CI must run the full jobs: test shards, report, dialect oracles,
-S7 jobs, smoke benchmark, corpus smoke run.
+S7 jobs, S6 jobs, smoke benchmark, corpus smoke run.
 
 Only a pull request can skip the full jobs: if each file that the pull
 request changes is a document in DOCS. The image and lint jobs always run:
@@ -100,7 +100,7 @@ def main(argv: list[str]) -> int:
         text.append(
             "Result: documents only. CI runs the image and lint jobs and skips"
             " the test shards, the report, the dialect oracles, the S7 jobs, the"
-            " smoke benchmark, and the corpus smoke run."
+            " S6 jobs, the smoke benchmark, and the corpus smoke run."
         )
     print("\n".join(text))
     for name, line in (

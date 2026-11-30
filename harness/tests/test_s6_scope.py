@@ -368,16 +368,22 @@ def test_a_record_with_no_license_is_found():
 
 
 def test_harness_known_failures_of_the_templater_suite():
-    """The harness reads known_failures/sqll.txt now, not scope.json."""
+    """The harness reads known_failures/sqll.txt: the reason of the sqll
+    failure now, then the reason of this stone (T5 of S6)."""
     from sqll_harness import known_failures
 
     known = known_failures.load(REPO_ROOT / "known_failures", "sqll")
     reason = "unsupported: templater jinja"
     for case in SCOPE["templater_suite"]:
         assert known[case["id"]].startswith(reason), case["id"]
+        assert known[case["id"]].endswith(f"; {inventory.JINJA_REASON}"), case["id"]
     status = " ".join(section(STATUS_FILE.read_text("utf8"), "Known failures").split())
-    assert "The list that the harness reads now is `known_failures/sqll.txt`" in status
+    assert (
+        "The list that the harness reads for these cases is `known_failures/sqll.txt`"
+        in status
+    )
     assert f"starts with `{reason}`" in status
+    assert f"ends with `; {inventory.JINJA_REASON}`" in status
 
 
 def test_templater_suite_is_jinja_and_s11():
@@ -534,9 +540,9 @@ def test_s6_owns_its_paths():
 
 # Paths that a task changes (the design record, "Port", "Black-box form",
 # and "Speed"; the status file, column "Description"). Each task of the
-# tasks table has an entry, in the order of the tasks table. The paths of T1,
-# T2, and T3 are the paths of their pull requests. The file names of the tasks
-# after T3 are examples; their owners are the data that the test checks.
+# tasks table has an entry, in the order of the tasks table. The paths of T1
+# to T4 are the paths of their pull requests. The file names of the tasks
+# after T4 are examples; their owners are the data that the test checks.
 CASES = "harness/sqll_harness/s6/cases/core/templaters"
 TASK_PATHS = {
     "T1": [
@@ -587,14 +593,44 @@ TASK_PATHS = {
         "harness/tests/test_s6_scope.py",
         "status/S6.md",
     ],
-    "T4": [f"{CASES}/python_test.yml", "harness/tests/test_s6_cases.py"],
-    # CI jobs and the ruff lint step (core), the matrix fragment, the
-    # known-failure lists, and the results of this stone.
+    "T4": [
+        f"{CASES}/python_test.yml",
+        "harness/tests/test_s6_cases.py",
+        "harness/tests/test_s6_scope.py",
+        "status/S6.md",
+    ],
+    # The CI jobs, the matrix, the ruff lint step, the local verify, the
+    # merge of the S1 harness, and the S1 known failures (core); the
+    # commands s7 merge, summarize, and known-failures with --scope s6
+    # (track S7-tests); the matrix fragment, the known-failure lists, the
+    # results, the record script, and the tests of this stone.
     "T5": [
         ".github/workflows/ci.yml",
+        "ci/matrix.py",
+        "ci/changes.py",
+        "harness/sqll_harness/merge.py",
+        "harness/sqll_harness/verify.py",
+        "harness/tests/test_ci.py",
+        "harness/tests/test_verify.py",
+        "harness/README.md",
+        "known_failures/sqll.txt",
+        "scripts/verify",
+        "THIRD_PARTY.md",
+        "harness/sqll_harness/s7_tests/command.py",
+        "harness/sqll_harness/s7_tests/summary.py",
         "ci/matrix.d/S6.json",
+        "results/S6/known_failures/sqlfluff.txt",
+        "results/S6/known_failures/sqruff.txt",
         "results/S6/known_failures/sqll.txt",
+        "results/S6/report.json",
         "results/S6/summary.json",
+        "results/S6/oracle.json",
+        "results/S6/oracle-trace-sqlfluff.json",
+        "scripts/s6/record.py",
+        "docs/decisions/s6-templaters.md",
+        "harness/tests/test_s6_ci.py",
+        "harness/tests/test_s6_scope.py",
+        "status/S6.md",
     ],
     # The benchmarks are paths of the track core (the design record, "Speed").
     "T10": [

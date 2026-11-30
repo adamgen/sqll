@@ -24,6 +24,9 @@ one report, and check the known failures and the --expect matrix again.
 s7 summarize: write the summary of a report of all suites and tools, and
 compare it with the recorded summary (--check).
 s7 known-failures: print the known-failures list of a tool from a report.
+Each of these 3 commands also takes --scope s6: then it reads the scope and
+the case files of S6, and merge expects the S6 entries of the matrix
+(ci/matrix.py --s6).
 
 The heavy imports are in run(), so that the other harness commands do not
 load the S7 modules.
@@ -38,7 +41,7 @@ from typing import Any
 
 from ..paths import REPO_ROOT, SQLFLUFF_ROOT
 from . import scopes
-from .suites import TOOLS, groups
+from .suites import groups
 
 DEFAULT_OUT = REPO_ROOT / "out" / "s7-tests" / "report.json"
 DEFAULT_SUMMARY = REPO_ROOT / "out" / "s7-tests" / "summary.json"
@@ -108,14 +111,20 @@ def add_parser(sub: Any) -> None:
         "merge",
         help="Merge the S7 reports of the CI jobs into one report.",
     )
+    mrg.add_argument(
+        "--scope",
+        choices=list(scopes.SCOPES),
+        default=scopes.DEFAULT,
+        help="The scope file: s7 (default) or s6.",
+    )
     mrg.add_argument("reports", nargs="+", type=Path)
     mrg.add_argument("--out", type=Path, default=DEFAULT_OUT)
     mrg.add_argument(
         "--expect",
         type=Path,
         metavar="MATRIX",
-        help="The CI matrix (ci/matrix.d): each S7 suite and tool of it must "
-        "be in the reports, and no other.",
+        help="The CI matrix (ci/matrix.d): each suite and tool of the scope in "
+        "it must be in the reports, and no other.",
     )
     mrg.add_argument(
         "--known-failures",
@@ -127,6 +136,12 @@ def add_parser(sub: Any) -> None:
     summ = s7_sub.add_parser(
         "summarize",
         help="Write the summary of an S7 report of all suites and tools.",
+    )
+    summ.add_argument(
+        "--scope",
+        choices=list(scopes.SCOPES),
+        default=scopes.DEFAULT,
+        help="The scope file: s7 (default) or s6.",
     )
     summ.add_argument("report", type=Path)
     summ.add_argument("--out", type=Path, default=DEFAULT_SUMMARY)
@@ -141,8 +156,14 @@ def add_parser(sub: Any) -> None:
         "known-failures",
         help="Print the known-failures list of a tool from an S7 report.",
     )
+    kf.add_argument(
+        "--scope",
+        choices=list(scopes.SCOPES),
+        default=scopes.DEFAULT,
+        help="The scope file: s7 (default) or s6.",
+    )
     kf.add_argument("report", type=Path)
-    kf.add_argument("--tool", required=True, choices=list(TOOLS))
+    kf.add_argument("--tool", required=True, choices=scopes.all_tools())
 
 
 def main(args: argparse.Namespace) -> int:
@@ -305,26 +326,30 @@ def run(args: argparse.Namespace) -> int:
     return status
 
 
-def _expected(path: Path) -> set[tuple[str, str]]:
-    """The S7 suites and tools of the CI matrix (ci/matrix.d). Each must have
-    1 shard: the S7 runner has no shards."""
+def _expected(path: Path, scope_name: str = scopes.DEFAULT) -> set[tuple[str, str]]:
+    """The suites and tools of the scope in the CI matrix (ci/matrix.d): the
+    S7 entries (ci/matrix.py --s7), or the S6 entries for the scope s6
+    (ci/matrix.py --s6). Each must have 1 shard: the S7 runner has no
+    shards."""
     from ..merge import MergeError, load_expected
 
     try:
-        entries = load_expected(path, s7=True)
+        entries = load_expected(path, s7=scope_name == "s7", s6=scope_name == "s6")
     except MergeError as exc:
         raise ValueError(str(exc)) from None
     bad = [f"{s}/{t}" for s, t, n in entries if n != 1]
     if bad:
-        raise ValueError(f"{path}: an S7 entry must have 1 shard: {bad}")
+        what = scope_name.upper()
+        raise ValueError(f"{path}: an {what} entry must have 1 shard: {bad}")
     return {(s, t) for s, t, _ in entries}
 
 
 def merge(args: argparse.Namespace) -> int:
     from . import caseformat, report
 
+    scope = scopes.get(args.scope)
     try:
-        cases = caseformat.load()
+        cases = scope.load_cases()
     except caseformat.CaseFormatError as exc:
         for line in exc.errors:
             print(f"error: {line}", file=sys.stderr)
@@ -335,7 +360,7 @@ def merge(args: argparse.Namespace) -> int:
         ]
         data = report.merge(parts, cases)
         if args.expect is not None:
-            want = _expected(args.expect)
+            want = _expected(args.expect, scope.name)
             got = {(s, t) for s in data["suites"] for t in data["tools"]}
             if got != want:
                 raise ValueError(
@@ -347,7 +372,7 @@ def merge(args: argparse.Namespace) -> int:
         return 2
     report.write(data, args.out)
     print(f"merged {len(parts)} reports")
-    for line in summary_lines(data):
+    for line in summary_lines(data, scope.name.upper(), scope.exclusions):
         print(line)
     print(f"report: {args.out}")
     if args.known_failures is not None:
@@ -356,12 +381,14 @@ def merge(args: argparse.Namespace) -> int:
 
 
 def summarize(args: argparse.Namespace) -> int:
-    from . import caseformat
     from . import summary as s7_summary
 
+    scope = scopes.get(args.scope)
     try:
         data = json.loads(args.report.read_text(encoding="utf8"))
-        result = s7_summary.summarize(data, caseformat.load_scope())
+        result = s7_summary.summarize(
+            data, scope.load_scope(), s7_summary.kind_of(scope.name)
+        )
     except (OSError, ValueError, KeyError, TypeError, s7_summary.SummaryError) as exc:
         print(f"error: {args.report}: {exc}", file=sys.stderr)
         return 2
@@ -387,11 +414,11 @@ def summarize(args: argparse.Namespace) -> int:
 
 
 def show_known_failures(args: argparse.Namespace) -> int:
-    from . import caseformat, known, report
+    from . import known, report
 
     try:
         data = json.loads(args.report.read_text(encoding="utf8"))
-        report.check(data, caseformat.load_scope())
+        report.check(data, scopes.get(args.scope).load_scope())
     except (OSError, ValueError, KeyError, TypeError, report.ReportError) as exc:
         print(f"error: {args.report}: {exc}", file=sys.stderr)
         return 2
