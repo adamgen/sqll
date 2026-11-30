@@ -19,13 +19,51 @@ STATUS = (REPO_ROOT / "status" / "S9.md").read_text(encoding="utf8")
 DECISION = (REPO_ROOT / "docs" / "decisions" / "s9-corpus.md").read_text(
     encoding="utf8"
 )
+INDEX = (REPO_ROOT / "STATUS.md").read_text(encoding="utf8")
+# The approval of the sqll results (orchestrator, 2026-11-30). Until then,
+# the state line ended with "The sqll results are in the baseline".
+APPROVED = (
+    "Approved (orchestrator under the standing delegation of the human "
+    "owner, 2026-11-30)"
+)
 STATE = (
     "- State: S9 (external corpus: large, complex SQL files from public "
     "sources, with their source and license; the report shows parse "
     "success and speed for each file, for each tool) approved (human "
-    "owner, 2026-11-01) for sqlfluff, `sqlfluff[rs]`, and sqruff. The sqll "
-    "results are in the baseline"
+    f"owner, 2026-11-01) for sqlfluff, `sqlfluff[rs]`, and sqruff. {APPROVED} "
+    "for the sqll results"
 )
+# The 3-line summary of the proof of the approval, in the S9 row of
+# STATUS.md and in the state of status/S9.md.
+APPROVAL_SUMMARY = [
+    "CI push run 46461416583 on main `335d6e6` (the merge of PR #118): 87 of"
+    ' 87 jobs passed; `corpus-merge` gives "The stable data of 656 results is'
+    ' that of the baseline", and the 6 `corpus-full` shards and'
+    " `corpus-smoke` (360 results) passed",
+    "local runs give the same data: `validate`, `fetch`, `scripts/s9/select"
+    " --download --check`, and `check --full` pass",
+    "sqll gives the sqlfluff result on 145 of 145 untemplated files, the 19"
+    " Jinja results are `unsupported` with their reason, and the wall time"
+    " ratios of the pairs are 0.024 (to sqlfluff) and 0.614 (to sqruff),"
+    " with no slow file",
+]
+# The tasks of S9 and their pull requests (the table "S9 tasks").
+TASK_PRS = {
+    "T1": 29,
+    "T2": 31,
+    "T3": 33,
+    "T4": 34,
+    "T5": 35,
+    "T6": 36,
+    "T7": 39,
+    "T8": 41,
+    "T9": 87,
+    "T10": 88,
+    "T11": 89,
+    "T12": 102,
+    "T13": 114,
+    "T14": 118,
+}
 LARGE = 500_000
 BY_KEY = {(r["file"], r["tool"]): r for r in BASE["results"]}
 
@@ -52,6 +90,137 @@ def _proofs() -> dict[str, str]:
 
 def test_status_has_the_exact_state_text():
     assert STATUS.splitlines().count(STATE) == 1
+    assert "The sqll results are in the baseline" not in STATUS
+    assert "Request: the approval of S9" not in _words(STATUS)
+
+
+def _state() -> str:
+    start = STATUS.index(STATE)
+    return _words(STATUS[start : STATUS.index("\n- History:", start)])
+
+
+def test_the_state_has_the_summary_of_the_approval():
+    state = _state()
+    assert (
+        "after an independent check found no blocking gap. The data of the"
+        ' check: section "Approval of the sqll results" below. Summary of the'
+        " proof:"
+    ) in state
+    for n, line in enumerate(APPROVAL_SUMMARY, 1):
+        # A line starts with a capital letter, but the name sqll does not.
+        first = line if line.startswith("sqll ") else f"{line[0].upper()}{line[1:]}"
+        assert f"{n}. {first}" in state, n
+
+
+def test_each_task_is_done():
+    rows = [x for x in STATUS.splitlines() if re.match(r"\| T\d+ \|", x)]
+    states = {row.split(" | ")[0][2:]: row.rsplit(" | ", 1)[1] for row in rows}
+    assert states == {t: f"Done (PR #{n}) |" for t, n in TASK_PRS.items()}
+
+
+def test_index_row_records_the_approval():
+    """The S9 row of STATUS.md gives the approval, the date, and the 3-line
+    summary of the proof."""
+    (row,) = [x for x in INDEX.splitlines() if x.startswith("| S9 |")]
+    cells = [c.strip() for c in row.strip("|").split("|")]
+    assert cells[0] == cells[1] == "S9"
+    assert cells[2].startswith(
+        f"{APPROVED} for the sqll results; approved (human owner, 2026-11-01)"
+        " for sqlfluff, `sqlfluff[rs]`, and sqruff (track S9). S9 (external"
+        " corpus: large, complex SQL files from public sources, with their"
+        " source and license; the report shows parse success and speed for"
+        " each file, for each tool). Each task of the plan is merged (T1 to"
+        " T14; the sqll part: PR #87, #88, #89, #102, #114, #118)."
+    )
+    for n, line in enumerate(APPROVAL_SUMMARY, 1):
+        assert f"({n}) {line}" in cells[2], n
+    assert '[status/S9.md](status/S9.md), "Approval of the sqll results"' in cells[2]
+    assert "Next task" not in row and "In work" not in row
+    assert cells[3] == "[status/S9.md](status/S9.md)"
+
+
+def test_status_records_the_approval_and_its_data():
+    part = _section("Approval of the sqll results")
+    assert part.startswith(
+        f"## Approval of the sqll results {APPROVED[:-1]}; CONSTITUTION.md,"
+        " section 5) for the sqll results. An independent agent that did not"
+        " author the S9 work checked it on main `335d6e6` (the merge of PR"
+        " #118) in a temporary worktree, and removed the worktree at the end."
+        " Result: no blocking gap."
+    )
+    results = BASE["results"]
+    timed = [r for r in results if r["status"] in report.TIMED_STATUSES]
+    raw = [f.id for f in MANIFEST.files if f.templater == RAW]
+    same = [
+        f
+        for f in raw
+        if (BY_KEY[(f, "sqll")]["status"], BY_KEY[(f, "sqll")]["unparsable"])
+        == (BY_KEY[(f, "sqlfluff")]["status"], BY_KEY[(f, "sqlfluff")]["unparsable"])
+    ]
+    for item in (
+        "[46461416583](https://github.com/adamgen/sqll/actions/runs/46461416583)"
+        " on `335d6e6`: 87 of 87 jobs passed",
+        '"The stable data of 656 results is that of the baseline'
+        ' results/S9/baseline.json."',
+        "`corpus-smoke` (360 results) passed",
+        "`scripts/s9/select --download --check` (each source read again with"
+        ' git at its pinned commit): exit code 0, `"same_as_manifest": true`,'
+        f" {len(MANIFEST.sources)} sources, {len(MANIFEST.files)} files,"
+        f" {sum(f.bytes for f in MANIFEST.files)} bytes",
+        "`pytest harness/tests/test_s9_*.py` (10 files): 541 passed",
+        '"The stable data of 164 results is that of the baseline"',
+        f"{len(results)} results, one for each (file, tool) pair of"
+        f" {len(BASE['inputs'])} files x {len(ALL_TOOLS)} tools",
+        f"{len(timed)} results with a tree",
+        f"{len(results) - len(timed)} results with no tree",
+        f"on {len(same)} of {len(raw)} untemplated files",
+        "The approval does not weaken a goal of CONSTITUTION.md or an exit rule.",
+        "PR #118 has an independent Reviewer approval and green CI on its head.",
+    ):
+        assert item in part, item
+    assert len(same) == len(raw)
+    # Each pair number of the check is that of the baseline.
+    for pair in BASE["pairs"]:
+        assert (
+            f"sqll to {pair['other']}, {pair['files']} files, {pair['bytes']}"
+            f" bytes, wall time ratio {pair['wall_ratio']:.3f}, CPU time ratio"
+            f" {pair['cpu_ratio']:.3f}, largest ratio of one file"
+            f" {_largest(pair['other'], 'wall_s'):.3f}"
+        ) in part
+        assert pair["slow_files"] == []
+
+
+def _largest(other: str, key: str) -> float:
+    """The largest ratio of one file of the pair sqll to other: the median
+    time of sqll divided by that of the other tool, on the files where both
+    are `ok`."""
+    return max(
+        BY_KEY[(f, "sqll")]["stats"][key]["median"]
+        / BY_KEY[(f, other)]["stats"][key]["median"]
+        for f in BASE["inputs"]
+        if BY_KEY[(f, "sqll")]["status"] == report.OK
+        and BY_KEY[(f, other)]["status"] == report.OK
+    )
+
+
+def test_the_largest_ratio_of_one_file_is_that_of_the_baseline():
+    text = _words(STATUS)
+    s = {
+        o: {k: _largest(o, k) for k in ("wall_s", "cpu_s")}
+        for o in ("sqlfluff", "sqruff")
+    }
+    assert (
+        f"The largest ratio of one file is {s['sqlfluff']['wall_s']:.3f} in wall"
+        f" time and {s['sqlfluff']['cpu_s']:.3f} in CPU time (sqll to sqlfluff),"
+        f" and {s['sqruff']['wall_s']:.3f} in wall time and"
+        f" {s['sqruff']['cpu_s']:.3f} in CPU time (sqll to sqruff)."
+    ) in text
+    assert (
+        f"largest ratio of one file {s['sqruff']['wall_s']:.3f} (wall time) and"
+        f" {s['sqruff']['cpu_s']:.3f} (CPU time), so no file is slower"
+    ) in text
+    # The goal of the pairs: no file of a pair is slower.
+    assert all(v < 1 for d in s.values() for v in d.values())
 
 
 def test_each_exit_criterion_has_a_proof():
