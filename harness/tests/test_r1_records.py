@@ -151,3 +151,40 @@ def test_the_design_record_gives_the_strict_option_and_the_skip_reasons():
     skips = re.split(r"(?m)^## \d+\. .+$", DESIGN)[2]
     codes = {r[0].strip("`") for r in rows(skips)[1:]}
     assert codes == SKIP_REASONS
+
+
+def item(n: int) -> str:
+    return words(re.split(r"(?m)^## \d+\. .+$", DESIGN)[n])
+
+
+def test_item_5_gives_the_true_size_of_each_clone_kind():
+    tables = item(5)
+    assert "only a clone of a tag gets it" not in tables
+    assert "a plain `git clone` fetches all tags (`refs/tags/*`)" in tables
+    assert "Thus a full clone has the same size with option A and option B." in tables
+    clones = {r[0]: r[1:] for r in rows(re.split(r"(?m)^## \d+\. .+$", DESIGN)[5])}
+    assert clones["`git clone`"] == ["`v0.1.0`", "1.91 MiB"]
+    for kind in ("--single-branch", "--depth 1", "--no-tags"):
+        assert clones[f"`git clone {kind}`"][0] == "none", kind
+
+
+def test_item_1_counts_the_warning_as_a_change_of_the_lenient_mode_only():
+    strict = item(1)
+    assert "The lenient mode changes only 3 things" in strict
+    assert "The warning is in the lenient mode only." in strict
+
+
+def test_item_2_chooses_one_result_for_an_empty_jinja_file():
+    skips = item(2)
+    assert "or skips the file" not in skips
+    assert "sqll does not skip the file." in skips
+
+
+def test_item_6_builds_each_macos_binary_on_its_own_cpu():
+    (row,) = [
+        r
+        for r in rows(re.split(r"(?m)^## \d+\. .+$", DESIGN)[6])
+        if r[0] == "`x86_64-apple-darwin`"
+    ]
+    assert "Intel x86_64" in row[1] and "cross" not in row[1]
+    assert "Rosetta 2" in row[2]
