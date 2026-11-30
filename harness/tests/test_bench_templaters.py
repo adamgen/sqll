@@ -17,6 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from conftest import needs_sqlfluff
 from test_sqll_bench import fake_sqll
 
 from sqll_harness import cli
@@ -24,12 +25,12 @@ from sqll_harness.bench import baseline, definitions, gate, inputs, registry, re
 from sqll_harness.bench import templaters as tpl
 from sqll_harness.bench.adapter import INPUT_FILE, Context, check_tree
 from sqll_harness.bench.timer import ERROR, PROFILES, UNSUPPORTED, VALID
-from sqll_harness.paths import REPO_ROOT, SQLFLUFF_ROOT
+from sqll_harness.paths import REPO_ROOT, SQLFLUFF_ROOT, sqlfluff_ref
 
 DEFS = definitions.load()
 GROUPS = tpl.groups()
 TEMPLATED = DEFS["templated"]
-BENCHMARKS = [b for b in DEFS["benchmarks"] if tpl.is_group(b["dialect"])]
+BENCHMARKS = DEFS["templater_benchmarks"]
 TOOLS = ["sqlfluff", "sqlfluff-rs", "sqll", "sqruff"]
 SMOKE = PROFILES["smoke"]
 PLACEHOLDER_PY = SQLFLUFF_ROOT / "src/sqlfluff/core/templaters/placeholder.py"
@@ -116,6 +117,52 @@ def test_the_definitions_have_13_groups_of_9_benchmarks():
     for name, entry in TEMPLATED.items():
         assert entry["base"] == "tsql/" + name.split("/")[1]
         assert entry["params"] > 0
+
+
+def test_each_input_has_its_source_version_and_license(pinned):
+    """The definitions give the source, the version, and the license of the
+    fixtures that each input is made from. They are those of the pinned
+    sqlfluff (the submodule) and of THIRD_PARTY.md."""
+    source = DEFS["source"]
+    assert source == {
+        "project": "sqlfluff",
+        "url": "https://github.com/sqlfluff/sqlfluff",
+        "version": "4.4.0",
+        "license": "MIT",
+        "fixtures": "test/fixtures/dialects",
+    }
+    commit = "0348222a3bcdb0226563f7349c5a39beb0641955"
+    assert DEFS["sqlfluff_ref"] == commit == sqlfluff_ref(SQLFLUFF_ROOT)
+    project = tomllib.loads((SQLFLUFF_ROOT / "pyproject.toml").read_text("utf8"))
+    assert project["project"]["version"] == source["version"]
+    assert project["project"]["license"] == {"file": "LICENSE.md"}
+    assert (SQLFLUFF_ROOT / "LICENSE.md").read_text("utf8").startswith("MIT License")
+    third_party = (REPO_ROOT / "THIRD_PARTY.md").read_text("utf8")
+    record = third_party.split("## sqlfluff\n", 1)[1].split("\n## ", 1)[0]
+    assert f"- Source: {source['url']}\n" in record
+    assert f"tag `{source['version']}`, commit `{commit}`" in record
+    assert "- License: MIT." in record
+    assert "templater\n  benchmarks" in record and "`0348222a`" in record
+    # Each templater input is made from fixture files of the base dialect
+    # in the fixture folder of the source.
+    fixtures = SQLFLUFF_ROOT / source["fixtures"]
+    for name in TEMPLATED:
+        files = pinned.inputs[name].files
+        assert files and files == pinned.inputs[TEMPLATED[name]["base"]].files
+        for file in set(files):
+            assert file.startswith("tsql/") and (fixtures / file).is_file()
+            assert (fixtures / file).with_suffix(".yml").is_file()
+
+
+def test_the_build_does_not_change_the_submodule(pinned):
+    """No fixture file changes: the builder reads the fixtures in place."""
+    proc = subprocess.run(
+        [REPO_ROOT / "scripts" / "check-submodule"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
 
 
 def test_each_templater_input_has_a_sqlfluff_reference():
@@ -276,6 +323,71 @@ def test_each_tool_gets_the_same_input_and_settings(tool, ctx, tmp_path, monkeyp
         assert got == want, b["id"]
 
 
+# The templater of the pinned sqlfluff, with the config file that the
+# sqlfluff adapter writes for a benchmark: print the sha256 of the templated
+# text of each input.
+_RENDER = """
+import hashlib, json, sys
+from sqlfluff.core import FluffConfig, Linter
+
+out = {}
+for name, config_file, sql in json.load(sys.stdin):
+    config = FluffConfig.from_root(
+        extra_config_path=config_file, ignore_local_config=True
+    )
+    with open(sql, encoding="utf8", newline="") as f:
+        source = f.read()
+    rendered = Linter(config=config).render_string(source, sql, config, "utf8")
+    out[name] = {
+        "templater": config.get("templater"),
+        "sha256": [
+            hashlib.sha256(v.templated_str.encode("utf8")).hexdigest()
+            for v in rendered.templated_variants
+        ],
+        "errors": [str(e) for e in rendered.templater_violations],
+    }
+print(json.dumps(out))
+"""
+
+
+@needs_sqlfluff
+def test_the_pinned_sqlfluff_gives_the_base_input_as_the_templated_text(ctx, tmp_path):
+    """The proof with the tool, not with the copy of its replacement: the
+    templater of the pinned sqlfluff, with the config file of a benchmark,
+    gives the input of the base dialect, byte for byte."""
+    adapter = registry.get("sqlfluff")
+    jobs = []
+    for name in TEMPLATED:
+        b = next(x for x in BENCHMARKS if x["input"] == name)
+        config = adapter.write_config(
+            adapter.config(*ctx.settings_of(b)), tmp_path / name / "config"
+        )
+        sql = tmp_path / name / INPUT_FILE
+        sql.write_bytes(ctx.input_data(name))
+        jobs.append([name, str(config), str(sql)])
+    proc = subprocess.run(
+        [str(adapter.s1.venv / "bin" / "python"), "-I", "-c", _RENDER],
+        input=json.dumps(jobs),
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        env=adapter.env(),
+        check=False,
+        timeout=600,
+    )
+    assert proc.returncode == 0, proc.stderr[-3000:]
+    got = json.loads(proc.stdout)
+    assert sorted(got) == sorted(TEMPLATED)
+    for name, entry in TEMPLATED.items():
+        _, variant = tpl.split(name.split("/")[0])
+        assert got[name] == {
+            "templater": tpl.templater_of(variant),
+            "sha256": [DEFS["inputs"][entry["base"]]["sha256"]],
+            "errors": [],
+        }, name
+        assert DEFS["inputs"][name]["sha256"] != DEFS["inputs"][entry["base"]]["sha256"]
+
+
 def test_a_changed_settings_file_gives_an_error(ctx, tmp_path):
     folder = tmp_path / "inputs"
     built = inputs.build(SQLFLUFF_ROOT)
@@ -360,15 +472,21 @@ def test_the_two_baselines_combine_with_no_error():
 
 def test_the_baseline_statuses():
     """sqll is unsupported on each templater benchmark, with the reason of
-    sqll and the S6 task that adds the templater."""
-    for r in BASE["results"]:
-        if r["tool"] != "sqll":
-            continue
+    sqll and the S6 tasks that remove it, and with no run and no time."""
+    mine = [r for r in BASE["results"] if r["tool"] == "sqll"]
+    assert len(mine) == 117
+    for r in mine:
         name = tpl.templater_of(tpl.split(r["dialect"])[1])
+        tasks = tpl.sqll_tasks(name, r["command"])
         assert r["status"] == UNSUPPORTED
-        assert r["reason"].startswith(
-            f"unsupported: templater {name} ({tpl.SQLL_TASK[name]}): "
+        assert r["reason"] == (
+            f"unsupported: templater {name} ({tasks}): setting core:templater = "
+            f"'{name}'. sqll has only the raw templater, and the jinja templater "
+            "for a file with no Jinja tag (S6, S11)"
         ), r["reason"]
+        assert sum(r["runs"].values()) == 0 and r["samples"] == []
+        assert r["stats"] is None
+        assert r["ratio"] is None and r["work"] is None
     sqlfluff = {r["status"] for r in BASE["results"] if r["tool"] == "sqlfluff"}
     assert sqlfluff == {VALID}
 

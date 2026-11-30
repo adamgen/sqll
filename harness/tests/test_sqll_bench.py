@@ -430,7 +430,7 @@ def test_through_the_registry_sqll_runs_each_benchmark_of_the_definitions(
     ctx = Context(defs, bench_inputs_dir, tmp_path / "work")
     tool = registry.get("sqll")
     by_dialect: dict[str, list[dict]] = {}
-    for b in defs["benchmarks"]:
+    for b in definitions.every(defs):
         by_dialect.setdefault(b["dialect"], []).append(b)
 
     def run(benchmarks):
@@ -445,8 +445,11 @@ def test_through_the_registry_sqll_runs_each_benchmark_of_the_definitions(
         if templaters.is_group(b["dialect"]):
             name = templaters.templater_of(templaters.split(b["dialect"])[1])
             assert m.status == UNSUPPORTED
+            tasks = templaters.sqll_tasks(name, b["command"])
+            assert tasks.startswith(templaters.SQLL_TASK[name])
+            assert (templaters.SQLL_LINT_TASK in tasks) == (b["command"] != "parse")
             assert m.reason == (
-                f"unsupported: templater {name} ({templaters.SQLL_TASK[name]}): "
+                f"unsupported: templater {name} ({tasks}): "
                 f"setting core:templater = '{name}'. sqll has only the raw "
                 "templater (S6, S11)"
             )

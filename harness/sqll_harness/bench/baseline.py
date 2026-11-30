@@ -23,16 +23,15 @@ from typing import Any
 from ..paths import REPO_ROOT
 from . import registry, report
 from . import run as bench_run
+from .definitions import DIALECTS, TEMPLATERS, every
+from .definitions import groups as groups_of
 from .inputs import SIZES
 from .templaters import is_group
 from .timer import VALID
 
 BASELINE = REPO_ROOT / "results" / "s2" / "baseline.json"
 TEMPLATER_BASELINE = REPO_ROOT / "results" / "S6" / "bench-baseline.json"
-BASELINES = (BASELINE, TEMPLATER_BASELINE)
-DIALECTS = "dialects"
-TEMPLATERS = "templaters"
-FAMILIES = (DIALECTS, TEMPLATERS)
+BASELINES = {DIALECTS: BASELINE, TEMPLATERS: TEMPLATER_BASELINE}
 PROFILE = "full"
 # The fields of a result that give its benchmark.
 BENCHMARK = ("command", "dialect", "size", "input")
@@ -41,13 +40,6 @@ BENCHMARK = ("command", "dialect", "size", "input")
 def family(group: str) -> str:
     """Return the family of a group: TEMPLATERS or DIALECTS."""
     return TEMPLATERS if is_group(group) else DIALECTS
-
-
-def groups_of(defs: Mapping[str, Any], name: str) -> list[str]:
-    """Return the groups (dialects or templater groups) of a family."""
-    return sorted(
-        {b["dialect"] for b in defs["benchmarks"] if family(b["dialect"]) == name}
-    )
 
 
 def recorded(base: Mapping[str, Any], defs: Mapping[str, Any]) -> list[str]:
@@ -83,7 +75,7 @@ def recorded(base: Mapping[str, Any], defs: Mapping[str, Any]) -> list[str]:
         errors.append("the harness worktree had changes")
     errors += bench_run.incomplete(base, defs)
     groups = set(want_scope["dialects"])
-    want = sorted(b["id"] for b in defs["benchmarks"] if b["dialect"] in groups)
+    want = sorted(b["id"] for b in every(defs) if b["dialect"] in groups)
     for tool in base["scope"]["tools"]:
         have = sorted(r["id"] for r in base["results"] if r["tool"] == tool)
         if have != want:

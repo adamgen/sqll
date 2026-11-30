@@ -11,7 +11,7 @@ setting that sqll cannot do stops the run with exit code 2 ("unsupported:
 A templater benchmark (S6 T10) runs only if sqll has its templater: a probe
 run of "sqll parse" with the settings of the benchmark on "SELECT 1" must
 not fail closed. Else each command is unsupported with the item of sqll and
-the S6 task that adds the templater (templaters.SQLL_TASK), with no run.
+the S6 tasks that remove it (templaters.sqll_tasks), with no run.
 Thus the comparison starts with no harness change when sqll has the
 templater.
 
@@ -128,19 +128,24 @@ class SqllBench(BenchAdapter):
     def version(self) -> str:
         return self.s1.version()
 
-    def unsupported_templater(self, config: dict[str, Any]) -> str | None:
+    def unsupported_templater(self, command: str, config: dict[str, Any]) -> str | None:
         """Return the item if sqll fails closed on the templater settings of
         config (a probe run of "sqll parse" on "SELECT 1"), else None. The
-        raw templater needs no probe."""
+        item has the S6 tasks that remove it for this command. The raw
+        templater needs no probe."""
         name = str(config.get("core", {}).get("templater", "raw"))
         if name == "raw":
             return None
         key = json.dumps(config, sort_keys=True)
         if key not in self._templater_items:
-            self._templater_items[key] = self._probe(config, name)
-        return self._templater_items[key]
+            self._templater_items[key] = self._probe(config)
+        item = self._templater_items[key]
+        if item is None:
+            return None
+        tasks = templaters.sqll_tasks(name, command)
+        return f"templater {name} ({tasks}): {item}" if tasks else item
 
-    def _probe(self, config: dict[str, Any], name: str) -> str | None:
+    def _probe(self, config: dict[str, Any]) -> str | None:
         with tempfile.TemporaryDirectory(prefix="sqll-bench-probe-") as tmp:
             folder = Path(tmp)
             try:
@@ -159,15 +164,13 @@ class SqllBench(BenchAdapter):
             )
         for line in proc.stderr.splitlines():
             if proc.returncode == 2 and line.startswith(UNSUPPORTED_PREFIX):
-                item = line[len(UNSUPPORTED_PREFIX) :].strip()
-                task = templaters.SQLL_TASK.get(name)
-                return f"templater {name} ({task}): {item}" if task else item
+                return line[len(UNSUPPORTED_PREFIX) :].strip()
         return None
 
     def unsupported_command(self, command: str, config: dict[str, Any]) -> str | None:
         if command not in self.commands:
             return command
-        item = self.unsupported_templater(config)
+        item = self.unsupported_templater(command, config)
         if item is not None:
             return item
         if command in (LINT, FIX):

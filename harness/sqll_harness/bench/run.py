@@ -22,6 +22,7 @@ from . import definitions as bench_definitions
 from . import inputs as bench_inputs
 from . import report
 from .adapter import BenchAdapter, BenchJob, Context
+from .definitions import DIALECTS
 from .inputs import SIZES
 from .timer import (
     ERROR,
@@ -90,8 +91,10 @@ def plan(
     shard: tuple[int, int] | None = None,
 ) -> tuple[dict, list[dict]]:
     """Return the report scope and its benchmarks. RunError for a dialect,
-    command, or size that the definitions or the profile do not have."""
-    known = sorted({b["dialect"] for b in defs["benchmarks"]})
+    command, or size that the definitions or the profile do not have.
+    dialects: dialects and templater groups; None: all dialects, and no
+    templater group ("sqll-harness bench run" gives each group by name)."""
+    known = bench_definitions.groups(defs)
     unknown = sorted(set(dialects or []) - set(known))
     if unknown:
         raise RunError(f"the definitions have no dialect {', '.join(unknown)}")
@@ -109,13 +112,13 @@ def plan(
         raise RunError("no tool")
     scope = report.scope(
         tools,
-        sorted(set(dialects or known)),
+        sorted(set(dialects or bench_definitions.groups(defs, DIALECTS))),
         commands or report.ALL_COMMANDS,
         sizes or allowed,
         shard,
     )
     benchmarks = expected(scope)
-    in_defs = {b["id"]: b for b in defs["benchmarks"]}
+    in_defs = {b["id"]: b for b in bench_definitions.every(defs)}
     missing = [b["id"] for b in benchmarks if in_defs.get(b["id"]) != b]
     if missing:
         raise RunError(f"not in the definitions: {', '.join(missing)}")

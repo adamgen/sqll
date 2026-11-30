@@ -18,14 +18,18 @@ templater (the sqlfluff regex of the param_style, or str.format), and fails
 closed on a difference. The parse check of each tool checks it again: the
 leaves of the tree must be the templated text.
 
-Literals: a numeric_literal leaf of 1 to 9 digits with no leading 0, or a
-quoted_literal leaf '<text>' where <text> is ASCII letters, digits, "_",
-and spaces, starts with a letter, and does not end with a space. These
-texts are the same after each value conversion of the tools (the INI and
-TOML readers, int(), float(), and ast.literal_eval()). The character
-before and after the literal must be white space, one of "(),;=<>+-*/",
-or the start or end of the file, so that no regex of a param_style takes
-more or less text.
+Literals: a numeric_literal or integer_literal leaf of 1 to 18 digits, with
+one optional decimal part of 1 to 18 digits; or a quoted_literal leaf
+'<text>' where <text> is 1 to 64 printable ASCII characters, with no
+character of NOT_IN_VALUE and no space at its start or end. The text of the
+value must also be the same after the value conversion of the python
+templater: str(ast.literal_eval(text)) is the text, or literal_eval refuses
+the text (_stable). Thus "1.50" and "1_0" are not placeholders. The parse
+check of each tool is the proof for the readers of the config files (INI
+and TOML): a changed value gives a tree that is not the templated text.
+The character before and after the literal must be white space, one of
+"(),;=<>+-*/", or the start or end of the file, so that no regex of a
+param_style takes more or less text.
 """
 
 import ast
@@ -79,11 +83,15 @@ FORMS: dict[str, tuple[str, str]] = {
     "ampersand": ("&p{i}", "p{i}"),
 }
 VARIANTS = (*(f"{PLACEHOLDER}-{s}" for s in STYLES), PYTHON)
-# The S6 task after which sqll has each templater (status/S6.md).
+# The S6 task after which sqll has each templater (status/S6.md, "Tasks").
 SQLL_TASK = {
     PLACEHOLDER: "S6 T6: sqll passes the 26 placeholder cases",
-    PYTHON: "S6 T8: sqll passes the 28 black-box python cases",
+    PYTHON: (
+        "S6 T8: sqll passes the 24 black-box python nodes that give a templated file"
+    ),
 }
+# The S6 task after which the lint and fix commands of sqll use a templater.
+SQLL_LINT_TASK = "S6 T13: lint and fix use the templater of the config"
 
 NUMERIC = re.compile(r"[0-9]{1,18}(?:\.[0-9]{1,18})?")
 QUOTED = re.compile(r"'([!-&(-~](?:[ !-&(-~]{0,62}[!-&(-~])?)'")
@@ -117,6 +125,16 @@ def split(group: str) -> tuple[str, str]:
 
 def templater_of(variant: str) -> str:
     return PYTHON if variant == PYTHON else PLACEHOLDER
+
+
+def sqll_tasks(name: str, command: str) -> str | None:
+    """Return the S6 tasks that remove the "unsupported" result of sqll on a
+    benchmark of this templater and command, or None for another
+    templater. lint and fix need the templater and SQLL_LINT_TASK."""
+    task = SQLL_TASK.get(name)
+    if task is None or command == "parse":
+        return task
+    return f"{task}; and {SQLL_LINT_TASK}"
 
 
 @dataclass(frozen=True)

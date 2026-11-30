@@ -5,16 +5,24 @@ the bytes, lines, and sha256 of each built input, and the sqlfluff reference
 of each input (the lint rule codes, and if fix changes the file; made by
 "sqll-harness bench reference"). make() makes them from a build; check()
 compares a build with the recorded definitions, so a change of a fixture, of
-the exclusion list, or of the builder fails closed. The templater groups
-(templaters.py) have no start benchmark; "templated" gives the base input,
-the parameter count, and the sha256 of the settings of each templater
-input. check_reference() finds
+the exclusion list, or of the builder fails closed. check_reference() finds
 a missing reference or a reference of another input.
+
+"benchmarks" has the dialect benchmarks (S2). The templater benchmarks (S6
+T10, templaters.py) are in "templater_benchmarks", so that a reader of
+"benchmarks" gets the dialects only; every() gives both lists. A templater
+group has no start benchmark. "templated" gives the base input, the
+parameter count, and the sha256 of the settings of each templater input.
+"source" gives the source, version, and license of the fixtures that the
+inputs are made from, and "sqlfluff_ref" their commit.
 """
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
+from ..suites.dialects import FIXTURE_DIR
 from .inputs import (
     ADDED_NEWLINE,
     ADDED_TERMINATOR,
@@ -27,9 +35,23 @@ from .templaters import is_group
 
 DEFINITIONS = Path(__file__).with_name("definitions.json")
 FORMAT = 3
+# The source of each input: the fixtures of the pinned sqlfluff (the
+# submodule third_party/sqlfluff; THIRD_PARTY.md). "sqlfluff_ref" of the
+# definitions is its commit; check() compares it with that of the build.
+SOURCE = {
+    "project": "sqlfluff",
+    "url": "https://github.com/sqlfluff/sqlfluff",
+    "version": "4.4.0",
+    "license": "MIT",
+    "fixtures": FIXTURE_DIR.as_posix(),
+}
 REFERENCE_TOOL = "sqlfluff"
 REFERENCE_FIELDS = ("sha256", "lint_codes", "fix_changes")
 COMMANDS = ("parse", "lint", "fix")
+# The families of benchmarks. Each family has its own baseline (baseline.py).
+DIALECTS = "dialects"
+TEMPLATERS = "templaters"
+FAMILIES = (DIALECTS, TEMPLATERS)
 
 
 def benchmarks(dialects: list[str]) -> list[dict]:
@@ -66,9 +88,11 @@ def make(result: Build, reference: dict | None = None) -> dict:
     ({"sqlfluff_version", "inputs"}; None: an empty one)."""
     sel = result.selection
     used = [p for pieces in sel.pieces.values() for p in pieces]
+    groups = [g for g in result.groups if is_group(g)]
     return {
         "format": FORMAT,
         "sqlfluff_ref": result.sqlfluff_ref,
+        "source": dict(SOURCE),
         "sizes": dict(SIZES),
         "selection": {
             "files": sel.files,
@@ -83,8 +107,25 @@ def make(result: Build, reference: dict | None = None) -> dict:
         },
         "templated": templated(result),
         "reference": reference or {"sqlfluff_version": None, "inputs": {}},
-        "benchmarks": benchmarks(result.groups),
+        "benchmarks": benchmarks(result.dialects),
+        "templater_benchmarks": benchmarks(groups),
     }
+
+
+def every(defs: Mapping[str, Any]) -> list[dict]:
+    """Return the dialect benchmarks, then the templater benchmarks."""
+    return [*defs["benchmarks"], *defs.get("templater_benchmarks", [])]
+
+
+def groups(defs: Mapping[str, Any], family: str | None = None) -> list[str]:
+    """Return the dialects (family DIALECTS), the templater groups
+    (TEMPLATERS), or both (None) of the definitions, sorted."""
+    found = set()
+    if family in (None, DIALECTS):
+        found |= {b["dialect"] for b in defs["benchmarks"]}
+    if family in (None, TEMPLATERS):
+        found |= {b["dialect"] for b in defs.get("templater_benchmarks", [])}
+    return sorted(found)
 
 
 def templated(result: Build) -> dict:
@@ -107,7 +148,7 @@ def render(defs: dict) -> str:
         return json.dumps(obj, separators=(", ", ": "))
 
     lines = ["{"]
-    for key in ("format", "sqlfluff_ref", "sizes", "selection"):
+    for key in ("format", "sqlfluff_ref", "source", "sizes", "selection"):
         lines.append(f" {json.dumps(key)}: {one(defs[key])},")
     lines.append(' "inputs": {')
     items = [f"  {json.dumps(k)}: {one(v)}" for k, v in defs["inputs"].items()]
@@ -127,6 +168,9 @@ def render(defs: dict) -> str:
     lines.append(" },")
     lines.append(' "benchmarks": [')
     lines.append(",\n".join(f"  {one(b)}" for b in defs["benchmarks"]))
+    lines.append(" ],")
+    lines.append(' "templater_benchmarks": [')
+    lines.append(",\n".join(f"  {one(b)}" for b in defs["templater_benchmarks"]))
     lines.append(" ]")
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -140,7 +184,7 @@ def check(recorded: dict, result: Build) -> list[str]:
     """Return each difference between the recorded definitions and a build."""
     new = make(result)
     errors = []
-    for key in ("format", "sqlfluff_ref", "sizes", "selection"):
+    for key in ("format", "sqlfluff_ref", "source", "sizes", "selection"):
         if recorded.get(key) != new[key]:
             errors.append(f"{key}: recorded {recorded.get(key)!r}, built {new[key]!r}")
     old_inputs = recorded.get("inputs", {})
@@ -158,11 +202,13 @@ def check(recorded: dict, result: Build) -> list[str]:
             n for n in set(old_t) | set(cur_t) if old_t.get(n) != cur_t.get(n)
         )
         errors.append(f"templated: {len(names)} inputs differ: {names[:5]}")
-    if recorded.get("benchmarks") != new["benchmarks"]:
-        old_ids = [b.get("id") for b in recorded.get("benchmarks", [])]
-        new_ids = [b["id"] for b in new["benchmarks"]]
+    for key in ("benchmarks", "templater_benchmarks"):
+        if recorded.get(key) == new[key]:
+            continue
+        old_ids = [b.get("id") for b in recorded.get(key, [])]
+        new_ids = [b["id"] for b in new[key]]
         errors.append(
-            "benchmarks differ: "
+            f"{key} differ: "
             f"missing {sorted(set(new_ids) - set(old_ids))}, "
             f"extra {sorted(set(old_ids) - set(new_ids))}"
             + (

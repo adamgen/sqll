@@ -12,15 +12,16 @@ import pytest
 
 from sqll_harness import cli
 from sqll_harness.adapters import sqll as sqll_adapter
-from sqll_harness.bench import baseline, definitions, registry, report, templaters
+from sqll_harness.bench import baseline, definitions, registry, report
 from sqll_harness.bench import run as bench_run
 from sqll_harness.bench.timer import ERROR, INVALID, STATUSES, UNSUPPORTED, VALID
 from sqll_harness.paths import REPO_ROOT
 
 DEFS = definitions.load()
-# The S2 baseline has the dialect benchmarks; the templater benchmarks have
-# their own baseline (tests/test_bench_templaters.py).
-S2_BENCHMARKS = [b for b in DEFS["benchmarks"] if not templaters.is_group(b["dialect"])]
+# The S2 baseline has the dialect benchmarks ("benchmarks" of the
+# definitions); the templater benchmarks have their own baseline
+# (tests/test_bench_templaters.py).
+S2_BENCHMARKS = DEFS["benchmarks"]
 S2_INPUTS = sorted(n for n in DEFS["inputs"] if n not in DEFS["templated"])
 BASE = report.load(baseline.BASELINE)
 TOOLS = ["sqlfluff", "sqlfluff-rs", "sqll", "sqruff"]

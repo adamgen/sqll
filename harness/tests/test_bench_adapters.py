@@ -221,7 +221,7 @@ def test_a_tool_from_the_registry_runs_all_definitions(
     ctx = Context(defs, bench_inputs_dir, tmp_path / "work")
     tool = registry.get("double")
     by_dialect: dict[str, list[dict]] = {}
-    for b in defs["benchmarks"]:
+    for b in definitions.every(defs):
         by_dialect.setdefault(b["dialect"], []).append(b)
 
     def run(benchmarks):
@@ -234,7 +234,7 @@ def test_a_tool_from_the_registry_runs_all_definitions(
     with ThreadPoolExecutor(4) as pool:
         results = [r for part in pool.map(run, by_dialect.values()) for r in part]
     # 280 dialect and 117 templater benchmarks.
-    assert len(results) == len(defs["benchmarks"]) == 280 + 117
+    assert len(results) == len(definitions.every(defs)) == 280 + 117
     bad = [(i, m.status, m.reason) for i, m, _ in results if m.status != VALID]
     assert bad == []
     works = {i: w for i, _, w in results}

@@ -69,14 +69,15 @@ def test_each_built_input_has_the_recorded_sha256(pinned):
 def test_each_dialect_folder_has_its_benchmarks_and_inputs():
     folders = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir())
     assert len(folders) == 28 and "soql" in folders
-    recorded = sorted(
-        {b["dialect"] for b in RECORDED["benchmarks"]} - set(templaters.groups())
-    )
-    assert recorded == folders
+    recorded = sorted({b["dialect"] for b in RECORDED["benchmarks"]})
+    assert recorded == folders == definitions.groups(RECORDED, definitions.DIALECTS)
     ids = [b["id"] for b in RECORDED["benchmarks"]]
-    # The dialect benchmarks, and the templater benchmarks (13 groups of 9;
+    assert len(ids) == len(set(ids)) == 28 * 10
+    # The templater benchmarks are in their own list (13 groups of 9;
     # tests/test_bench_templaters.py).
-    assert len(ids) == len(set(ids)) == 28 * 10 + 13 * 9
+    every = [b["id"] for b in definitions.every(RECORDED)]
+    assert len(every) == len(set(every)) == 28 * 10 + 13 * 9
+    assert definitions.groups(RECORDED, definitions.TEMPLATERS) == templaters.groups()
     for dialect in folders:
         mine = [b for b in RECORDED["benchmarks"] if b["dialect"] == dialect]
         assert [b["id"] for b in mine] == [f"start/{dialect}"] + [
@@ -86,7 +87,11 @@ def test_each_dialect_folder_has_its_benchmarks_and_inputs():
         ]
         for b in mine:
             assert b["input"] in RECORDED["inputs"]
-    assert {b["input"] for b in RECORDED["benchmarks"]} == set(RECORDED["inputs"])
+    used = {b["input"] for b in definitions.every(RECORDED)}
+    assert used == set(RECORDED["inputs"])
+    assert {b["input"] for b in RECORDED["benchmarks"]} == used - set(
+        RECORDED["templated"]
+    )
 
 
 def test_start_input():

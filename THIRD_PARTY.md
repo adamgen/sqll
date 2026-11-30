@@ -24,8 +24,13 @@ Test data that the harness reads:
   (`sqll-harness bench inputs`, `harness/bench.md`); the repository has no
   copy. `harness/sqll_harness/bench/` stores only their fixture paths and
   the sha256, bytes, and lines of each input. The inputs of the templater
-  benchmarks (S6 T10) are made from the tsql inputs at run time, with
-  their parse trees (the `.yml` files) to find the literals.
+  benchmarks (`harness/bench.md`, "Templater benchmarks") are also made at
+  run time, from the tsql inputs: the SQL files and the parse trees (the
+  `.yml` files) of `test/fixtures/dialects/tsql/` of sqlfluff 4.4.0
+  (commit `0348222a`, MIT). The parse trees find the literals that become
+  placeholders. `definitions.json` gives the source, the version, and the
+  license (`source`), and for each of these inputs its base input and the
+  sha256 of its settings (`templated`). No fixture file changes.
 - `test/fixtures/rules/std_rule_cases/`: rule cases (SQL, config, lint and
   fix results).
 - `test/fixtures/linter/autofix/`: autofix cases (SQL before and after the

@@ -201,7 +201,8 @@ def _parser() -> argparse.ArgumentParser:
     brun.add_argument(
         "--dialect",
         action="append",
-        help="Dialect to run. Repeat for more dialects. Default: all dialects.",
+        help="Dialect or templater group (for example tsql+python) to run. "
+        "Repeat for more. Default: all dialects and templater groups.",
     )
     brun.add_argument(
         "--command",
@@ -611,7 +612,7 @@ def bench_run_command(args: argparse.Namespace) -> int:
             defs,
             tools=names,
             profile=args.profile,
-            dialects=args.dialect,
+            dialects=args.dialect or bench_definitions.groups(defs),
             commands=args.bench_commands,
             sizes=args.size,
             shard=args.shard,

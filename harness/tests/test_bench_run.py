@@ -19,6 +19,8 @@ from sqll_harness.tools import ToolInfo
 
 DEFS = definitions.load()
 DIALECTS = sorted({b["dialect"] for b in DEFS["benchmarks"]})
+# The dialects and the templater groups: the default of "bench run".
+GROUPS = definitions.groups(DEFS)
 
 
 class BaseDouble(DoubleBench):
@@ -128,12 +130,32 @@ def test_the_profiles_give_the_benchmarks_of_bench_md():
         "lint",
         "fix",
     ]
-    # 28 dialects (start and small) and 13 templater groups (small; no start).
-    assert len(smoke) == 28 * 4 + 13 * 3 == 151
-    assert len(DIALECTS) == 28 + 13
+    # With no dialect: the 28 dialects (start and small), and no templater
+    # group.
+    assert len(smoke) == len(DIALECTS) * 4 == 112
+    assert scope["dialects"] == DIALECTS
     assert {b["size"] for b in smoke} == {None, "small"}
     _, full = bench_run.plan(DEFS, tools=tools, profile="full")
     assert full == DEFS["benchmarks"]
+    # With each group ("bench run" gives them): also the 13 templater groups
+    # (small; no start).
+    assert len(GROUPS) == 28 + 13
+    scope, smoke = bench_run.plan(DEFS, tools=tools, profile="smoke", dialects=GROUPS)
+    assert scope["dialects"] == GROUPS
+    assert len(smoke) == 28 * 4 + 13 * 3 == 151
+    _, full = bench_run.plan(DEFS, tools=tools, profile="full", dialects=GROUPS)
+    assert sorted(b["id"] for b in full) == sorted(
+        b["id"] for b in definitions.every(DEFS)
+    )
+    assert len(full) == 280 + 117
+    _, one = bench_run.plan(
+        DEFS, tools=tools, profile="smoke", dialects=["tsql+python"]
+    )
+    assert [b["id"] for b in one] == [
+        "parse/tsql+python/small",
+        "lint/tsql+python/small",
+        "fix/tsql+python/small",
+    ]
     _, some = bench_run.plan(
         DEFS,
         tools=tools,
@@ -163,16 +185,19 @@ def test_a_bad_scope_is_refused(kwargs, error):
         bench_run.plan(DEFS, tools=["sqlfluff"], **kwargs)
 
 
-@pytest.mark.parametrize("n", [1, 2, 3, 4, 28, 30])
-def test_the_shards_divide_the_benchmarks_by_dialect(n):
-    _, everything = bench_run.plan(DEFS, tools=["x"], profile="full")
+@pytest.mark.parametrize("groups", [None, GROUPS], ids=["dialects", "groups"])
+@pytest.mark.parametrize("n", [1, 2, 3, 4, 7, 28, 30, 45])
+def test_the_shards_divide_the_benchmarks_by_dialect(n, groups):
+    kwargs = {"tools": ["x"], "profile": "full", "dialects": groups}
+    count = len(groups or DIALECTS)
+    _, everything = bench_run.plan(DEFS, **kwargs)
     seen = []
     for k in range(1, n + 1):
-        _, part = bench_run.plan(DEFS, tools=["x"], profile="full", shard=(k, n))
+        _, part = bench_run.plan(DEFS, shard=(k, n), **kwargs)
         dialects = {b["dialect"] for b in part}
-        # Each dialect has all its benchmarks in one shard.
+        # Each dialect or templater group has all its benchmarks in one shard.
         assert part == [b for b in everything if b["dialect"] in dialects]
-        assert len(dialects) in (len(DIALECTS) // n, -(-len(DIALECTS) // n))
+        assert len(dialects) in (count // n, -(-count // n))
         seen += part
     assert sorted(b["id"] for b in seen) == sorted(b["id"] for b in everything)
 
@@ -186,7 +211,8 @@ def test_a_smoke_run_writes_a_complete_report(smoke):
     assert report.check(rep) == []
     assert bench_run.incomplete(rep, DEFS) == []
     assert rep["profile"] == "smoke" and rep["parts"] is None
-    assert rep["scope"]["dialects"] == DIALECTS and rep["scope"]["shard"] is None
+    # "bench run" with no --dialect: the dialects and the templater groups.
+    assert rep["scope"]["dialects"] == GROUPS and rep["scope"]["shard"] is None
     assert rep["tools"]["double-b"] == {
         "version": "1.0",
         "settings": OtherDouble().config(None),

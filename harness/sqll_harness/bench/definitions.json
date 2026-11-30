@@ -1,6 +1,7 @@
 {
  "format": 3,
  "sqlfluff_ref": "0348222a3bcdb0226563f7349c5a39beb0641955",
+ "source": {"project": "sqlfluff", "url": "https://github.com/sqlfluff/sqlfluff", "version": "4.4.0", "license": "MIT", "fixtures": "test/fixtures/dialects"},
  "sizes": {"small": 1024, "medium": 4096, "large": 16384},
  "selection": {"files": 2306, "used": 2161, "skipped": {"no_tree": 0, "unparsable_tree": 0, "in_file_config": 1, "config_override": 1, "excluded": 140, "no_leaf": 3}, "terminators_added": 312, "newlines_added": 0},
  "inputs": {
@@ -569,6 +570,18 @@
   {"id": "fix/tsql/small", "command": "fix", "dialect": "tsql", "size": "small", "input": "tsql/small"},
   {"id": "fix/tsql/medium", "command": "fix", "dialect": "tsql", "size": "medium", "input": "tsql/medium"},
   {"id": "fix/tsql/large", "command": "fix", "dialect": "tsql", "size": "large", "input": "tsql/large"},
+  {"id": "start/vertica", "command": "start", "dialect": "vertica", "size": null, "input": "start"},
+  {"id": "parse/vertica/small", "command": "parse", "dialect": "vertica", "size": "small", "input": "vertica/small"},
+  {"id": "parse/vertica/medium", "command": "parse", "dialect": "vertica", "size": "medium", "input": "vertica/medium"},
+  {"id": "parse/vertica/large", "command": "parse", "dialect": "vertica", "size": "large", "input": "vertica/large"},
+  {"id": "lint/vertica/small", "command": "lint", "dialect": "vertica", "size": "small", "input": "vertica/small"},
+  {"id": "lint/vertica/medium", "command": "lint", "dialect": "vertica", "size": "medium", "input": "vertica/medium"},
+  {"id": "lint/vertica/large", "command": "lint", "dialect": "vertica", "size": "large", "input": "vertica/large"},
+  {"id": "fix/vertica/small", "command": "fix", "dialect": "vertica", "size": "small", "input": "vertica/small"},
+  {"id": "fix/vertica/medium", "command": "fix", "dialect": "vertica", "size": "medium", "input": "vertica/medium"},
+  {"id": "fix/vertica/large", "command": "fix", "dialect": "vertica", "size": "large", "input": "vertica/large"}
+ ],
+ "templater_benchmarks": [
   {"id": "parse/tsql+placeholder-ampersand/small", "command": "parse", "dialect": "tsql+placeholder-ampersand", "size": "small", "input": "tsql+placeholder-ampersand/small"},
   {"id": "parse/tsql+placeholder-ampersand/medium", "command": "parse", "dialect": "tsql+placeholder-ampersand", "size": "medium", "input": "tsql+placeholder-ampersand/medium"},
   {"id": "parse/tsql+placeholder-ampersand/large", "command": "parse", "dialect": "tsql+placeholder-ampersand", "size": "large", "input": "tsql+placeholder-ampersand/large"},
@@ -685,16 +698,6 @@
   {"id": "lint/tsql+python/large", "command": "lint", "dialect": "tsql+python", "size": "large", "input": "tsql+python/large"},
   {"id": "fix/tsql+python/small", "command": "fix", "dialect": "tsql+python", "size": "small", "input": "tsql+python/small"},
   {"id": "fix/tsql+python/medium", "command": "fix", "dialect": "tsql+python", "size": "medium", "input": "tsql+python/medium"},
-  {"id": "fix/tsql+python/large", "command": "fix", "dialect": "tsql+python", "size": "large", "input": "tsql+python/large"},
-  {"id": "start/vertica", "command": "start", "dialect": "vertica", "size": null, "input": "start"},
-  {"id": "parse/vertica/small", "command": "parse", "dialect": "vertica", "size": "small", "input": "vertica/small"},
-  {"id": "parse/vertica/medium", "command": "parse", "dialect": "vertica", "size": "medium", "input": "vertica/medium"},
-  {"id": "parse/vertica/large", "command": "parse", "dialect": "vertica", "size": "large", "input": "vertica/large"},
-  {"id": "lint/vertica/small", "command": "lint", "dialect": "vertica", "size": "small", "input": "vertica/small"},
-  {"id": "lint/vertica/medium", "command": "lint", "dialect": "vertica", "size": "medium", "input": "vertica/medium"},
-  {"id": "lint/vertica/large", "command": "lint", "dialect": "vertica", "size": "large", "input": "vertica/large"},
-  {"id": "fix/vertica/small", "command": "fix", "dialect": "vertica", "size": "small", "input": "vertica/small"},
-  {"id": "fix/vertica/medium", "command": "fix", "dialect": "vertica", "size": "medium", "input": "vertica/medium"},
-  {"id": "fix/vertica/large", "command": "fix", "dialect": "vertica", "size": "large", "input": "vertica/large"}
+  {"id": "fix/tsql+python/large", "command": "fix", "dialect": "tsql+python", "size": "large", "input": "tsql+python/large"}
  ]
 }

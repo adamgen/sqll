@@ -18,7 +18,6 @@ from typing import Any
 from .. import known_failures
 from ..paths import REPO_ROOT
 from .compare import SLOWER, metric
-from .templaters import is_group
 from .timer import UNSUPPORTED, VALID
 
 REASONS = REPO_ROOT / "results" / "S6" / "bench-slower.txt"
@@ -64,7 +63,7 @@ def check(
 ) -> GateResult:
     """Return the result of the check of a report with no schema error."""
     out = GateResult()
-    ids = {b["id"] for b in defs["benchmarks"] if is_group(b["dialect"])}
+    ids = {b["id"] for b in defs.get("templater_benchmarks", [])}
     for bench_id in sorted(set(reasons) - ids):
         out.errors.append(f"{bench_id}: a reason, but not a templater benchmark")
     by_key = {(r["tool"], r["id"]): r for r in rep["results"]}
