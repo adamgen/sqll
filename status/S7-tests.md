@@ -59,7 +59,7 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
   T20 (trace oracle and case runner, extension 5; goal: the trace oracle maps
   and proves the CLI calls of the CLI nodes that do not use
   `CliRunner.invoke`, and fails closed on each other call) is in review
-  (PR_PLACEHOLDER). The other 7 tasks are not started. The table "S7-tests tasks"
+  (PR #124). The other 7 tasks are not started. The table "S7-tests tasks"
   gives each task with its goal, in the order of the plan.
 - The S7 test conversion needs only S1 (binary test harness: run the
   sqlfluff test fixtures through a binary, not through function calls;
@@ -150,7 +150,7 @@ The rows of the table are in the order of the plan.
 | T8 | Rust dispatch tests (cp01, cp03, cp04): classification and conversion; with the maps that the nodes need: an error of `FluffConfig.from_string` that the CLI shows, a mock or spy node as `python-internal`, and a case that sets each key of the `sqlfluff-rs` layer | Each Rust dispatch node is converted or excluded by decision 3 | Done (PR #110) |
 | T19 | Trace oracle and case runner, extension 4: the config calls of the `config` and `config_fixtures` nodes (FluffConfig loaders and errors) that a CLI command shows | The trace oracle maps and proves each config call of the config nodes that a CLI command shows, and fails closed on each other call | Done (PR #115) |
 | T9 | Convert the config tests: the config fixture tests (users of `test/fixtures/config`) and the other config tests (`test/core/config`); it needs the maps of T19 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class | Done (PR #120) |
-| T20 | Trace oracle and case runner, extension 5: the sqlfluff CLI commands that a `cli` node runs without `CliRunner.invoke` (`Command.main`, `get_config`) | The trace oracle maps and proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and fails closed on each other call | In review (PR_PLACEHOLDER) |
+| T20 | Trace oracle and case runner, extension 5: the sqlfluff CLI commands that a `cli` node runs without `CliRunner.invoke` (`Command.main`, `get_config`) | The trace oracle maps and proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and fails closed on each other call | In review (PR #124) |
 | T21 | Trace oracle and case runner, extension 6: the other calls of the `cli` nodes that the oracle refuses: Linter path calls with options, `CliRunner.invoke` arguments that the trace cannot read, paths in the sqlfluff root and in a temporary folder in one call, a config file in a temporary folder, and programs | The trace oracle maps and proves the other calls of the CLI nodes, and fails closed on each other call | Not started |
 | T10 | Convert the CLI tests, part 1: commands, arguments, and exit codes | The CLI nodes of commands, arguments, and exit codes are black-box cases | Not started |
 | T11 | Convert the CLI tests, part 2: output formats and serialization | The CLI nodes of output formats are black-box cases | Not started |
@@ -1394,7 +1394,19 @@ Jinja templater stone). The design record gives each map and its limits
   `report.json` and `oracle.json`, and their traces, do not change (a
   compare of each node of the old and new files; the `parse_runs` count of
   the `sqlfluff-rs` trace grows by the Rust parses of the 2 new nodes).
-- Speed: G3_PLACEHOLDER
+- Speed: `scripts/verify --s7` (machine lock) gives `s7-run` 46.7 s and
+  `s7-oracle` 24.3 s (8 checks pass); at T9 (PR #120) this file gives 50.7 s
+  and 24.8 s at the T9 head and 52.8 s and 25.0 s on main. T20 adds 2 cases
+  for each tool and 2 traced nodes for each oracle tool; the noise of this
+  machine hides them. Each changed path is a path of the S7-tests track: no
+  tool code, adapter, bench code, or benchmark input changes, so no
+  benchmark changes. `sqll-harness bench compare` of 2 full-profile reports
+  (dialect ansi, sqlfluff and sqruff; this machine, serial, machine lock;
+  both runs at the first commit of PR #124, `779ef01`, with the same tools
+  and bench code as main `5250233`): 20 compared, slower 0, faster 2
+  (sqlfluff `fix/ansi/medium` and `lint/ansi/large`, the same code: noise),
+  same 17, not valid in both 1 (sqruff `fix/ansi/large`: warmup timeout in
+  both).
 
 ### Plan data (T20)
 
