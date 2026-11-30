@@ -265,10 +265,11 @@ run the S7 suites.
   or `_dir` in a sqlfluff section: sqlfluff reads the value of such a key as
   a path from the folder of its config file
   (`sqlfluff.core.config.file`), so the copy in another folder gives
-  another value (proof with the sqlfluff binary, review of T20: `library_path
-  = lib` in `d/x.cfg` gives `<folder>/d/lib`, and the copy in `e/` gives
-  `lib`). The runner reads the copy again: it must be FILE with only the 2
-  layer keys added. Thus the layer and the other folder change no setting of
+  another value (proof with the sqlfluff binary, status file, "Review of
+  T20": `library_path = lib` in `d/x.cfg` gives `<folder>/d/lib`, and the
+  copy in `e/` gives `lib`). The runner reads an INI copy again: it must be
+  FILE with only the 2 layer keys added (the TOML copy is the data of FILE
+  with the 2 keys). Thus the layer and the other folder change no setting of
   the case, as `force_rust` in the trace oracle. Another form of `--config`
   (`--config=`, 2 options, no file), a FILE that the runner cannot read (not
   INI, or a value at a table of `tool.sqlfluff.core`), a FILE with such a

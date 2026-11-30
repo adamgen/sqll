@@ -20,8 +20,8 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
   CLI, config, and Python rule tests as black-box cases; sqll passes 100% of
   the converted cases; cases that need the Jinja templater move to the Jinja
   templater stone) are done. This file gives the state on main: the last of
-  these 15 tasks, T20, is done with the merge of PR #124 (the 14 tasks before
-  it are merged, the last on 2026-11-30, PR #120):
+  these 15 tasks is done with the merge of PR #124 (the 14 tasks before it
+  are merged, the last on 2026-11-30, PR #120):
   - T1 (design record, scope inventory, and status files; goal: the scope
     (643 nodes), the design, and the 4 decisions are recorded and tested).
   - T2 (case format, case runner, and pilot cases; goal: one case format
@@ -1339,8 +1339,8 @@ Jinja templater stone). The design record gives each map and its limits
     must have no layer key. FILE must also have no key that ends with `_path`
     or `_dir` in a sqlfluff section: sqlfluff reads such a value as a path
     from the folder of its config file, so the copy in another folder gives
-    another value (see "Review of T20"). The runner reads the copy again: it
-    must be FILE with only the 2 layer keys added.
+    another value (see "Review of T20"). The runner reads an INI copy again:
+    it must be FILE with only the 2 layer keys added.
 - Fail-closed checks (exit code 1 with a message): a command call with
   `args` that are not a list, `prog_name`, `complete_var`,
   `standalone_mode=False`, `windows_expand_args=False`, another argument of
@@ -1489,7 +1489,7 @@ a correction and harness tests that fail without the correction.
 - Speed (G3: sqll is faster than sqlfluff on each benchmark, not slower
   than sqruff on any benchmark, and a change that makes a benchmark slower
   gives the reason): `sqll-harness bench compare` of the base report of
-  T20 (`779ef01`) and a new full-profile report at `efc980f` (dialect ansi,
+  PR #124 (`779ef01`) and a new full-profile report at `efc980f` (dialect ansi,
   sqlfluff and sqruff; this machine, serial, machine lock): 20 compared,
   slower 0, faster 2 (sqlfluff `fix/ansi/medium` and `lint/ansi/large`; the
   tools and the bench code are the same, thus noise of the base run), same
