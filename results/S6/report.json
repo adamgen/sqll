@@ -1,0 +1,2387 @@
+{
+ "kind": "sqll-s7-tests-report",
+ "format": 2,
+ "suites": [
+  "s6_placeholder",
+  "s6_python"
+ ],
+ "sqlfluff": {
+  "version": "4.4.0",
+  "commit": "0348222a3bcdb0226563f7349c5a39beb0641955"
+ },
+ "tools": {
+  "sqlfluff": {
+   "version": "4.4.0"
+  },
+  "sqruff": {
+   "version": "0.41.0"
+  },
+  "sqll": {
+   "version": "0.1.0+tables.5371ded8ae219be1a62cd34b1b793d36c41bc9fa432f344de5d84f48d2d059e8"
+  }
+ },
+ "counts": {
+  "in_scope": 54,
+  "converted": 54,
+  "excluded": 0,
+  "not_yet_converted": 0,
+  "needs_jinja": 0,
+  "groups": {
+   "placeholder": {
+    "in_scope": 26,
+    "converted": 26,
+    "excluded": 0,
+    "not_yet_converted": 0
+   },
+   "python": {
+    "in_scope": 28,
+    "converted": 28,
+    "excluded": 0,
+    "not_yet_converted": 0
+   }
+  },
+  "excluded_by_class": {
+   "python-internal": 0,
+   "needs-python-runtime": 0,
+   "engine-comparison": 0,
+   "environment": 0
+  }
+ },
+ "parity": {
+  "sqlfluff": {
+   "nodes": 54,
+   "passed": 54,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": 100.0,
+   "percent_of_in_scope": 100.0
+  },
+  "sqruff": {
+   "nodes": 54,
+   "passed": 0,
+   "failed": 54,
+   "error": 0,
+   "percent_of_converted": 0.0,
+   "percent_of_in_scope": 0.0
+  },
+  "sqll": {
+   "nodes": 54,
+   "passed": 0,
+   "failed": 54,
+   "error": 0,
+   "percent_of_converted": 0.0,
+   "percent_of_in_scope": 0.0
+  }
+ },
+ "s11_jinja": {
+  "sqlfluff": {
+   "nodes": 0,
+   "passed": 0,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": null,
+   "percent_of_in_scope": 0.0
+  },
+  "sqruff": {
+   "nodes": 0,
+   "passed": 0,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": null,
+   "percent_of_in_scope": 0.0
+  },
+  "sqll": {
+   "nodes": 0,
+   "passed": 0,
+   "failed": 0,
+   "error": 0,
+   "percent_of_converted": null,
+   "percent_of_in_scope": 0.0
+  }
+ },
+ "nodes": [
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_raw",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[no_changes]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_simple_substitution]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_accept_block_at_end]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_tuple_substitution]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_quoted]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_quoted_embedded_colons_ignored]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_nospaces]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_nospaces_double_colon_ignored]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_double_colon_cast]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[question_mark]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_colon]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[pyformat]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[dollar]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_dollar]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_dollar_with_braces]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_dollar_with_braces_and_string]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[dollar_surround]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[percent]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[ampersand]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[flyway_var0]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[flyway_var1]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[params_not_specified]",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_custom_regex",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_setup",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "no_style",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "both",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "no_style",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; stderr.contains[0]: 'ValueError: No param_regex nor param_style was provided to the placeholder t... is not in the text"
+      },
+      {
+       "name": "both",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; stderr.contains[0]: 'ValueError: Either param_style or param_regex must be provided, not both' is not in the text"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/placeholder_test.py::test__templater_styles",
+   "group": "placeholder",
+   "case_file": "core/templaters/placeholder_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "unknown",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "unknown",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; stderr.contains[0]: 'ValueError: Unknown param_style \"pperccent\"' is not in the text"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_error",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; violations[0]: violations: the stdout is not lint JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_large_file_check",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 3,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "skip",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      },
+      {
+       "name": "skip",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; stdout.json: the text is not JSON; stderr.contains[0]: \"Length of file 'case.sql' is over 2 characters.\" is not in the text"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[-]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT * FROM {foo.bar}-SELECT * FROM foobar]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo} FROM {foo.bar}-SELECT bar FROM foobar]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {num:.2f} FROM blah-SELECT 123.00 FROM blah]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {self.number:.1f} FROM blah-SELECT 42.0 FROM blah]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT * FROM {obj.schema}.{obj.table}-SELECT * FROM my_schema.my_table]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo!r}-SELECT 'bar']",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.bar!s}-SELECT foobar]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.bar!r}-SELECT 'foobar']",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.label!a}-SELECT 'caf\\\\xe9']",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.bar!r:>10}-SELECT   'foobar']",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {self.number!s:0>4}-SELECT 0042]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context0-magic key 'sqlfluff' missing from context.  This key is required for template variables containing '.'.]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; violations[0]: violations: the stdout is not lint JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context1-'foo.bar' key missing from 'sqlfluff' dict in context. Template variables containing '.' are required to use the 'sqlfluff' magic fixed context key.]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; violations[0]: violations: the stdout is not lint JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}--None-None-expected_violation0]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "missing",
+       "status": "fail",
+       "reason": "exit_code: 2, not 1; violations[0]: violations: the stdout is not lint JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}-templating-None-SELECT * FROM start_date-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar}-templating-None-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!s}-templating-None-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!r}-templating-None-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a}-templating-None-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar}-templating-context6-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!r}-templating-context7-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a}-templating-context8-SELECT * FROM foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!r:>10}-templating-context9-SELECT * FROM    foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a:>10}-templating-context10-SELECT * FROM    foo_bar-None]",
+   "group": "python",
+   "case_file": "core/templaters/python_test.yml",
+   "cases": 2,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)"
+      }
+     ]
+    },
+    "sqll": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "templated",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; templated: the stdout is not parse JSON output"
+      },
+      {
+       "name": "slices",
+       "status": "fail",
+       "reason": "exit_code: 2, not 0; source_slices: the stdout is not parse JSON output"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "excluded": []
+}

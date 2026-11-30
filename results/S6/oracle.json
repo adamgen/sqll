@@ -1,0 +1,1142 @@
+{
+ "kind": "sqll-s7-tests-oracle",
+ "format": 1,
+ "not_reproduced": {
+  "records": 0,
+  "pointer": false
+ },
+ "tools": {
+  "sqlfluff": {
+   "tool": "sqlfluff",
+   "sqlfluff": "4.4.0",
+   "sqlfluffrs": null,
+   "nodes": [
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_raw",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[no_changes]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_simple_substitution]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_accept_block_at_end]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_tuple_substitution]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_quoted]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_quoted_embedded_colons_ignored]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_nospaces]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_nospaces_double_colon_ignored]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[colon_double_colon_cast]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[question_mark]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_colon]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[pyformat]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[dollar]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_dollar]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_dollar_with_braces]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[numeric_dollar_with_braces_and_string]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[dollar_surround]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[percent]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[ampersand]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[flyway_var0]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[flyway_var1]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_param_style[params_not_specified]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_custom_regex",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_setup",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "no_style",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "both",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/placeholder_test.py::test__templater_styles",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "unknown",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_error",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "missing",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_large_file_check",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "skip",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[-]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT * FROM {foo.bar}-SELECT * FROM foobar]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo} FROM {foo.bar}-SELECT bar FROM foobar]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {num:.2f} FROM blah-SELECT 123.00 FROM blah]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {self.number:.1f} FROM blah-SELECT 42.0 FROM blah]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT * FROM {obj.schema}.{obj.table}-SELECT * FROM my_schema.my_table]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo!r}-SELECT 'bar']",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.bar!s}-SELECT foobar]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.bar!r}-SELECT 'foobar']",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.label!a}-SELECT 'caf\\\\xe9']",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {foo.bar!r:>10}-SELECT   'foobar']",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {self.number!s:0>4}-SELECT 0042]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context0-magic key 'sqlfluff' missing from context.  This key is required for template variables containing '.'.]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "missing",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context1-'foo.bar' key missing from 'sqlfluff' dict in context. Template variables containing '.' are required to use the 'sqlfluff' magic fixed context key.]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "missing",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}--None-None-expected_violation0]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "missing",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}-templating-None-SELECT * FROM start_date-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar}-templating-None-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!s}-templating-None-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!r}-templating-None-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a}-templating-None-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar}-templating-context6-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!r}-templating-context7-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a}-templating-context8-SELECT * FROM foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!r:>10}-templating-context9-SELECT * FROM    foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a:>10}-templating-context10-SELECT * FROM    foo_bar-None]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "templated",
+       "status": "pass",
+       "reason": ""
+      },
+      {
+       "name": "slices",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    }
+   ],
+   "python_internal": [],
+   "counts": {
+    "nodes": 54,
+    "agree": 54,
+    "pass": 54,
+    "fail": 0,
+    "python_internal": 0,
+    "asserts": 91,
+    "not_reproduced": 0
+   },
+   "errors": []
+  }
+ }
+}

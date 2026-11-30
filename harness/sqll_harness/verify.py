@@ -16,7 +16,12 @@ out/verify.json. With --quick: out/verify-quick/ and out/verify-quick.json,
 so a quick run does not delete the result of a full run. With --s7: only the
 checks of the S7 suites (the setup, the tools, the ruff checks, the run of
 all S7 suites and tools, its summary check, and the S7 oracle);
-out/verify-s7/ and out/verify-s7.json. With --full-bench
+out/verify-s7/ and out/verify-s7.json. With --s6: only the checks of the S6
+suites (S6: templater parity, sqll passes 100% of the placeholder and Python
+format-string templater fixtures that do not need a Python runtime): the
+setup, the tools, the ruff checks, the build of sqll, the run of all S6
+suites and tools, its summary check, and the S6 oracle; out/verify-s6/ and
+out/verify-s6.json. With --full-bench
 (G4.4: all tests and all benchmarks in one command): also the full benchmark
 and the full corpus run, and their baseline checks, as the CI jobs
 bench-full, bench-merge, corpus-full, and corpus-merge;
@@ -54,16 +59,21 @@ LOCK = OUT_DIR / "verify.lock"
 # "Tracks", rule 7).
 MACHINE_LOCK = Path("/tmp/sqll-machine.lock")
 S7_REPORT = OUT_DIR / "s7-tests" / "report.json"
+S6_REPORT = OUT_DIR / "s6" / "report.json"
 
 
-def mode_name(quick: bool, full_bench: bool = False, s7: bool = False) -> str:
+def mode_name(
+    quick: bool, full_bench: bool = False, s7: bool = False, s6: bool = False
+) -> str:
     if s7:
         return "s7"
+    if s6:
+        return "s6"
     return "quick" if quick else "full-bench" if full_bench else "full"
 
 
 def result_paths(
-    quick: bool, full_bench: bool = False, s7: bool = False
+    quick: bool, full_bench: bool = False, s7: bool = False, s6: bool = False
 ) -> tuple[Path, Path]:
     """Return the result file and the log folder of a mode."""
     name = {
@@ -71,8 +81,9 @@ def result_paths(
         "full": "verify",
         "full-bench": "verify-full-bench",
         "s7": "verify-s7",
+        "s6": "verify-s6",
     }
-    stem = name[mode_name(quick, full_bench, s7)]
+    stem = name[mode_name(quick, full_bench, s7, s6)]
     return OUT_DIR / f"{stem}.json", OUT_DIR / stem
 
 
@@ -122,6 +133,20 @@ CI_ONLY = {
     " suites and tools does the known-failure check on all nodes",
     "s7-report: actions/upload-artifact": "artifact upload",
     "s7-report: Check the S7 jobs": "result of the S7 jobs; locally the s7-run check",
+    "s6: actions/checkout": "checkout",
+    "s6: git config --global --add safe.directory '*'": "container user",
+    "s6: actions/download-artifact": "artifact download; locally the build-sqll"
+    " check writes out/sqll",
+    "s6: Make the sqll binary executable": "an artifact does not keep the file"
+    " modes; locally the build-sqll check copies the binary",
+    "s6: actions/upload-artifact": "artifact upload",
+    "s6-report: actions/checkout": "checkout",
+    "s6-report: git config --global --add safe.directory '*'": "container user",
+    "s6-report: actions/download-artifact": "artifact download",
+    "s6-report: Merge the S6 reports": "merge of the S6 jobs; the run of all S6"
+    " suites and tools does the known-failure check on all nodes",
+    "s6-report: actions/upload-artifact": "artifact upload",
+    "s6-report: Check the S6 jobs": "result of the S6 jobs; locally the s6-run check",
     "bench-smoke: actions/checkout": "checkout",
     "bench-smoke: git config --global --add safe.directory '*'": "container user",
     "bench-smoke: actions/download-artifact": "artifact download; locally the"
@@ -169,7 +194,14 @@ _SAFE_DIRECTORY = "git config --global --add safe.directory '*'"
 
 # The CI jobs that get the sqll binary of the build job (the artifact
 # sqll-build). Locally, the build-sqll check comes before their checks.
-SQLL_BINARY_JOBS = ("test", "bench-smoke", "bench-full", "corpus-smoke", "corpus-full")
+SQLL_BINARY_JOBS = (
+    "test",
+    "s6",
+    "bench-smoke",
+    "bench-full",
+    "corpus-smoke",
+    "corpus-full",
+)
 
 # The run text (and step env) of each CI_ONLY step that has "run". drift()
 # fails if CI changes it, because these commands can also check something
@@ -180,6 +212,7 @@ CI_ONLY_RUN = {
         'echo "image=$IMAGE_REPO:$(python3 ci/image_tag.py)" >> "$GITHUB_OUTPUT"\n'
         'echo "matrix=$(python3 ci/matrix.py)" >> "$GITHUB_OUTPUT"\n'
         'echo "s7_matrix=$(python3 ci/matrix.py --s7)" >> "$GITHUB_OUTPUT"\n'
+        'echo "s6_matrix=$(python3 ci/matrix.py --s6)" >> "$GITHUB_OUTPUT"\n'
         'echo "bench_matrix=$(python3 ci/bench_matrix.py)" >> "$GITHUB_OUTPUT"\n'
         'echo "corpus_matrix=$(python3 ci/corpus_matrix.py)" >> "$GITHUB_OUTPUT"'
     ),
@@ -202,6 +235,8 @@ CI_ONLY_RUN = {
             "dialect-oracle",
             "s7",
             "s7-report",
+            "s6",
+            "s6-report",
             "bench-smoke",
             "bench-full",
             "corpus-smoke",
@@ -227,6 +262,14 @@ CI_ONLY_RUN = {
     ),
     "s7-report: Check the S7 jobs": (
         'echo "An S7 job did not succeed: ${{ needs.s7.result }}"\nexit 1'
+    ),
+    "s6-report: Merge the S6 reports": (
+        f"{UV} sqll-harness s7 merge --scope s6 --expect ci/matrix.d"
+        " --known-failures results/S6/known_failures"
+        " out/s6-shards/*.json --out out/s6/report.json"
+    ),
+    "s6-report: Check the S6 jobs": (
+        'echo "An S6 job did not succeed: ${{ needs.s6.result }}"\nexit 1'
     ),
     "bench-merge: Merge": (
         f"{UV} sqll-harness bench merge --expect ci/bench-matrix.json"
@@ -255,6 +298,8 @@ JOB_IF = {
     "report": f"always() && {_FULL} && needs.image.result == 'success'",
     "s7": _FULL,
     "s7-report": f"always() && {_FULL} && needs.image.result == 'success'",
+    "s6": _FULL,
+    "s6-report": f"always() && {_FULL} && needs.image.result == 'success'",
     "bench-smoke": _FULL,
     "bench-full": _NOT_PR,
     "bench-merge": _NOT_PR,
@@ -273,6 +318,8 @@ JOB_NEEDS = {
     "dialect-oracle": ["image", "report"],
     "s7": ["changes", "image"],
     "s7-report": ["changes", "image", "s7"],
+    "s6": ["changes", "image", "build"],
+    "s6-report": ["changes", "image", "s6"],
     "bench-smoke": ["changes", "image", "build"],
     "bench-full": ["image", "build"],
     "bench-merge": ["image", "bench-full"],
@@ -290,6 +337,7 @@ JOB_OUTPUTS = {
         "image": "${{ steps.tag.outputs.image }}",
         "matrix": "${{ steps.tag.outputs.matrix }}",
         "s7_matrix": "${{ steps.tag.outputs.s7_matrix }}",
+        "s6_matrix": "${{ steps.tag.outputs.s6_matrix }}",
         "bench_matrix": "${{ steps.tag.outputs.bench_matrix }}",
         "corpus_matrix": "${{ steps.tag.outputs.corpus_matrix }}",
     },
@@ -317,6 +365,11 @@ STEP_IF = {
     "s7: actions/upload-artifact": "always()",
     "s7-report: actions/upload-artifact": "always()",
     "s7-report: Check the S7 jobs": "needs.s7.result != 'success'",
+    "s6: actions/download-artifact": "matrix.tool == 'sqll'",
+    "s6: Make the sqll binary executable": "matrix.tool == 'sqll'",
+    "s6: actions/upload-artifact": "always()",
+    "s6-report: actions/upload-artifact": "always()",
+    "s6-report: Check the S6 jobs": "needs.s6.result != 'success'",
     "bench-smoke: actions/upload-artifact": "always()",
     "bench-full: actions/upload-artifact": "always()",
     "bench-merge: actions/upload-artifact": "always()",
@@ -397,6 +450,9 @@ REPORT_FILE = "report"
 S7_REPORT_FILE = "s7-report"
 S7_OUT = "out/s7-tests"
 S7_RESULTS = "results/S7-tests"
+S6_REPORT_FILE = "s6-report"
+S6_OUT = "out/s6"
+S6_RESULTS = "results/S6"
 BENCH_FULL = "out/bench-full.json"
 CORPUS_SMOKE = "out/corpus.json"
 CORPUS_FULL = "out/corpus-full.json"
@@ -413,7 +469,8 @@ class Check:
     quick: bool = False
     # SETUP: skip if the setup check failed. REPORT_FILE: skip if the run did
     # not write out/report.json. S7_REPORT_FILE: skip if the S7 run did not
-    # write out/s7-tests/report.json.
+    # write out/s7-tests/report.json. S6_REPORT_FILE: skip if the S6 run did
+    # not write out/s6/report.json.
     needs: tuple[str, ...] = ()
     # Files to delete before the command runs.
     removes: tuple[str, ...] = ()
@@ -423,6 +480,8 @@ class Check:
     full_bench: bool = False
     # Also in the --s7 mode.
     s7: bool = False
+    # Also in the --s6 mode.
+    s6: bool = False
     # (CI text, local text) replacements in the CI command before the drift
     # test compares it with the local command. Each CI text must occur.
     ci_diff: tuple[tuple[str, str], ...] = field(default=(), compare=False)
@@ -446,10 +505,14 @@ S7_SCRIPTS = (
 # fixtures with an exact tree match): the folder gives each .py file; the other
 # scripts have no extension.
 S4_SCRIPTS = "scripts/s4 scripts/s4/parity"
+# The S6 scripts (S6: templater parity, sqll passes 100% of the placeholder
+# and Python format-string templater fixtures that do not need a Python
+# runtime): each is a .py file of the folder.
+S6_SCRIPTS = "scripts/s6"
 # The Python files that the lint job checks with ruff, after harness and ci.
 LINTED = (
     f"{ORACLES} scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b"
-    f" {S7_SCRIPTS} {S4_SCRIPTS}"
+    f" {S7_SCRIPTS} {S6_SCRIPTS} {S4_SCRIPTS}"
 )
 ORACLE_PY = '"$SQLL_TOOLS_DIR/sqlfluff-oracle/bin/python"'
 RS_PY = '"$SQLL_TOOLS_DIR/sqlfluff-rs-oracle/bin/python"'
@@ -492,12 +555,13 @@ def checks(jobs: int | None = None) -> list[Check]:
     )
     rep = (SETUP, REPORT_FILE)
     return [
-        Check("setup", "scripts/setup", quick=True, s7=True),
+        Check("setup", "scripts/setup", quick=True, s7=True, s6=True),
         Check(
             "submodule-before",
             'scripts/check-submodule "before the tests"',
             quick=True,
             s7=True,
+            s6=True,
         ),
         Check(
             "tools",
@@ -507,6 +571,7 @@ def checks(jobs: int | None = None) -> list[Check]:
             quick=True,
             needs=(SETUP,),
             s7=True,
+            s6=True,
         ),
         Check(
             "ruff-check",
@@ -514,6 +579,7 @@ def checks(jobs: int | None = None) -> list[Check]:
             ("lint: Lint",),
             quick=True,
             s7=True,
+            s6=True,
         ),
         Check(
             "ruff-format",
@@ -521,6 +587,7 @@ def checks(jobs: int | None = None) -> list[Check]:
             ("lint: Lint",),
             quick=True,
             s7=True,
+            s6=True,
         ),
         Check(
             "unit-tests",
@@ -588,6 +655,8 @@ def checks(jobs: int | None = None) -> list[Check]:
             needs=(SETUP,),
             removes=("out/sqll/build.json",),
             report="out/sqll/build.json",
+            # The S6 runs need the sqll binary.
+            s6=True,
         ),
         Check(
             "submodule-after-build",
@@ -853,6 +922,46 @@ def checks(jobs: int | None = None) -> list[Check]:
             removes=(f"{S7_OUT}/oracle.json",),
             report=f"{S7_OUT}/oracle.json",
             s7=True,
+        ),
+        # The S6 suites (S6: templater parity, sqll passes 100% of the
+        # placeholder and Python format-string templater fixtures that do not
+        # need a Python runtime): one run of all suites and tools, as all s6
+        # jobs. The command also checks the submodule after the cases.
+        Check(
+            "s6-run",
+            f"{UV} sqll-harness s7 run --scope s6{jobs_arg}"
+            f" --known-failures {S6_RESULTS}/known_failures"
+            f" --check {S6_RESULTS}/report.json --out {S6_OUT}/report.json",
+            ("s6: Run the S6 suite",),
+            needs=(SETUP,),
+            removes=(f"{S6_OUT}/report.json",),
+            report=f"{S6_OUT}/report.json",
+            s6=True,
+            ci_diff=(
+                (" --suite {} --tool {}", ""),
+                (" --out out/s6-shards/{}.json", f" --out {S6_OUT}/report.json"),
+            ),
+        ),
+        Check(
+            "s6-summary",
+            f"{UV} sqll-harness s7 summarize --scope s6 {S6_OUT}/report.json"
+            f" --out {S6_OUT}/summary.json --check {S6_RESULTS}/summary.json",
+            ("s6-report: Check the recorded S6 summary",),
+            needs=(SETUP, S6_REPORT_FILE),
+            removes=(f"{S6_OUT}/summary.json",),
+            report=f"{S6_OUT}/summary.json",
+            s6=True,
+        ),
+        # The script also checks the submodule after the traces.
+        Check(
+            "s6-oracle",
+            f"{UV} scripts/s7-tests/oracle --scope s6 --report {S6_OUT}/report.json"
+            f" --out {S6_OUT}/oracle.json --check {S6_RESULTS}/oracle.json",
+            ("s6-report: Compare the S6 cases with the sqlfluff tests",),
+            needs=(SETUP, S6_REPORT_FILE),
+            removes=(f"{S6_OUT}/oracle.json",),
+            report=f"{S6_OUT}/oracle.json",
+            s6=True,
         ),
         # The smoke benchmark.
         Check(
@@ -1334,9 +1443,13 @@ def _run(command: str, log) -> int:
 
 
 def run_checks(
-    selected: list[Check], quick: bool, full_bench: bool = False, s7: bool = False
+    selected: list[Check],
+    quick: bool,
+    full_bench: bool = False,
+    s7: bool = False,
+    s6: bool = False,
 ) -> dict:
-    _, log_dir = result_paths(quick, full_bench, s7)
+    _, log_dir = result_paths(quick, full_bench, s7, s6)
     log_dir.mkdir(parents=True, exist_ok=True)
     for old in log_dir.glob("*.log"):
         old.unlink()
@@ -1367,6 +1480,8 @@ def run_checks(
             reason = "the run check wrote no out/report.json"
         elif S7_REPORT_FILE in check.needs and not S7_REPORT.exists():
             reason = "the s7-run check wrote no out/s7-tests/report.json"
+        elif S6_REPORT_FILE in check.needs and not S6_REPORT.exists():
+            reason = "the s6-run check wrote no out/s6/report.json"
         if reason:
             entry.update(status="skip", reason=reason)
             print(f"{head} SKIP  ({reason})", flush=True)
@@ -1408,8 +1523,8 @@ def run_checks(
         clean = clean and end_clean
     ok = all(r["status"] == "pass" for r in results)
     return {
-        "mode": mode_name(quick, full_bench, s7),
-        "full_verification": not quick and not s7,
+        "mode": mode_name(quick, full_bench, s7, s6),
+        "full_verification": not quick and not s7 and not s6,
         "full_benchmark": full_bench,
         "result": "pass" if ok else "fail",
         "commit": commit,
@@ -1494,7 +1609,8 @@ def main(argv: list[str] | None = None) -> int:
         description="Run locally each check that CI runs. Writes out/verify.json"
         " and out/verify/*.log (--quick: out/verify-quick.json and"
         " out/verify-quick/*.log; --full-bench: out/verify-full-bench.json and"
-        " out/verify-full-bench/*.log).",
+        " out/verify-full-bench/*.log; --s7 and --s6: out/verify-s7.json and"
+        " out/verify-s6.json, with their log folders).",
     )
     p.add_argument("--jobs", type=_positive, help="Jobs for the harness run.")
     p.add_argument(
@@ -1517,15 +1633,22 @@ def main(argv: list[str] | None = None) -> int:
         " ruff checks, the run of all S7 suites and tools, its summary check, and"
         " the S7 oracle.",
     )
+    p.add_argument(
+        "--s6",
+        action="store_true",
+        help="Run only the checks of the S6 suites: the setup, the tools, the"
+        " ruff checks, the build of sqll, the run of all S6 suites and tools, its"
+        " summary check, and the S6 oracle.",
+    )
     p.add_argument("--list", action="store_true", help="Print the checks and stop.")
     args = p.parse_args(argv)
-    if sum((args.quick, args.full_bench, args.s7)) > 1:
-        p.error("--quick, --full-bench, and --s7 cannot be used together")
+    if sum((args.quick, args.full_bench, args.s7, args.s6)) > 1:
+        p.error("--quick, --full-bench, --s7, and --s6 cannot be used together")
 
     selected = [
         c
         for c in checks(args.jobs)
-        if (c.s7 if args.s7 else True)
+        if (c.s7 if args.s7 else c.s6 if args.s6 else True)
         and (c.quick or not args.quick)
         and (args.full_bench or not c.full_bench)
     ]
@@ -1549,13 +1672,17 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         if args.quick:
-            return _main(selected, args.quick, args.full_bench, args.s7)
+            return _main(selected, args.quick, args.full_bench, args.s7, args.s6)
         with machine_lock(MACHINE_LOCK):
-            return _main(selected, args.quick, args.full_bench, args.s7)
+            return _main(selected, args.quick, args.full_bench, args.s7, args.s6)
 
 
 def _main(
-    selected: list[Check], quick: bool, full_bench: bool = False, s7: bool = False
+    selected: list[Check],
+    quick: bool,
+    full_bench: bool = False,
+    s7: bool = False,
+    s6: bool = False,
 ) -> int:
     quick_note = "QUICK: only the fast checks. This is NOT the full verification."
     if quick:
@@ -1564,8 +1691,12 @@ def _main(
         print(
             "S7: only the checks of the S7 suites. This is NOT the full verification."
         )
-    result = run_checks(selected, quick, full_bench, s7)
-    path, _ = result_paths(quick, full_bench, s7)
+    if s6:
+        print(
+            "S6: only the checks of the S6 suites. This is NOT the full verification."
+        )
+    result = run_checks(selected, quick, full_bench, s7, s6)
+    path, _ = result_paths(quick, full_bench, s7, s6)
     path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf8")
     print(
         f"{result['result'].upper()}: {result['passed']} passed,"
