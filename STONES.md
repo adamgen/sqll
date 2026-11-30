@@ -8,6 +8,37 @@ Each stone lists the stones that it needs ("Needs:"). A stone starts when
 each stone that it needs is approved. Stones that do not need each other
 can run in parallel (PROCESS.md, "Tracks").
 
+## R1. First usable release
+
+Needs: S4 (approved 2026-11-17). Start: 2026-11-30.
+
+Request of the human owner (2026-11-30; full text: `status/R1.md`): "I
+want to start using it on my projects, even if it is not perfect yet. So
+let's spin a version when it's ready to use, so I could start giving you
+some feedback from the real world".
+
+Goal: a released, installable sqll binary that the human owner can run on
+real SQL projects now, and a release process for each later version
+(`docs/release.md`; a version for each merged S5 rule group). R1
+has the highest priority and does not wait for S5.
+
+- Exit: lenient default. On a real project with a sqlfluff config
+  (`.sqlfluff`, `pyproject.toml`, `setup.cfg`, `tox.ini`) and the default
+  config (`rules = all`, `templater = jinja`), sqll skips no rule and no
+  file silently. It lints Jinja-free files as raw SQL, with proof against
+  sqlfluff, and skips Jinja files with a clear message. A strict option,
+  which the harness adapters use, keeps the fail-closed behavior.
+- Exit: a release workflow on a tag push `v*`: Linux x86_64 and aarch64
+  (static musl if possible), macOS x86_64 and arm64, Windows x86_64 if it
+  builds, SHA-256 checksums, and a GitHub release with notes.
+- Exit: an install script, `cargo install --git`, README.md, and
+  CHANGELOG.md.
+- Exit: issue templates.
+- Exit: CI smoke tests on the built release binaries.
+- Exit: the tag `v0.1.0` and a GitHub pre-release, with proof that the
+  install script and the binaries work from the release. No benchmark becomes
+  slower (G3).
+
 ## S1. Binary test harness
 
 Needs: none.
