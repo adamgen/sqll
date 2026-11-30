@@ -30,13 +30,14 @@ exit code is not 0 if a result is different from `known_failures/<tool>.txt`.
 untracked or ignored file. `scripts/test` runs it before the tests and after
 the run. CI runs it after the tests and after each shard.
 
-`scripts/verify [--jobs N] [--quick | --full-bench | --s7]` runs each CI
+`scripts/verify [--jobs N] [--quick | --full-bench | --s7 | --s6]` runs each CI
 check locally: the lint job, the sqll build (`scripts/build-sqll` and
 `cargo test --locked` with the list check of the base native tests
 (`scripts/s3/base_native_tests.py check`), as the `build` job; it needs the Rust toolchain of
 `rust-toolchain.toml`), one unsharded run of all tools and suites, the
 report and dialect-oracle checks, one run of all S7 suites and tools with
-the checks of the `s7-report` job (see [S7 suites](#s7-suites)), the smoke
+the checks of the `s7-report` job (see [S7 suites](#s7-suites)), one run of
+all S6 suites and tools with the checks of the `s6-report` job, the smoke
 benchmark
 (`out/bench.json`), the corpus smoke run (`out/corpus.json`), and their
 baseline checks. Exit code 0 only if all pass;
@@ -45,6 +46,9 @@ checks only) is not the full verification; it writes
 `out/verify-quick.json` and `out/verify-quick/*.log`. `--s7` runs only the
 setup, the tools, the ruff checks, and the S7 checks; it is not the full
 verification; it writes `out/verify-s7.json` and `out/verify-s7/*.log`.
+`--s6` runs only the setup, the tools, the ruff checks, the sqll build, and
+the S6 checks; it is not the full verification; it writes
+`out/verify-s6.json` and `out/verify-s6/*.log`.
 Only one run at a time can use a checkout. Each mode but `--quick` also
 takes the machine lock `/tmp/sqll-machine.lock` (PROCESS.md, "Tracks",
 rule 7): it waits while another long run on the machine has it, and it uses
@@ -147,7 +151,9 @@ CI (`.github/workflows/ci.yml`):
 6. `s7` and `s7-report`: the S7 suites (see [S7 suites](#s7-suites)). The
    S7 entries of `ci/matrix.d` (suites `s7_rules`, `s7_config`, `s7_cli`)
    are not in the `test` matrix: `ci/matrix.py --s7` gives them to the `s7`
-   jobs, one for each suite and tool.
+   jobs, one for each suite and tool. `s6` and `s6-report` do the same for
+   the S6 suites (`s6_placeholder`, `s6_python`; `ci/matrix.py --s6`) with
+   `--scope s6`; the `s6` jobs need the `build` job for the sqll binary.
 7. The S9 corpus (`../corpus/README.md`; `python -m sqll_harness.corpus`):
    `corpus-smoke` (each full run, after `build`) does `fetch --smoke`,
    `notices`, `run --profile smoke`, and `check --baseline
@@ -168,7 +174,8 @@ To add a suite or a tool to CI, add an entry to the fragment of your track,
 The `changes` job runs `ci/changes.py` first. If each file that a pull
 request changes is a document in its `DOCS` list (`*.md`, `harness/*.md`,
 and `status/*.md`; a `*` does not match `/`), CI does not run `test`,
-`report`, `dialect-oracle`, `s7`, `s7-report`, `bench-smoke`, and
+`report`, `dialect-oracle`, `s7`, `s7-report`, `s6`, `s6-report`,
+`bench-smoke`, and
 `corpus-smoke`. The `image`
 job (a registry lookup, because no document is an image input) and `lint`
 always run: the unit tests read some documents, for example STATUS.md. Each other change, a change that is not known, and
@@ -306,9 +313,15 @@ need a Python runtime) to the same runner: the 54 black-box nodes of
 the tools `sqlfluff`, `sqruff`, and `sqll` (default report
 `out/s6/report.json`). `scripts/s7-tests/oracle --scope s6 --report
 out/s6/report.json` proves these cases with the templater map of the trace
-oracle. `s7 merge`, `s7 summarize`, and the CI jobs use only the S7 scope.
-The design: [s6-templaters.md](../docs/decisions/s6-templaters.md),
-"Black-box form".
+oracle. `s7 merge`, `s7 summarize`, and `s7 known-failures` also take
+`--scope s6` (merge then expects the S6 entries of `ci/matrix.d`). CI: each
+`s6` job runs `s7 run --scope s6 --suite S --tool T --known-failures
+results/S6/known_failures --check results/S6/report.json`; the `s6-report`
+job runs `s7 merge --scope s6`, `s7 summarize --scope s6 --check
+results/S6/summary.json`, and `scripts/s7-tests/oracle --scope s6 --check
+results/S6/oracle.json`. `scripts/s6/record.py` records new results in
+`results/S6/`. The design: [s6-templaters.md](../docs/decisions/s6-templaters.md),
+"Black-box form" and "CI".
 
 ## Report: `out/report.json`
 

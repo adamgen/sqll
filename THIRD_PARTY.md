@@ -141,8 +141,11 @@ the sqlfluff version and commit, the copyright, and the MIT license.
 `scripts/s7-tests/trace-nodes --templaters` runs these test nodes from the
 submodule and runs the sqlfluff CLI (MIT) on the cases.
 `harness/tests/fixtures/s6/` has a test tree that calls the templaters of
-the installed sqlfluff 4.4.0 package, and its trace. No sqlfluff code is
-copied.
+the installed sqlfluff 4.4.0 package, and its trace. `scripts/s6/record.py`
+writes the output of the case runner and of the trace oracle to
+`results/S6/`: node ids, case names, counts, failure reasons, and the
+inputs and outputs of the traced templater and CLI calls
+(`oracle-trace-sqlfluff.json`). No sqlfluff code is copied.
 
 `scripts/s3/sqlfluffrs_probe.py` (S3 research, task T5) copies the
 submodule into a scratch folder, runs `utils/rustify.py` there, and builds
