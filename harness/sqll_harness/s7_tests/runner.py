@@ -7,15 +7,19 @@ case runs through a binary (G1.5). A node passes only if all its cases pass.
 """
 
 import configparser
+import contextlib
 import copy
 import json
 import subprocess
 import tempfile
+import tomllib
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+import tomli_w
 
 from ..adapters import ADAPTERS, Adapter
 from ..adapters.base import EmptyHome, Unsupported, isolated_env
@@ -367,9 +371,16 @@ def _check_rust_inputs(case: Case, argv: list[str], cwd: Path) -> bool:
     files than sqlfluff reads, never less. The one exception is the
     .sqlfluff file of a case that sets each key of the layer
     (case_sets_the_layer). Return True if the run gets the layer."""
-    if any(a == "--config" or a.startswith("--config=") for a in argv):
+    if any(a.startswith("--config=") for a in argv) or argv.count("--config") > 1:
         raise RustConfigConflict(
-            "the case gives --config; the sqlfluff-rs layer needs --config"
+            "the case gives --config in a form that the runner does not know;"
+            " the sqlfluff-rs layer needs --config"
+        )
+    config = _config_file(argv, cwd)
+    if config is not None and not config.is_file():
+        raise RustConfigConflict(
+            f"the --config file {config} of the case does not exist; the"
+            " sqlfluff-rs layer needs --config"
         )
     own = (cwd / ".sqlfluff").resolve() if case_sets_the_layer(case) else None
     texts = [case.stdin or ""]
@@ -399,6 +410,47 @@ def _check_rust_inputs(case: Case, argv: list[str], cwd: Path) -> bool:
     return own is None
 
 
+def _config_file(argv: list[str], cwd: Path) -> Path | None:
+    """The file of the --config option of a case (T20), or None."""
+    if "--config" not in argv:
+        return None
+    index = argv.index("--config") + 1
+    if index >= len(argv):
+        raise RustConfigConflict("the case gives --config with no file")
+    return cwd / argv[index]
+
+
+def layered_config(source: Path, folder: Path) -> Path:
+    """A copy of the --config file of a case with the sqlfluff-rs layer (T20),
+    in folder, with the same name. sqlfluff reads a file named pyproject.toml
+    as TOML ([tool.sqlfluff.core]) and each other file as INI ([sqlfluff]).
+    _check_rust_inputs checked that the file has no key of the layer: thus
+    the layer changes no setting of the case, as the layer of force_rust in
+    the trace oracle, which goes under each test config."""
+    text = source.read_bytes().decode("utf8")
+    out = folder / source.name
+    if source.name == CONFIG_NAME:
+        data = tomllib.loads(text)
+        core = data.setdefault("tool", {}).setdefault("sqlfluff", {})
+        core = core.setdefault("core", {})
+        core.update(RUST_CONFIG["core"])
+        out.write_text(tomli_w.dumps(data), encoding="utf8")
+        return out
+    lines = [f"{key} = {value}" for key, value in RUST_CONFIG["core"].items()]
+    rows = text.splitlines()
+    heads = [i for i, row in enumerate(rows) if row.strip() == "[sqlfluff]"]
+    if len(heads) > 1:
+        raise RustConfigConflict(
+            f"the --config file {source} has 2 [sqlfluff] sections"
+        )
+    if heads:
+        rows[heads[0] + 1 : heads[0] + 1] = lines
+    else:
+        rows += ["", "[sqlfluff]", *lines]
+    out.write_text("\n".join(rows) + "\n", encoding="utf8")
+    return out
+
+
 def run_cli(run: ToolRun, case: Case) -> list[str]:
     """Run a cli case. Return the failed checks."""
     if run.name == "sqruff":
@@ -409,8 +461,8 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             )
         if "violations" in case.checks:
             raise Unsupported("violations check on the sqruff CLI output")
-    with tempfile.TemporaryDirectory(prefix="sqll-s7-") as name:
-        tmp = Path(name)
+    with contextlib.ExitStack() as stack:
+        tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="sqll-s7-")))
         for rel, text in case.files.items():
             path = tmp / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -419,7 +471,18 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
         argv = _substitute(case.sqruff if run.name == "sqruff" else case.argv, tmp)
         if run.layer_file is not None and argv[0] in CONFIG_COMMANDS:
             if _check_rust_inputs(case, argv, cwd):
-                argv = [argv[0], "--config", str(run.layer_file), *argv[1:]]
+                config = _config_file(argv, cwd)
+                if config is None:
+                    argv = [argv[0], "--config", str(run.layer_file), *argv[1:]]
+                else:
+                    # T20: the case gives --config; the layer goes in a copy
+                    # of that file, in a folder that is not a case folder.
+                    folder = stack.enter_context(
+                        tempfile.TemporaryDirectory(prefix="sqll-s7-layer-")
+                    )
+                    layered = layered_config(config, Path(folder))
+                    argv = list(argv)
+                    argv[argv.index("--config") + 1] = str(layered)
         proc = subprocess.run(
             [str(run.binary), *argv],
             cwd=cwd,

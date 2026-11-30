@@ -48,11 +48,25 @@ oracles do. It records, for each node:
   the config model of its config and the proof of it (as a Linter string
   call does), and "cli": the run of "parse -f json -" with the SQL on stdin
   in a new folder with that file, in process.
+- T20 (trace oracle and case runner, extension 5): each sqlfluff command
+  that a node runs without CliRunner.invoke (click Command.main, kind
+  "command"), outside each traced call, with its argv as a CLI call, the
+  exit code of its SystemExit, and the files of its temporary folder after
+  the call (the command writes to the streams of the node: the trace does
+  not read them). The inputs mark what the case cannot give (unsupported):
+  other arguments of Command.main, the argument "-", the environment
+  variable NO_COLOR, and a unittest.mock patch of the node. Also each
+  get_config call of the CLI module (kind "config") outside each traced
+  call, with its config, and "cli": the run of "lint [options] -" with an
+  empty stdin in the sqlfluff root, in process, where the options give the
+  arguments of the call (GET_CONFIG_FLAGS, GET_CONFIG_TEXTS), with the config
+  of each get_config call of that run.
 - mocks (only if not empty): the target of each unittest.mock patch in the
   node (T8). skip_reason: the reason of a skipped node.
 - untraced: each sqlfluff CLI command (click Command.main, get_config of
-  the CLI) and each simple-API config (get_simple_config) that runs outside
-  a traced call of its kind. Thus a call that the trace does not record is
+  the CLI) that runs in another traced call than a CLI or command call, and
+  each simple-API config (get_simple_config) that runs outside a traced call
+  of its kind. Thus a call that the trace does not record is
   seen. untraced_linter (only if not empty): each Linter render or parse
   (Linter.render_string, parse_rendered) outside each traced call, for
   example Linter.parse_string.
@@ -182,6 +196,52 @@ def rust_version() -> str | None:
         return None
 
 
+# The lint options of the arguments of a get_config call of a node (T20;
+# sqll_harness/s7_tests/oracle.py has the same table). Each CLI command gives
+# its options to get_config so (sqlfluff.cli.commands, common_options and
+# core_options): a flag for a bool value, an option with a text value.
+# require_dialect must be False: each command loads its config so.
+GET_CONFIG_FLAGS = {"nocolor": {True: "--nocolor", False: "--color"}}
+GET_CONFIG_TEXTS = {
+    "dialect": "--dialect",
+    "templater": "--templater",
+    "rules": "--rules",
+    "exclude_rules": "--exclude-rules",
+}
+
+
+def config_options(extra, ignore, kwargs: dict) -> list[str]:
+    """The lint options that give get_config(extra, ignore, **kwargs).
+    ValueError for an argument that no option gives."""
+    options = []
+    if extra is not None:
+        options += ["--config", extra]
+    if ignore is True:
+        options.append("--ignore-local-config")
+    elif ignore is not False:
+        raise ValueError(f"ignore_local_config={ignore!r}")
+    if kwargs.get("require_dialect", True) is not False:
+        raise ValueError(
+            "get_config with require_dialect=True: each CLI command loads its"
+            " config with require_dialect=False"
+        )
+    for key, value in kwargs.items():
+        if key == "require_dialect" or value is None:
+            continue
+        if key in GET_CONFIG_FLAGS and value in GET_CONFIG_FLAGS[key]:
+            options.append(GET_CONFIG_FLAGS[key][value])
+        elif key == "verbose" and type(value) is int and value > 0:
+            options.append("-" + "v" * value)
+        elif key in GET_CONFIG_TEXTS and isinstance(value, str) and value:
+            options += [GET_CONFIG_TEXTS[key], value]
+        else:
+            raise ValueError(
+                f"the get_config argument {key}={value!r}: no lint option of the"
+                " map gives it"
+            )
+    return options
+
+
 def first_line(exc: BaseException) -> str:
     lines = str(exc).splitlines()
     return f"{type(exc).__name__}: {lines[0] if lines else ''}"
@@ -222,6 +282,9 @@ class Tracer:
         self.invoke = None
         # The templater calls of a CLI run of the templater map.
         self.proof_calls: list[dict] | None = None
+        # The configs of the get_config calls of the CLI run of the proof of a
+        # get_config call (T20).
+        self.proof_configs: list[dict] | None = None
 
     def add_tmp(self, folder) -> None:
         """A temporary folder of the current node."""
@@ -496,12 +559,15 @@ class Tracer:
 def cli_state():
     """Save the process state that a CLI run changes outside its result: the
     sqlfluff loggers (the CLI sets propagate=False on "sqlfluff", adds a log
-    handler, and sets levels) and the globals of colorama (colorama.init).
-    The returned function restores them, so the test does not see the CLI
-    run of a proof (for example caplog sees the sqlfluff log records)."""
+    handler, and sets levels), the globals of colorama (colorama.init), and
+    (T20) the progress bar setting of sqlfluff (each command sets
+    progress_bar_configuration.disable_progress_bar). The returned function
+    restores them, so the test does not see the CLI run of a proof (for
+    example caplog sees the sqlfluff log records)."""
     import logging
 
     import colorama.initialise as colorama_state
+    from sqlfluff.core.config import progress_bar_configuration
 
     manager = logging.Logger.manager
     loggers = {
@@ -516,8 +582,10 @@ def cli_state():
     names = ("orig_stdout", "orig_stderr", "wrapped_stdout", "wrapped_stderr")
     streams = {name: getattr(colorama_state, name, None) for name in names}
     atexit_done = getattr(colorama_state, "atexit_done", False)
+    progress_bar = progress_bar_configuration.disable_progress_bar
 
     def restore() -> None:
+        progress_bar_configuration.disable_progress_bar = progress_bar
         for name, log in list(manager.loggerDict.items()):
             if not (name == "sqlfluff" or name.startswith("sqlfluff.")):
                 continue
@@ -745,13 +813,10 @@ def install(tracer: Tracer, config_sig: inspect.Signature) -> None:
     # CLI.
     invoke_sig = inspect.signature(CliRunner.invoke)
 
-    def cli_inputs(context, runner, *args, **kwargs):
-        bound = invoke_sig.bind(runner, *args, **kwargs)
-        cli = bound.arguments["cli"]
-        argv = bound.arguments.get("args") or []
-        if isinstance(argv, str):
-            argv = shlex.split(argv)
-        unsupported = []
+    def argv_texts(argv, unsupported: list[str]):
+        """The texts of the arguments of a CLI call ({sqlfluff} and {tmp} for
+        the folders), the working folder, the temporary folders of the call,
+        and the other arguments (not in a temporary folder)."""
         texts = []
         others = []
         folders = set()
@@ -777,6 +842,16 @@ def install(tracer: Tracer, config_sig: inspect.Signature) -> None:
                 unsupported.append("the working folder is in a temporary folder")
             folders.add(cwd_folder)
             cwd = cwd_text
+        return texts, cwd, folders, others
+
+    def cli_inputs(context, runner, *args, **kwargs):
+        bound = invoke_sig.bind(runner, *args, **kwargs)
+        cli = bound.arguments["cli"]
+        argv = bound.arguments.get("args") or []
+        if isinstance(argv, str):
+            argv = shlex.split(argv)
+        unsupported = []
+        texts, cwd, folders, others = argv_texts(argv, unsupported)
         context.update(
             runner=runner, cli=cli, argv=list(argv), stdin=bound.arguments.get("input")
         )
@@ -832,14 +907,232 @@ def install(tracer: Tracer, config_sig: inspect.Signature) -> None:
 
     tracer.invoke = CliRunner.invoke
     CliRunner.invoke = tracer.traced("cli", cli_inputs, cli_outputs)(CliRunner.invoke)
-    click.core.Command.main = tracer.sentinel(
-        ("cli", PROOF),
-        "a sqlfluff CLI command (Command.main)",
-        lambda command, *a, **k: _is_sqlfluff(command),
-    )(click.core.Command.main)
-    commands.get_config = tracer.sentinel(
-        ("cli", PROOF), "the CLI config (get_config)"
-    )(commands.get_config)
+
+    # T20 (trace oracle and case runner, extension 5): a sqlfluff command that
+    # a node runs without CliRunner.invoke (Command.main, for example
+    # lint([...]) or fix([...])), and a get_config call of the node.
+    main_sig = inspect.signature(click.core.Command.main)
+    command_main = click.core.Command.main
+
+    def command_inputs(context, command, *args, **kwargs) -> dict:
+        """The inputs of a command call, in the form of a CLI call. The
+        command writes to the streams of the node (not to a CliRunner
+        stream), reads the environment of the process, and runs with the
+        patches of the node: the trace marks each input that the case cannot
+        give (unsupported)."""
+        data = main_sig.bind(command, *args, **kwargs).arguments
+        unsupported = []
+        argv = data.get("args")
+        if argv is None:
+            unsupported.append("Command.main with no args: the command reads sys.argv")
+            argv = []
+        elif not isinstance(argv, list | tuple):
+            unsupported.append(f"Command.main args of type {type(argv).__name__}")
+            argv = []
+        for key in ("prog_name", "complete_var"):
+            if data.get(key) is not None:
+                unsupported.append(f"Command.main {key}={data[key]!r}")
+        for key in ("standalone_mode", "windows_expand_args"):
+            if data.get(key, True) is not True:
+                unsupported.append(f"Command.main {key}={data[key]!r}")
+        if data.get("extra"):
+            unsupported.append(f"Command.main arguments {sorted(data['extra'])}")
+        if "-" in argv:
+            unsupported.append(
+                "the argument '-': the command reads the stdin of the node"
+            )
+        if os.environ.get("NO_COLOR") is not None:
+            unsupported.append(
+                f"the environment variable NO_COLOR={os.environ['NO_COLOR']!r}:"
+                " the case runner does not give it"
+            )
+        mocks = list(tracer.bucket()["mocks"])
+        if mocks:
+            unsupported.append(
+                f"the node patches {mocks} with unittest.mock: the case runs with"
+                " no patch"
+            )
+        texts, cwd, folders, others = argv_texts(argv, unsupported)
+        if not (isinstance(command, click.Group) and command is commands.cli):
+            texts = [command.name or "", *texts]
+        out = {"argv": texts, "stdin": None, "cwd": cwd, "unsupported": unsupported}
+        if len(folders) > 1:
+            unsupported.append(f"{len(folders)} temporary folders")
+        elif folders:
+            out["tmp"] = tmp_inputs(context, folders.pop(), others)
+            # A command call has no run in a copy of the folder (cwd_outputs).
+            context.pop("copy", None)
+        return out
+
+    def exit_code_of(code) -> int:
+        """The exit code of a SystemExit code, as the Python binary gives it."""
+        if code is None:
+            return 0
+        return code if isinstance(code, int) else 1
+
+    @functools.wraps(command_main)
+    def traced_main(self, *args, **kwargs):
+        if tracer.active or not _is_sqlfluff(self):
+            if _is_sqlfluff(self) and not {"cli", "command", PROOF} & set(
+                tracer.active
+            ):
+                tracer.bucket()["untraced"].append(
+                    "a sqlfluff CLI command (Command.main)"
+                )
+            return command_main(self, *args, **kwargs)
+        call: dict = {"kind": "command"}
+        context: dict = {}
+        try:
+            call["inputs"] = command_inputs(context, self, *args, **kwargs)
+        except Exception as exc:
+            call["inputs_error"] = first_line(exc)
+        outputs: dict = {}
+        try:
+            with tracer.scope("command"):
+                return command_main(self, *args, **kwargs)
+        except SystemExit as exc:
+            outputs["exit_code"] = exit_code_of(exc.code)
+            raise
+        except BaseException as exc:
+            outputs["exit_code"] = 1
+            outputs["exception"] = first_line(exc)
+            raise
+        finally:
+            if "exit_code" not in outputs:
+                outputs["returned"] = True
+            try:
+                if "tmp" in context:
+                    folder = context["tmp"]
+                    outputs["files"] = read_tree(folder)
+                call["outputs"] = outputs
+            except Exception as exc:
+                call["outputs_error"] = first_line(exc)
+            tracer.bucket()["calls"].append(plain(call))
+
+    click.core.Command.main = traced_main
+
+    get_config = commands.get_config
+    get_config_sig = inspect.signature(get_config)
+
+    def config_record(config) -> dict:
+        """The config of a get_config call: its values and the inputs that a
+        child config of a path uses again."""
+        return plain(
+            {
+                "configs": s7config.snapshot(config._configs),
+                "overrides": s7config.snapshot(config._overrides),
+                "extra_config_path": config._extra_config_path,
+                "ignore_local_config": config._ignore_local_config,
+            }
+        )
+
+    def config_inputs(*args, **kwargs) -> tuple[dict, list[str] | None]:
+        """The inputs of a get_config call, and the lint options of its
+        arguments (GET_CONFIG_FLAGS, GET_CONFIG_TEXTS), or None and the reason in
+        "no_cli_input"."""
+        data = get_config_sig.bind(*args, **kwargs).arguments
+        extra = data.get("extra_config_path")
+        options_of = dict(data.get("kwargs", {}))
+        out = {
+            "extra_config_path": None,
+            "ignore_local_config": data.get("ignore_local_config", False),
+            "kwargs": plain(options_of),
+            "cwd": tracer.cwd(),
+        }
+        try:
+            if extra is not None:
+                if not isinstance(extra, str):
+                    raise ValueError(f"extra_config_path of type {type(extra)}")
+                # The path with {sqlfluff} or {tmp} (ValueError for a
+                # temporary folder in the middle of the path).
+                out["extra_config_path"] = tracer.path(extra)
+                text, folder = tracer.tmp_of(out["extra_config_path"])
+                out["extra_config_path"] = text
+                if folder is not None:
+                    raise ValueError(
+                        f"extra_config_path {text!r} is in a temporary folder"
+                    )
+            if out["cwd"] != ROOT_MARK:
+                raise ValueError(f"a get_config call in the folder {out['cwd']}")
+            options = config_options(
+                out["extra_config_path"], out["ignore_local_config"], options_of
+            )
+        except ValueError as exc:
+            out["no_cli_input"] = str(exc)
+            return out, None
+        return out, options
+
+    def config_proof(options: list[str]) -> dict:
+        """Run "lint [options] -" with an empty stdin in the sqlfluff root, in
+        process, and record the config of each get_config call of the run."""
+        argv = [*options, "-"]
+        real = [a.replace(ROOT_MARK, str(tracer.root), 1) for a in argv]
+        tracer.proof_configs = []
+        tracer.proof_errors = []
+        state = cli_state()
+        try:
+            with tracer.scope(PROOF):
+                result = tracer.invoke(CliRunner(), commands.lint, real, input="")
+            out = {
+                "argv": [commands.lint.name, *argv],
+                "stdin": "",
+                "exit_code": result.exit_code,
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "configs": tracer.proof_configs,
+            }
+            if result.exception is not None and not isinstance(
+                result.exception, SystemExit
+            ):
+                out["exception"] = first_line(result.exception)
+            return out
+        finally:
+            tracer.proof_configs = None
+            tracer.proof_errors = []
+            state()
+
+    @functools.wraps(get_config)
+    def traced_config(*args, **kwargs):
+        if tracer.active:
+            if tracer.active == [PROOF] and tracer.proof_configs is not None:
+                config = get_config(*args, **kwargs)
+                tracer.proof_configs.append(config_record(config))
+                return config
+            if not {"cli", "command", PROOF} & set(tracer.active):
+                tracer.bucket()["untraced"].append("the CLI config (get_config)")
+            return get_config(*args, **kwargs)
+        call: dict = {"kind": "config"}
+        options = None
+        try:
+            call["inputs"], options = config_inputs(*args, **kwargs)
+        except Exception as exc:
+            call["inputs_error"] = first_line(exc)
+        returned = False
+        try:
+            with tracer.scope("config"):
+                config = get_config(*args, **kwargs)
+            returned = True
+        except SystemExit as exc:
+            call["raised"] = f"SystemExit: {exc.code}"
+            raise
+        except BaseException as exc:
+            call["raised"] = first_line(exc)
+            raise
+        else:
+            try:
+                call["outputs"] = config_record(config)
+            except Exception as exc:
+                call["outputs_error"] = first_line(exc)
+            return config
+        finally:
+            if returned and options is not None:
+                try:
+                    call["cli"] = config_proof(options)
+                except Exception as exc:
+                    call["cli"] = {"error": first_line(exc)}
+            tracer.bucket()["calls"].append(plain(call))
+
+    commands.get_config = traced_config
 
     # The simple API.
     def config_source(config) -> object:
@@ -1214,7 +1507,8 @@ def install(tracer: Tracer, config_sig: inspect.Signature) -> None:
 
     # A Linter render or parse outside each traced call (for example
     # Linter.parse_string): the trace does not map it.
-    kinds = ("cli", "api", "linter", "linter_string", "helper", PROOF)
+    kinds = ("cli", "api", "linter", "linter_string", "helper", "command", "config")
+    kinds += (PROOF,)
     Linter.render_string = tracer.sentinel(
         kinds, "a Linter render (Linter.render_string)", key="untraced_linter"
     )(Linter.render_string)
@@ -1506,7 +1800,8 @@ def install_templaters(tracer: Tracer) -> None:
             cls.process = wrap(cls.__dict__["process"])
     # A templater method that a test calls outside each traced call: the map
     # does not know it (an untraced call).
-    kinds = ("cli", "api", "linter", "linter_string", "helper", "templater", PROOF)
+    kinds = ("cli", "api", "linter", "linter_string", "helper", "templater")
+    kinds += ("command", "config", PROOF)
     for cls in classes:
         for name in ("get_context", "slice_file"):
             if name in cls.__dict__:
