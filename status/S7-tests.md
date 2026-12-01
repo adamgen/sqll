@@ -1340,7 +1340,8 @@ Jinja templater stone). The design record gives each map and its limits
     or `_dir` in a sqlfluff section: sqlfluff reads such a value as a path
     from the folder of its config file, so the copy in another folder gives
     another value (see "Review of T20"). The runner reads an INI copy again:
-    it must be FILE with only the 2 layer keys added.
+    it must be FILE with only the 2 layer keys added. The output of the run
+    must not name the folder of the copy (see "Review of T20, round 2").
 - Fail-closed checks (exit code 1 with a message): a command call with
   `args` that are not a list, `prog_name`, `complete_var`,
   `standalone_mode=False`, `windows_expand_args=False`, another argument of
@@ -1577,6 +1578,47 @@ test. Each has a correction or a test.
   tool). The trace wrote the 4 ignored files of limit 9 of the design record
   in the submodule; they were removed, and `scripts/check-submodule` gave
   exit code 0.
+
+- Proof at the commit of the corrections, `27d63a1` (this machine, machine
+  lock, 2026-11-30): `scripts/verify --s7`: 8 of 8 checks pass, exit code 0,
+  `s7-run` 53.1 s, `s7-oracle` 24.3 s. `sqll-harness s7 run` with the
+  known-failure check: sqlfluff 107 of 107 nodes passed, `sqlfluff-rs` 106 of
+  107 (the known failure `test__cli__command_directed`), sqruff 8 of 107;
+  "The results are the known failures of results/S7-tests/known_failures."
+  Trace oracle: 123 of 123 nodes agree with each tool, 254 asserts, 6
+  not-reproduced records, exit code 0. `scripts/verify --s6` (the suites of
+  S6 (templater parity: sqll passes 100% of the placeholder and Python
+  format-string templater fixtures that do not need a Python runtime) use
+  the same runner and oracle): 9 of 9 checks pass, `s6-run` 12.0 s,
+  `s6-oracle` 5.2 s. `scripts/check-submodule`: exit code 0. The harness
+  tests of the track and of the protocol documents (`-k "s7_tests or
+  protocol or ownership or names or status"`), on the tree with the
+  corrections of the oracle and of `trace-nodes` and their tests, before the
+  correction of the runner: 878 passed. After the correction of the runner,
+  `test_s7_tests_runner.py`: 66 passed (64 before, and its 2 new tests).
+  After that, another track had the machine lock for a long benchmark run,
+  so the run of all harness tests on the last tree is the proof of CI
+  (PROCESS.md, "Tracks", rule 7).
+- Speed of the S7 checks: 3 runs of `scripts/verify --s7` on this machine on
+  the same day, with the same cases and traced nodes (the corrections add
+  none): at the head before the corrections, `8945f3b`, `s7-run` 43.2 s and
+  `s7-oracle` 25.5 s; with the corrections in the worktree, before the
+  commit, 65.1 s and 29.7 s; at `27d63a1`, 53.1 s and 24.3 s. The runner
+  change is one text search in the output of a `sqlfluff-rs` run with a copy
+  of a `--config` file (1 case). Thus the differences are noise of this
+  machine.
+- Speed (G3: sqll is faster than sqlfluff on each benchmark, not slower
+  than sqruff on any benchmark, and a change that makes a benchmark slower
+  gives the reason): `sqll-harness bench compare` of the base report of
+  PR #124 (`779ef01`) and a new full-profile report at `27d63a1` (dialect
+  ansi, sqlfluff and sqruff; this machine, serial, machine lock; the
+  worktree had one changed sentence of this file), exit code 0: 20 compared,
+  slower 0, faster 3 (sqlfluff `fix/ansi/small`, `fix/ansi/medium`, and
+  `lint/ansi/large`; the tools and the bench code are the same, thus noise
+  of the base run), same 16, failure 0, not valid in both 1 (sqruff
+  `fix/ansi/large`: warmup timeout in both). The corrections change only
+  the S7 case runner, the S7 oracle, and `trace-nodes`: no tool code,
+  adapter, bench code, or benchmark input changes.
 
 ### Plan data (T20)
 
