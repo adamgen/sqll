@@ -2,8 +2,10 @@
 # passes 100% of the placeholder and Python format-string templater
 # fixtures that do not need a Python runtime). Format:
 # harness/sqll_harness/s7_tests/known.py. Each reason gives the
-# task of S6 that removes it: T6 (sqll passes the 26 placeholder cases) and
-# T8 (sqll passes the 28 black-box python cases).
+# task of S6 that removes it: T6 (sqll passes the 26 placeholder cases),
+# T8 (sqll passes the 24 black-box python nodes that give a templated
+# file), and T15 (the TMP violation of a templater error: sqll passes the 4
+# black-box python nodes that give a templater error).
 test/core/templaters/placeholder_test.py::test__templater_custom_regex  # unsupported: templater placeholder (S6 T6)
 test/core/templaters/placeholder_test.py::test__templater_param_style[ampersand]  # unsupported: templater placeholder (S6 T6)
 test/core/templaters/placeholder_test.py::test__templater_param_style[colon_accept_block_at_end]  # unsupported: templater placeholder (S6 T6)
@@ -31,8 +33,8 @@ test/core/templaters/placeholder_test.py::test__templater_raw  # unsupported: te
 test/core/templaters/placeholder_test.py::test__templater_setup  # unsupported: templater placeholder (S6 T6)
 test/core/templaters/placeholder_test.py::test__templater_styles  # unsupported: templater placeholder (S6 T6)
 test/core/templaters/python_test.py::test__templater_python  # unsupported: templater python (S6 T8)
-test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context0-magic key 'sqlfluff' missing from context.  This key is required for template variables containing '.'.]  # unsupported: templater python (S6 T8)
-test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context1-'foo.bar' key missing from 'sqlfluff' dict in context. Template variables containing '.' are required to use the 'sqlfluff' magic fixed context key.]  # unsupported: templater python (S6 T8)
+test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context0-magic key 'sqlfluff' missing from context.  This key is required for template variables containing '.'.]  # unsupported: templater python (S6 T15)
+test/core/templaters/python_test.py::test__templater_python_dot_notation_fail[context1-'foo.bar' key missing from 'sqlfluff' dict in context. Template variables containing '.' are required to use the 'sqlfluff' magic fixed context key.]  # unsupported: templater python (S6 T15)
 test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[-]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT * FROM {foo.bar}-SELECT * FROM foobar]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT * FROM {obj.schema}.{obj.table}-SELECT * FROM my_schema.my_table]  # unsupported: templater python (S6 T8)
@@ -45,7 +47,7 @@ test/core/templaters/python_test.py::test__templater_python_dot_notation_variabl
 test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {num:.2f} FROM blah-SELECT 123.00 FROM blah]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {self.number!s:0>4}-SELECT 0042]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_dot_notation_variables[SELECT {self.number:.1f} FROM blah-SELECT 42.0 FROM blah]  # unsupported: templater python (S6 T8)
-test/core/templaters/python_test.py::test__templater_python_error  # unsupported: templater python (S6 T8)
+test/core/templaters/python_test.py::test__templater_python_error  # unsupported: templater python (S6 T15)
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a:>10}-templating-context10-SELECT * FROM    foo_bar-None]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a}-templating-None-SELECT * FROM foo_bar-None]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!a}-templating-context8-SELECT * FROM foo_bar-None]  # unsupported: templater python (S6 T8)
@@ -55,6 +57,6 @@ test/core/templaters/python_test.py::test__templater_python_ignore_templating[SE
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar!s}-templating-None-SELECT * FROM foo_bar-None]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar}-templating-None-SELECT * FROM foo_bar-None]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {foo.bar}-templating-context6-SELECT * FROM foo_bar-None]  # unsupported: templater python (S6 T8)
-test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}--None-None-expected_violation0]  # unsupported: templater python (S6 T8)
+test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}--None-None-expected_violation0]  # unsupported: templater python (S6 T15)
 test/core/templaters/python_test.py::test__templater_python_ignore_templating[SELECT * FROM {start_date}-templating-None-SELECT * FROM start_date-None]  # unsupported: templater python (S6 T8)
 test/core/templaters/python_test.py::test__templater_python_large_file_check  # unsupported: templater python (S6 T8)

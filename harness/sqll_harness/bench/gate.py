@@ -5,9 +5,17 @@ For each templater benchmark of a report where sqll is supported, sqll must
 be valid, faster than sqlfluff (G3.4), and not slower than sqruff (G3.5),
 or the benchmark must have a recorded reason in results/S6/bench-slower.txt
 (G3.6). "Slower than sqruff" uses the noise limit of "bench compare"
-(compare.metric). A result of sqll that is unsupported (no templater in
-sqll, or a rule that sqll does not have) is not compared. A comparison with
-a tool that is not valid is skipped (harness/bench.md, "Validity").
+(compare.metric). If one of the 2 results has fewer than MIN_RUNS timed
+runs (the smoke profile: 1 run), the limit is at least ONE_RUN_LIMIT: a
+report with 1 timed run has more noise (harness/bench.md, "Slowdowns"). A
+result of sqll that is unsupported (no templater in sqll, or a rule that
+sqll does not have) is not compared. A comparison with a tool that is not
+valid is skipped (harness/bench.md, "Validity").
+
+The reasons file fails closed: each entry needs a reason, must be a
+templater benchmark, and must not be a benchmark of the report that sqll
+does not run with a valid result (such a benchmark has no sqll time, so it
+is not slower).
 """
 
 from collections.abc import Mapping
@@ -17,13 +25,19 @@ from typing import Any
 
 from .. import known_failures
 from ..paths import REPO_ROOT
-from .compare import SLOWER, metric
-from .timer import UNSUPPORTED, VALID
+from .compare import FASTER, SAME, SLOWER, metric
+from .timer import PROFILES, UNSUPPORTED, VALID
 
 REASONS = REPO_ROOT / "results" / "S6" / "bench-slower.txt"
 TOOL = "sqll"
 FASTER_THAN = "sqlfluff"
 NOT_SLOWER_THAN = "sqruff"
+# The smallest count of timed runs of the full profile.
+MIN_RUNS = PROFILES["full"].min_runs
+# The noise limit of a comparison with fewer timed runs. Measured: 2 smoke
+# runs of the same tools in sequence gave wall time ratios up to 2.18
+# (harness/bench.md, "Slowdowns").
+ONE_RUN_LIMIT = 1.18
 
 
 class GateError(Exception):
@@ -72,6 +86,11 @@ def check(
         out.errors.append(f"the report has no templater benchmark of {TOOL}")
     for r in mine:
         bench_id = r["id"]
+        if bench_id in reasons and r["status"] != VALID:
+            out.errors.append(
+                f"{bench_id}: a reason, but {TOOL} has no valid result of it "
+                f"({r['status']}), so it is not slower"
+            )
         if r["status"] == UNSUPPORTED:
             out.not_compared.append(f"{bench_id}: {r['reason']}")
             continue
@@ -106,8 +125,14 @@ def _not_slower(out: GateResult, bench_id: str, r, other, reasons) -> None:
     if other["status"] != VALID:
         out.notes.append(f"{bench_id}: {NOT_SLOWER_THAN} is {other['status']}; skipped")
         return
-    m = metric("wall", other["stats"]["wall_s"], r["stats"]["wall_s"])
+    m = slower_than(other["stats"]["wall_s"], r["stats"]["wall_s"])
     if m["change"] != SLOWER:
+        if bench_id in reasons:
+            out.notes.append(
+                f"{bench_id}: a recorded reason, but {TOOL} is not slower than "
+                f"{NOT_SLOWER_THAN} in this report (ratio {m['ratio']}, limit "
+                f"{m['limit']})"
+            )
         return
     text = (
         f"{bench_id}: {TOOL} {m['new']:.4f} s is slower than {NOT_SLOWER_THAN} "
@@ -117,6 +142,23 @@ def _not_slower(out: GateResult, bench_id: str, r, other, reasons) -> None:
         out.notes.append(f"{text}; recorded reason: {reasons[bench_id]}")
     else:
         out.errors.append(f"{text} and has no recorded reason (G3.5, G3.6)")
+
+
+def slower_than(base: Mapping[str, Any], new: Mapping[str, Any]) -> dict:
+    """Return the wall time metric of "bench compare" for 2 valid results
+    (new / base). If one of them has fewer than MIN_RUNS timed runs, the
+    limit is at least ONE_RUN_LIMIT, and "change" follows the new limit."""
+    m = metric("wall", base, new)
+    if min(base["n"], new["n"]) >= MIN_RUNS or m["ratio"] is None:
+        return m
+    limit = max(m["limit"], ONE_RUN_LIMIT)
+    if m["ratio"] > 1 + limit:
+        change = SLOWER
+    elif m["ratio"] < 1 / (1 + limit):
+        change = FASTER
+    else:
+        change = SAME
+    return {**m, "limit": limit, "change": change}
 
 
 def lines(result: GateResult) -> list[str]:

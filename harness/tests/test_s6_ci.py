@@ -17,6 +17,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 
 import pytest
 import yaml
@@ -39,11 +40,25 @@ CASES = s6scope.load_cases()
 MATRIX_DIR = REPO_ROOT / "ci" / "matrix.d"
 CI = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text())
 STATUS_FILE = REPO_ROOT / "status" / "S6.md"
-# The reason of each sqll node: the task of S6 that removes it.
+# The reason of each sqll node: the task of S6 that removes it. T6 (sqll
+# passes the 26 placeholder cases), T8 (sqll passes the 24 black-box python
+# nodes that give a templated file), and T15 (the TMP violation of a
+# templater error: sqll passes the 4 black-box python nodes that give a
+# templater error).
 SQLL_REASONS = {
     "placeholder": "unsupported: templater placeholder (S6 T6)",
     "python": "unsupported: templater python (S6 T8)",
+    "python error": "unsupported: templater python (S6 T15)",
 }
+
+
+def _gives_a_templater_error(node) -> bool:
+    """True if a case of the node checks the TMP violation of lint."""
+    return any(
+        v.get("select") == {"code": "TMP"}
+        for case in node.cases
+        for v in case.checks.get("violations", [])
+    )
 SQRUFF_REASON = re.compile(
     r"unsupported: the case has no sqruff translation \(sqlfluff CLI commands? "
     r"'\w+'( and '\w+')*\); no task of S6 removes it: the harness only records "
@@ -94,9 +109,19 @@ def test_sqlfluff_passes_each_node_and_has_no_known_failure():
 
 def test_each_sqll_failure_fails_closed_and_names_its_task():
     listed = known.load(KNOWN, "sqll", SCOPE)
-    group = {n["id"]: n["group"] for n in SCOPE["nodes"]}
+    group = {n.id: n.group for n in CASES.nodes}
+    errors = {n.id for n in CASES.nodes if _gives_a_templater_error(n)}
+    assert len(errors) == 4 and {group[i] for i in errors} == {"python"}
+    assert sorted(listed) == sorted(group)
     for node_id, why in listed.items():
-        assert why == SQLL_REASONS[group[node_id]], node_id
+        key = "python error" if node_id in errors else group[node_id]
+        assert why == SQLL_REASONS[key], node_id
+    tasks = Counter(why for why in listed.values())
+    assert tasks == {
+        SQLL_REASONS["placeholder"]: 26,
+        SQLL_REASONS["python"]: 24,
+        SQLL_REASONS["python error"]: 4,
+    }
     # sqll refuses the placeholder and python templaters (exit code 2): no
     # sqll failure is a wrong result.
     for node in RECORDED["nodes"]:
