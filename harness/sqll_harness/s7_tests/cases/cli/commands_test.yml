@@ -147,3 +147,32 @@ nodes:
           exit_code: 0
           stdout:
             contains: [4.4.0]
+  # T20 (trace oracle and case runner, extension 5; goal: the trace oracle
+  # maps and proves the CLI calls of the CLI nodes that do not use
+  # CliRunner.invoke, and fails closed on each other call), proof node of the
+  # get_config map: the test calls get_config with
+  # extra_config_path and ignore_local_config, and reads the config. The
+  # case is the lint command with the same options; the trace proves that
+  # each get_config call of that run gives the same config. With verbose 2
+  # (from the config file), the lint command prints the config ("Raw
+  # Config"): the 2 values of the asserts. The stdin is empty and the config
+  # has no dialect, thus the exit code is 2 (User Error: No dialect was
+  # specified).
+  - node: test/cli/commands_test.py::test_cli_get_default_config
+    asserts:
+      L2862: ["get_config:stdout.contains[0]"]
+      L2863: ["get_config:stdout.contains[1]"]
+    cases:
+      - name: get_config
+        run: cli
+        argv:
+          - lint
+          - --config
+          - test/fixtures/config/toml/pyproject.toml
+          - --ignore-local-config
+          - "-"
+        stdin: ""
+        checks:
+          exit_code: 2
+          stdout:
+            contains: ["\n    nocolor:            True ", "\n    verbose:            2 "]

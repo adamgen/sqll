@@ -123,6 +123,12 @@ CONFIG_FILES = (
 )
 OUTDATED = f"{FLUFFCONFIG}::test__config__validate_configs_indirect"
 NO_DIALECT = f"{FLUFFCONFIG}::test__config_missing_dialect"
+# The proof nodes of T20 (trace oracle and case runner, extension 5; goal:
+# the trace oracle maps and proves the CLI calls of the CLI nodes that do not
+# use CliRunner.invoke, and fails closed on each other call): fix([...]) of
+# Command.main in a temporary folder, and a get_config call that returns.
+NO_CORRUPT = next(n.id for n in CASES.nodes if "fix_no_corrupt_file_contents" in n.id)
+DEFAULT_CONFIG = f"{CLI}::test_cli_get_default_config"
 
 
 def check(tool="sqlfluff", trace=None, nodes=None, report=None, records=None):
@@ -163,20 +169,21 @@ def test_the_oracle_agrees_with_each_converted_case(tool):
     # The 15 pilot nodes of T2, the 23 rule nodes of T6, the 2 proof nodes
     # of T16, the 2 proof nodes of T17, the 49 rule nodes of T7, the 15
     # Jinja rule nodes of T18, the 1 Rust dispatch node of T8, the 5 rule
-    # nodes of T22, the 2 config proof nodes of T19, and the 7 config nodes
-    # of T9.
-    assert result["counts"]["agree"] == result["counts"]["nodes"] == 121
+    # nodes of T22, the 2 config proof nodes of T19, the 7 config nodes of
+    # T9, and the 2 CLI proof nodes of T20.
+    assert result["counts"]["agree"] == result["counts"]["nodes"] == 123
     status = {n["id"]: n["results"][tool]["status"] for n in REPORT["nodes"]}
     for node in result["nodes"]:
         assert node["trace"] == status[node["id"]], node["id"]
         assert node["pytest"] == {"pass": "passed", "fail": "failed"}[node["trace"]]
         assert node["errors"] == []
-    # Each assert of the source tests: 250 (97 before T7, 184 before T18,
-    # 213 before T8, 214 before T22, 223 before T19, 226 before T9). A check
+    # Each assert of the source tests: 254 (97 before T7, 184 before T18,
+    # 213 before T8, 214 before T22, 223 before T19, 226 before T9, 250
+    # before T20). A check
     # cites each, but the 6 asserts of the not-reproduced record (T9: 2
     # templater_selection error nodes, L107 and L108, and
     # test__api__immutable_config, L429 and L433).
-    assert result["counts"]["asserts"] == 250
+    assert result["counts"]["asserts"] == 254
     assert result["counts"]["not_reproduced"] == 6
     reproduced = {n["id"]: n["not_reproduced"] for n in result["nodes"]}
     assert {k: v for k, v in reproduced.items() if v} == {
@@ -278,6 +285,9 @@ def test_design_record_gives_the_limits():
         "Error of a FluffConfig construction (T8 and T19",
         "Simple-API parse with a config (T19)",
         "A FluffConfig loader call that returns",
+        # T20 (trace oracle and case runner, extension 5).
+        "Command call (T20): `Command.main` of a sqlfluff command",
+        "`get_config` call (T20): only a call that returns",
     ):
         assert text in words, text
     oracle_section = DESIGN[DESIGN.index("## Trace oracle") :]
@@ -286,6 +296,9 @@ def test_design_record_gives_the_limits():
         "Maps of T19",
         "Error of a FluffConfig construction: the CLI input of",
         "Simple-API parse with a config (`sqlfluff.parse(sql, config=C)`)",
+        "Maps of T20",
+        "Command call (`Command.main` of a sqlfluff command or of the group",
+        "`get_config` call (`get_config(extra_config_path, ignore_local_config,",
     ):
         assert text in oracle_words, text
 
@@ -524,6 +537,14 @@ CASE_MUTATIONS = [
     ("uncited assert", DIRECTED, _uncite("L108"), "assert L108: no check cites it"),
     ("uncited helper", DIALECT, _uncite("L114:ret_code"), "assert L114:ret_code"),
     ("uncited api", ST03, _uncite("L27"), "assert L27: no check cites it"),
+    # T20: a stdout check of a command call (the trace does not read the
+    # streams of a command call).
+    (
+        "stdout check of a command call",
+        NO_CORRUPT,
+        _checks(["stdout"], {"contains": ["x"]}),
+        "case fix: a stdout check; a command call has no stdout",
+    ),
     (
         "cites a non-assert",
         CV02,
@@ -1286,6 +1307,41 @@ MAP_EXIT_MUTATIONS += [
     ),
 ]
 
+# T20: a changed argv or file of a command call, and a changed option of a
+# get_config call.
+MAP_EXIT_MUTATIONS += [
+    (
+        "a changed argv of a command call",
+        NO_CORRUPT,
+        lambda n: n.cases[0].argv.__setitem__(3, "ansi"),
+        "case fix: input argv",
+    ),
+    (
+        "a changed file of a command call",
+        NO_CORRUPT,
+        lambda n: n.cases[0].files.update({"testing.sql": "SELECT 1;\n"}),
+        "case fix: input files",
+    ),
+    (
+        "a command call in the sqlfluff root",
+        NO_CORRUPT,
+        lambda n: setattr(n.cases[0], "cwd", "sqlfluff"),
+        "case fix: input cwd",
+    ),
+    (
+        "a changed option of a get_config call",
+        DEFAULT_CONFIG,
+        lambda n: n.cases[0].argv.remove("--ignore-local-config"),
+        "case get_config: input argv",
+    ),
+    (
+        "a stdin of a get_config call",
+        DEFAULT_CONFIG,
+        lambda n: setattr(n.cases[0], "stdin", "SELECT 1\n"),
+        "case get_config: input stdin",
+    ),
+]
+
 
 # An unmapped call gives exit code 1 and a message: a config with a key that
 # the map does not know (trace-nodes records the error, see
@@ -1474,6 +1530,165 @@ UNMAPPED += [
         " of FluffConfig: FluffConfig.from_path failed: the trace gives the CLI"
         " only the inputs of FluffConfig, from_kwargs, and from_string, not config"
         " files",
+    ),
+]
+
+
+def _config_proof(node_id, **change):
+    def run(trace):
+        _call(trace, node_id)["cli"].update(change)
+
+    return run
+
+
+_DEFAULT_ARGV = [
+    "lint",
+    "--config",
+    "test/fixtures/config/toml/pyproject.toml",
+    "--ignore-local-config",
+    "-",
+]
+
+
+def _other_verbose(trace):
+    _call(trace, DEFAULT_CONFIG)["cli"]["configs"][1]["configs"]["core"]["verbose"] = 1
+
+
+def _other_type(trace):
+    # True and 1 are equal in Python; the configs are not the same.
+    core = _call(trace, DEFAULT_CONFIG)["cli"]["configs"][0]["configs"]["core"]
+    assert core["nocolor"] is True
+    core["nocolor"] = 1
+
+
+def _other_structure(trace):
+    # 2 configs that give the same joined keys ("a:b").
+    call = _call(trace, DEFAULT_CONFIG)
+    call["outputs"]["configs"]["a:b"] = 1
+    for config in call["cli"]["configs"]:
+        config["configs"]["a"] = {"b": 1}
+
+
+# T20: a command call with an input that the case cannot give (the trace marks
+# it), with no SystemExit, or with a stdout check; a get_config call whose CLI
+# run gives another config, runs another argv, has no get_config call, or is
+# missing, and a get_config call that raised.
+UNMAPPED += [
+    (
+        "a command call with NO_COLOR",
+        lambda t: _call(t, NO_CORRUPT)["inputs"]["unsupported"].append(
+            "the environment variable NO_COLOR='1': the case runner does not give it"
+        ),
+        f"error: sqlfluff: {NO_CORRUPT}: case fix: the environment variable"
+        " NO_COLOR='1': the case runner does not give it",
+    ),
+    (
+        "a command call that returned",
+        lambda t: _call(t, NO_CORRUPT).update(outputs={"returned": True}),
+        f"error: sqlfluff: {NO_CORRUPT}: case fix: the command returned with no"
+        " SystemExit; the map knows only a command that exits, as the binary does",
+    ),
+    (
+        "a command call with a stdin",
+        lambda t: _call(t, NO_CORRUPT)["inputs"].update(stdin="SELECT 1\n"),
+        f"error: sqlfluff: {NO_CORRUPT}: case fix: a command call with a stdin",
+    ),
+    (
+        "a get_config call whose CLI run gives another config",
+        _other_verbose,
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: get_config call 1 of"
+        " the CLI run gives another config than the call of the node: the keys"
+        " ['configs:core:verbose'] are different",
+    ),
+    (
+        "a get_config call whose CLI run gives a value of another type",
+        _other_type,
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: get_config call 0 of"
+        " the CLI run gives another config than the call of the node: the keys"
+        " ['configs:core:nocolor'] are different",
+    ),
+    (
+        "a get_config call whose CLI run gives another structure of the keys",
+        _other_structure,
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: get_config call 0 of"
+        " the CLI run gives another config than the call of the node: the keys"
+        " [] are different",
+    ),
+    (
+        "a get_config call whose CLI run has another argv",
+        _config_proof(DEFAULT_CONFIG, argv=["lint", "-"]),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the trace ran"
+        f" ['lint', '-'] with the stdin '', not the case {_DEFAULT_ARGV} of the map"
+        " with an empty stdin",
+    ),
+    (
+        "a get_config call whose CLI run has no get_config call",
+        _config_proof(DEFAULT_CONFIG, configs=[]),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the CLI run of the"
+        " get_config call has no get_config call",
+    ),
+    (
+        "a get_config call whose CLI run raised",
+        _config_proof(DEFAULT_CONFIG, exception="KeyError: 'x'"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the CLI run of the"
+        " get_config call raised KeyError: 'x'",
+    ),
+    (
+        "a get_config call whose CLI run has another stdin",
+        _config_proof(DEFAULT_CONFIG, stdin="SELECT 1\n"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the trace ran"
+        f" {_DEFAULT_ARGV} with the stdin 'SELECT 1\\n', not the case"
+        f" {_DEFAULT_ARGV} of the map with an empty stdin",
+    ),
+    (
+        "a get_config call whose CLI run did not run",
+        _config_proof(DEFAULT_CONFIG, error="OSError: x"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the CLI run of the"
+        " get_config call: OSError: x",
+    ),
+    (
+        "a get_config call whose config the trace could not read",
+        lambda t: _call(t, DEFAULT_CONFIG).pop("outputs")
+        and _call(t, DEFAULT_CONFIG).update(outputs_error="TypeError: x"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the trace could not"
+        " read the config of the call: TypeError: x",
+    ),
+    (
+        "a get_config call with a flag value that is not a bool",
+        lambda t: _call(t, DEFAULT_CONFIG)["inputs"]["kwargs"].update(nocolor=[1]),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the get_config"
+        " argument nocolor=[1]: no lint option of the map gives it",
+    ),
+    (
+        "a get_config call with no CLI run",
+        lambda t: _call(t, DEFAULT_CONFIG).pop("cli")
+        and _call(t, DEFAULT_CONFIG)["inputs"].update(no_cli_input="a reason"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the get_config call:"
+        " a reason",
+    ),
+    (
+        "a get_config call that raised",
+        lambda t: _call(t, DEFAULT_CONFIG).update(raised="SystemExit: 2"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the get_config call"
+        " raised SystemExit: 2; the map knows only a call that returns",
+    ),
+    (
+        "a get_config argument that no option gives",
+        lambda t: _call(t, DEFAULT_CONFIG)["inputs"]["kwargs"].update(encoding="x"),
+        f"error: sqlfluff: {DEFAULT_CONFIG}: case get_config: the get_config"
+        " argument encoding='x': no lint option of the map gives it",
+    ),
+    (
+        "a python-internal node with a command call",
+        lambda t: _node(t, INTERNAL)["calls"].append(_call(t, NO_CORRUPT)),
+        f"error: sqlfluff: {INTERNAL}: class python-internal, but the trace has 1"
+        " command calls",
+    ),
+    (
+        "a python-internal node with a get_config call",
+        lambda t: _node(t, INTERNAL)["calls"].append(_call(t, DEFAULT_CONFIG)),
+        f"error: sqlfluff: {INTERNAL}: class python-internal, but the trace has 1"
+        " config calls",
     ),
 ]
 
@@ -1769,13 +1984,24 @@ def test_fork():
     os.waitpid(pid, 0)
 
 
-def test_untraced_cli():
-    from sqlfluff.cli.commands import cli
+def test_untraced_cli(monkeypatch):
+    # T20 traces a command or get_config call of a node (Command.main,
+    # get_config); in another traced call (here a Linter string call) each is
+    # still an untraced call.
+    from sqlfluff.cli.commands import version
+    from sqlfluff.core import Linter
 
-    try:
-        cli.main(["version"], standalone_mode=False)
-    except SystemExit:
-        pass
+    render = Linter.render_string
+
+    def render_and_run(self, *args, **kwargs):
+        try:
+            version.main([])
+        except SystemExit:
+            pass
+        return render(self, *args, **kwargs)
+
+    monkeypatch.setattr(Linter, "render_string", render_and_run)
+    Linter(dialect="ansi").lint_string("SELECT 1\\n")
 
 
 def test_untraced_api():
@@ -3603,6 +3829,434 @@ def test_the_oracle_script_on_the_maps_of_t19(tmp_path, monkeypatch, capsys):
     ) in err, err
     # Each config call that a CLI command does not show.
     for test, error in T19_REFUSED.items():
+        node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
+        assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, [node]) == 1
+        err = capsys.readouterr().err
+        assert f"error: sqlfluff: {name}{test}: " in err and error in err, err
+
+
+# T20 (trace oracle and case runner, extension 5; goal: the trace oracle maps
+# and proves the CLI calls of the CLI nodes that do not use CliRunner.invoke,
+# and fails closed on each other call): the trace step and the oracle on a
+# seventh test tree, with the oracle tools. A command call (Command.main)
+# maps to the CLI case of its argv, with its exit code and the files of its
+# temporary folder; a get_config call maps to "lint [options] -" if each
+# get_config call of the CLI run gives the same config. Each other command or
+# get_config call is an error with a message.
+
+TREE_T20 = """
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+import pytest
+from sqlfluff.cli.commands import cli, fix, get_config, lint, version
+
+SQL = "SELECT a from b\\n"
+
+
+def test_command_tmp(tmpdir):
+    (Path(str(tmpdir)) / "a.sql").write_text(SQL)
+    with tmpdir.as_cwd():
+        with pytest.raises(SystemExit) as e:
+            fix(["--dialect", "ansi", "--fixed-suffix", "_x", "--rules", "CP01"])
+    assert e.value.code == 0
+
+
+def test_command_root():
+    with pytest.raises(SystemExit) as e:
+        version([])
+    assert e.value.code == 0
+
+
+def test_command_group():
+    with pytest.raises(SystemExit) as e:
+        cli(["lint", "--dialect", "ansi", "a.sql"])
+    assert e.value.code == 1
+
+
+def test_config():
+    config = get_config(None, True, nocolor=False, require_dialect=False)
+    assert config.get("color") is True
+
+
+def test_config_options():
+    config = get_config(
+        "x.cfg",
+        False,
+        nocolor=True,
+        verbose=2,
+        dialect="ansi",
+        rules="LT01",
+        exclude_rules="LT02",
+        templater="raw",
+        require_dialect=False,
+    )
+    assert config.get("max_line_length") == 50
+
+
+def test_command_prog_name():
+    with pytest.raises(SystemExit):
+        version.main([], prog_name="x")
+
+
+def test_command_not_standalone():
+    version.main([], standalone_mode=False)
+
+
+def test_command_stdin():
+    with pytest.raises(BaseException):
+        lint(["--dialect", "ansi", "-"])
+
+
+def test_command_no_color(monkeypatch):
+    monkeypatch.setenv("NO_COLOR", "1")
+    with pytest.raises(SystemExit):
+        version([])
+
+
+def test_command_mock():
+    with mock.patch("sqlfluff.cli.commands.apply_recursion_limit"):
+        with pytest.raises(SystemExit):
+            version([])
+
+
+def test_command_two_folders(tmp_path):
+    other = tempfile.mkdtemp()
+    try:
+        with pytest.raises(SystemExit):
+            lint(["--dialect", "ansi", str(tmp_path), other])
+    finally:
+        shutil.rmtree(other)
+
+
+def test_command_root_and_tmp(tmp_path):
+    (tmp_path / "b.sql").write_text(SQL)
+    with pytest.raises(SystemExit):
+        lint(["--dialect", "ansi", "a.sql", str(tmp_path / "b.sql")])
+
+
+def test_config_raises():
+    with pytest.raises(SystemExit):
+        get_config(None, False, nocolor=None, dialect="nope", require_dialect=False)
+
+
+def test_config_require_dialect():
+    get_config(None, False, nocolor=None, dialect="ansi")
+
+
+def test_config_other_argument():
+    get_config(None, False, nocolor=None, encoding="utf-8", require_dialect=False)
+
+
+def test_config_tmp(tmp_path):
+    (tmp_path / "x.cfg").write_text("[sqlfluff]\\n")
+    get_config(str(tmp_path / "x.cfg"), False, nocolor=None, require_dialect=False)
+
+
+def test_config_cwd(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    get_config(None, False, nocolor=None, require_dialect=False)
+
+
+def test_command_no_args(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["sqlfluff"])
+    with pytest.raises(SystemExit):
+        version.main()
+
+
+def test_command_args_text():
+    with pytest.raises(SystemExit):
+        version.main("x")
+
+
+def test_command_complete_var():
+    with pytest.raises(SystemExit):
+        version.main([], complete_var="_S7_COMPLETE")
+
+
+def test_command_windows_expand_args():
+    with pytest.raises(SystemExit):
+        version.main([], windows_expand_args=False)
+
+
+def test_command_extra():
+    with pytest.raises(SystemExit):
+        version.main([], max_content_width=80)
+
+
+def test_command_root_config(tmp_path):
+    (tmp_path / ".sqlfluff").write_text("[sqlfluff]\\ndialect = ansi\\n")
+    (tmp_path / "b.sql").write_text(SQL)
+    with pytest.raises(SystemExit):
+        lint([str(tmp_path / "b.sql")])
+
+
+def test_config_ignore_none():
+    get_config(None, None, nocolor=None, require_dialect=False)
+
+
+def test_config_path_object():
+    get_config(Path("x.cfg"), False, nocolor=None, require_dialect=False)
+
+
+def test_config_flag_number():
+    get_config(None, False, nocolor=1, require_dialect=False)
+
+
+def test_config_verbose_zero():
+    get_config(None, False, nocolor=None, verbose=0, require_dialect=False)
+
+
+def test_config_rules_list():
+    get_config(None, False, nocolor=None, rules=["LT01"], require_dialect=False)
+"""
+T20_SQL = "SELECT a from b\n"
+T20_X_CFG = "[sqlfluff]\nmax_line_length = 50\n"
+T20_REFUSED = {
+    "test_command_prog_name": "Command.main prog_name='x'",
+    "test_command_not_standalone": "Command.main standalone_mode=False",
+    "test_command_stdin": "the argument '-': the command reads the stdin of the node",
+    "test_command_no_color": "the environment variable NO_COLOR='1': the case"
+    " runner does not give it",
+    "test_command_mock": "the node patches"
+    " ['sqlfluff.cli.commands.apply_recursion_limit'] with unittest.mock: the case"
+    " runs with no patch",
+    "test_command_two_folders": "2 temporary folders",
+    "test_command_root_and_tmp": "the arguments ['a.sql'] are paths in the"
+    " sqlfluff root; the case runs in the temporary folder",
+    "test_config_raises": "the get_config call raised SystemExit: 2; the map knows"
+    " only a call that returns",
+    "test_config_require_dialect": "get_config with require_dialect=True: each CLI"
+    " command loads its config with require_dialect=False",
+    "test_config_other_argument": "the get_config argument encoding='utf-8': no"
+    " lint option of the map gives it",
+    "test_config_tmp": "get_config extra_config_path='{tmp}/x.cfg'",
+    "test_config_cwd": "a get_config call in the folder ",
+    "test_command_no_args": "Command.main with no args: the command reads sys.argv",
+    "test_command_args_text": "Command.main args of type str",
+    "test_command_complete_var": "Command.main complete_var='_S7_COMPLETE'",
+    "test_command_windows_expand_args": "Command.main windows_expand_args=False",
+    "test_command_extra": "Command.main arguments ['max_content_width']",
+    "test_command_root_config": "the temporary folder has the config or ignore"
+    " files ['.sqlfluff']; the case runs in the folder, the call did not, and the"
+    " trace has no run of the call in the folder",
+    "test_config_ignore_none": "get_config ignore_local_config=None",
+    "test_config_path_object": "the get_config call: extra_config_path of type"
+    " <class 'pathlib.",
+    "test_config_flag_number": "the get_config argument nocolor=1: no lint option"
+    " of the map gives it",
+    "test_config_verbose_zero": "the get_config argument verbose=0: no lint option"
+    " of the map gives it",
+    "test_config_rules_list": "the get_config argument rules=['LT01']: no lint"
+    " option of the map gives it",
+}
+
+
+def _t20_good() -> dict[str, list[caseformat.Case]]:
+    return {
+        # A command in its temporary folder: the files before and after.
+        "test_command_tmp": [
+            _cli_case(
+                "fix",
+                ["fix", "--dialect", "ansi", "--fixed-suffix", "_x", "--rules", "CP01"],
+                0,
+                cwd="tmp",
+                files={"a.sql": T20_SQL},
+                checks={"files": {"a_x.sql": "SELECT a FROM b\n"}},
+            )
+        ],
+        # A command in the sqlfluff root, and the group of the commands.
+        "test_command_root": [_cli_case("version", ["version"], 0)],
+        "test_command_group": [
+            _cli_case("lint", ["lint", "--dialect", "ansi", "a.sql"], 1)
+        ],
+        # get_config: the lint options of its arguments.
+        "test_config": [
+            _cli_case(
+                "config", ["lint", "--ignore-local-config", "--color", "-"], 2, stdin=""
+            )
+        ],
+        "test_config_options": [
+            _cli_case(
+                "config",
+                [
+                    "lint",
+                    "--config",
+                    "x.cfg",
+                    "--nocolor",
+                    "-vv",
+                    "--dialect",
+                    "ansi",
+                    "--rules",
+                    "LT01",
+                    "--exclude-rules",
+                    "LT02",
+                    "--templater",
+                    "raw",
+                    "-",
+                ],
+                0,
+                stdin="",
+                checks={"stdout": {"contains": ["max_line_length:    50"]}},
+            )
+        ],
+    }
+
+
+def _t20_trace(tmp_path, tool="sqlfluff") -> tuple[Path, str, dict]:
+    root = tmp_path / "root"
+    (root / "test").mkdir(parents=True, exist_ok=True)
+    (root / "test" / "t20_test.py").write_text(TREE_T20)
+    (root / "a.sql").write_text(T20_SQL)
+    (root / "x.cfg").write_text(T20_X_CFG)
+    name = "test/t20_test.py::"
+    names = [
+        line[4:].split("(")[0]
+        for line in TREE_T20.splitlines()
+        if line.startswith("def test_")
+    ]
+    out = tmp_path / f"trace-{tool}.json"
+    python = tools_dir() / f"{tool}-oracle" / "bin" / "python"
+    flags = ["--rust"] if tool == oracle.RUST_TOOL else []
+    env = _env(tmp_path)
+    env.pop("NO_COLOR", None)
+    proc = subprocess.run(
+        [str(python), str(SCRIPTS / "trace-nodes"), *flags, "--out", str(out)]
+        + ["--root", str(root)]
+        + [name + n for n in names],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr[-3000:]
+    trace = json.loads(out.read_text())
+    outcomes = {n: trace["nodes"][name + n]["outcome"] for n in names}
+    assert outcomes == dict.fromkeys(names, "passed")
+    assert oracle.trace_errors(trace, tool, [name + n for n in names]) == []
+    return root, name, trace
+
+
+@needs_oracles
+@pytest.mark.parametrize("tool", oracle.TOOLS)
+def test_trace_step_maps_the_calls_of_t20(tmp_path, tool):
+    root, name, trace = _t20_trace(tmp_path, tool)
+    traced = trace["nodes"]
+    for test, cases in _t20_good().items():
+        node = _tree_node(root, name + test, cases)
+        result = oracle.check_node(node, traced[name + test], "pass", root, [])
+        assert result.errors == [] and result.trace == "pass", (test, result.errors)
+        assert [c["kind"] for c in traced[name + test]["calls"]] == [
+            "config" if test.startswith("test_config") else "command"
+        ]
+        assert traced[name + test]["untraced"] == []
+    # The command call: its exit code and the files of its folder; the trace
+    # does not read its streams.
+    command = traced[name + "test_command_tmp"]["calls"][0]
+    assert command["outputs"] == {
+        "exit_code": 0,
+        "files": {"a.sql": T20_SQL, "a_x.sql": "SELECT a FROM b\n"},
+    }
+    # The get_config call: each get_config call of the CLI run (2 in the lint
+    # command) gives the config of the call.
+    for test in ("test_config", "test_config_options"):
+        call = traced[name + test]["calls"][0]
+        assert len(call["cli"]["configs"]) == 2
+        assert all(c == call["outputs"] for c in call["cli"]["configs"])
+    # A stdout check of a command call is an error: the trace has no stdout.
+    case = _cli_case(
+        "version", ["version"], 0, checks={"stdout": {"contains": ["4.4.0"]}}
+    )
+    node = _tree_node(root, name + "test_command_root", [case])
+    errors = oracle.check_node(
+        node, traced[name + "test_command_root"], "pass", root, []
+    ).errors
+    assert errors == ["case version: a stdout check; a command call has no stdout"]
+    # Each other command or get_config call is an error with a message.
+    for test, error in T20_REFUSED.items():
+        node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
+        errors = oracle.check_node(node, traced[name + test], "pass", root, []).errors
+        assert any(error in e for e in errors), (test, errors)
+
+
+# A changed input of each map of T20 gives exit code 1 with a message, also a
+# changed proof of the get_config map.
+T20_EXIT_MUTATIONS = [
+    (
+        "argv of a command call",
+        "test_command_tmp",
+        lambda c: c.argv.__setitem__(4, "_y"),
+        "case fix: input argv",
+    ),
+    (
+        "files of a command call",
+        "test_command_tmp",
+        lambda c: c.files.update({"a.sql": "SELECT 1\n"}),
+        "case fix: input files",
+    ),
+    (
+        "folder of a command call",
+        "test_command_root",
+        lambda c: setattr(c, "cwd", "tmp"),
+        "case version: input cwd",
+    ),
+    (
+        "subcommand of the group",
+        "test_command_group",
+        lambda c: c.argv.__setitem__(0, "fix"),
+        "case lint: input argv",
+    ),
+    (
+        "option of a get_config call",
+        "test_config",
+        lambda c: c.argv.__setitem__(2, "--nocolor"),
+        "case config: input argv",
+    ),
+    (
+        "config file of a get_config call",
+        "test_config_options",
+        lambda c: c.argv.__setitem__(2, "y.cfg"),
+        "case config: input argv",
+    ),
+]
+
+
+@needs_oracles
+def test_the_oracle_script_on_the_maps_of_t20(tmp_path, monkeypatch, capsys):
+    root, name, trace = _t20_trace(tmp_path)
+    good = _t20_good()
+
+    def nodes():
+        return [_tree_node(root, name + t, copy.deepcopy(c)) for t, c in good.items()]
+
+    assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes()) == 0
+    out = capsys.readouterr()
+    assert "error:" not in out.err
+    assert f'"agree": {len(good)}' in out.out
+    for _, test, change, error in T20_EXIT_MUTATIONS:
+        changed = nodes()
+        node = next(n for n in changed if n.id == name + test)
+        change(node.cases[0])
+        assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, changed) == 1
+        lines = capsys.readouterr().err.splitlines()
+        assert f"error: sqlfluff: {name}{test}: {error}" in "\n".join(lines), lines
+    # Each get_config call of the CLI run must give the config of the call.
+    changed = copy.deepcopy(trace)
+    proof = changed["nodes"][name + "test_config"]["calls"][0]["cli"]
+    proof["configs"][0]["configs"]["core"]["nocolor"] = True
+    assert _run_tree_oracle(monkeypatch, tmp_path, root, changed, nodes()) == 1
+    err = capsys.readouterr().err
+    assert (
+        f"error: sqlfluff: {name}test_config: case config: get_config call 0 of the"
+        " CLI run gives another config than the call of the node: the keys"
+        " ['configs:core:nocolor'] are different"
+    ) in err, err
+    # Each command or get_config call that the oracle does not map.
+    for test, error in T20_REFUSED.items():
         node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
         assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, [node]) == 1
         err = capsys.readouterr().err
