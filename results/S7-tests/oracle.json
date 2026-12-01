@@ -145,6 +145,38 @@
      "errors": []
     },
     {
+     "id": "test/cli/commands_test.py::test_cli_get_default_config",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "get_config",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/cli/formatters_test.py::test__cli__fix_no_corrupt_file_contents[CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));-fix_args0-CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "fix",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
      "id": "test/core/config/fluffconfig_test.py::test__config__nested_config_tests",
      "pytest": "passed",
      "trace": "pass",
@@ -3161,12 +3193,12 @@
     }
    ],
    "counts": {
-    "nodes": 121,
-    "agree": 121,
-    "pass": 121,
+    "nodes": 123,
+    "agree": 123,
+    "pass": 123,
     "fail": 0,
     "python_internal": 143,
-    "asserts": 250,
+    "asserts": 254,
     "not_reproduced": 6
    },
    "errors": []
@@ -3306,6 +3338,38 @@
       }
      ],
      "asserts": 4,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/cli/commands_test.py::test_cli_get_default_config",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "get_config",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/cli/formatters_test.py::test__cli__fix_no_corrupt_file_contents[CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));-fix_args0-CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "fix",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 2,
      "not_reproduced": 0,
      "errors": []
     },
@@ -6367,12 +6431,12 @@
     }
    ],
    "counts": {
-    "nodes": 121,
-    "agree": 121,
-    "pass": 120,
+    "nodes": 123,
+    "agree": 123,
+    "pass": 122,
     "fail": 1,
     "python_internal": 143,
-    "asserts": 250,
+    "asserts": 254,
     "not_reproduced": 6
    },
    "errors": []
