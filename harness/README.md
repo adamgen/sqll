@@ -660,7 +660,10 @@ Job timeouts (measured on the CI runners, runs 39358966536, 39374292833,
 and 39374294152): the smoke benchmark step took 146 to 260 s (timeout 20
 min); a shard took 512 to 1105 s (timeout 90 min); the merge took 1 s
 (timeout 10 min). The margin is for slower runners and for runs that stop
-at the 120 s run timeout.
+at the 120 s run timeout. With the templater groups (run 46586095418): the
+smoke benchmark step took 346 s. Each shard of the full run gets 1 or 2
+templater groups: 170 to 359 s more for the samples of a shard (the sum
+of the samples of these groups in `results/S6/bench-baseline.json`).
 
 Local copies: `scripts/verify` runs the `bench-smoke` job.
 `scripts/verify --full-bench` also runs `bench-full` and `bench-merge`: all
