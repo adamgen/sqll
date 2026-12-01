@@ -18,11 +18,11 @@ from sqll_harness.bench.timer import ERROR, INVALID, STATUSES, UNSUPPORTED, VALI
 from sqll_harness.paths import REPO_ROOT
 
 DEFS = definitions.load()
-# The S2 baseline has the dialect benchmarks ("benchmarks" of the
-# definitions); the templater benchmarks have their own baseline
-# (tests/test_bench_templaters.py).
+# The S2 baseline has the dialect benchmarks and their inputs ("benchmarks"
+# and "inputs" of the definitions); the templater benchmarks have their own
+# baseline (tests/test_bench_templaters.py).
 S2_BENCHMARKS = DEFS["benchmarks"]
-S2_INPUTS = sorted(n for n in DEFS["inputs"] if n not in DEFS["templated"])
+S2_INPUTS = sorted(DEFS["inputs"])
 BASE = report.load(baseline.BASELINE)
 TOOLS = ["sqlfluff", "sqlfluff-rs", "sqll", "sqruff"]
 VERSIONS = {

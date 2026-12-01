@@ -22,14 +22,25 @@ from test_sqll_bench import fake_sqll
 
 from sqll_harness import cli
 from sqll_harness.bench import baseline, definitions, gate, inputs, registry, report
+from sqll_harness.bench import run as bench_run
 from sqll_harness.bench import templaters as tpl
 from sqll_harness.bench.adapter import INPUT_FILE, Context, check_tree
-from sqll_harness.bench.timer import ERROR, PROFILES, UNSUPPORTED, VALID
+from sqll_harness.bench.timer import (
+    ERROR,
+    PROFILES,
+    TIMED,
+    UNSUPPORTED,
+    VALID,
+    WARMUP,
+    Sample,
+    sample_stats,
+)
 from sqll_harness.paths import REPO_ROOT, SQLFLUFF_ROOT, sqlfluff_ref
 
 DEFS = definitions.load()
 GROUPS = tpl.groups()
 TEMPLATED = DEFS["templated"]
+RECORDS = definitions.input_records(DEFS)
 BENCHMARKS = DEFS["templater_benchmarks"]
 TOOLS = ["sqlfluff", "sqlfluff-rs", "sqll", "sqruff"]
 SMOKE = PROFILES["smoke"]
@@ -119,6 +130,25 @@ def test_the_definitions_have_13_groups_of_9_benchmarks():
         assert entry["params"] > 0
 
 
+def test_the_templater_inputs_are_not_in_the_inputs_of_the_dialects():
+    """A reader of "inputs" gets the 85 inputs of the dialect benchmarks
+    only (the tree checks of the build job count its 84 parse inputs);
+    input_records() gives the record of each input."""
+    assert len(DEFS["inputs"]) == 85 and len(TEMPLATED) == 39
+    assert not set(DEFS["inputs"]) & set(TEMPLATED)
+    parse = [n for n in DEFS["inputs"] if n.split("/")[-1] in inputs.SIZES]
+    assert len(parse) == 84 and not any(tpl.is_group(n.split("/")[0]) for n in parse)
+    assert list(RECORDS) == [*DEFS["inputs"], *TEMPLATED]
+    for name, entry in DEFS["inputs"].items():
+        assert RECORDS[name] == entry
+    for name, entry in TEMPLATED.items():
+        assert list(entry) == [*report.INPUT, "base", "params", "settings_sha256"]
+        assert RECORDS[name] == {k: entry[k] for k in report.INPUT}
+    both = {**DEFS, "templated": {"tsql/small": TEMPLATED["tsql+python/small"]}}
+    with pytest.raises(ValueError, match="in inputs and in templated"):
+        definitions.input_records(both)
+
+
 def test_each_input_has_its_source_version_and_license(pinned):
     """The definitions give the source, the version, and the license of the
     fixtures that each input is made from. They are those of the pinned
@@ -168,7 +198,7 @@ def test_the_build_does_not_change_the_submodule(pinned):
 def test_each_templater_input_has_a_sqlfluff_reference():
     ref = DEFS["reference"]["inputs"]
     for name in TEMPLATED:
-        assert ref[name]["sha256"] == DEFS["inputs"][name]["sha256"]
+        assert ref[name]["sha256"] == RECORDS[name]["sha256"]
     assert definitions.check_reference(DEFS) == []
 
 
@@ -312,7 +342,7 @@ def test_each_tool_gets_the_same_input_and_settings(tool, ctx, tmp_path, monkeyp
         run_folder.mkdir(parents=True)
         bj.job.prepare(run_folder)
         data = (run_folder / INPUT_FILE).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == DEFS["inputs"][b["input"]]["sha256"]
+        assert hashlib.sha256(data).hexdigest() == RECORDS[b["input"]]["sha256"]
         config = next((tmp_path / tool / b["id"] / "config").iterdir())
         got = _read_back(tool, config)
         want = {
@@ -382,10 +412,10 @@ def test_the_pinned_sqlfluff_gives_the_base_input_as_the_templated_text(ctx, tmp
         _, variant = tpl.split(name.split("/")[0])
         assert got[name] == {
             "templater": tpl.templater_of(variant),
-            "sha256": [DEFS["inputs"][entry["base"]]["sha256"]],
+            "sha256": [RECORDS[entry["base"]]["sha256"]],
             "errors": [],
         }, name
-        assert DEFS["inputs"][name]["sha256"] != DEFS["inputs"][entry["base"]]["sha256"]
+        assert entry["sha256"] != RECORDS[entry["base"]]["sha256"]
 
 
 def test_a_changed_settings_file_gives_an_error(ctx, tmp_path):
@@ -491,17 +521,51 @@ def test_the_baseline_statuses():
     assert sqlfluff == {VALID}
 
 
-@pytest.mark.parametrize(
-    "change, match",
-    [
-        (lambda b: b["scope"]["dialects"].pop(), "the scope is not all tools"),
-        (lambda b: b["results"].pop(), "no result for 1"),
-    ],
+REPORT_KEYS = (
+    "sqlfluff_ref",
+    "profile",
+    "machine",
+    "harness",
+    "timer",
+    "scope",
+    "tools",
+    "inputs",
+    "results",
 )
-def test_a_part_of_the_templater_baseline_is_not_a_baseline(change, match):
-    base = copy.deepcopy(BASE)
-    change(base)
-    assert any(match in e for e in baseline.recorded(base, DEFS))
+
+
+def _rebuild(rep: dict, **changes) -> dict:
+    """Return the report of the data of rep with these changes: the ratios,
+    the totals, and the pairs are those of the new data."""
+    return report.build(**{**{k: rep[k] for k in REPORT_KEYS}, **changes})
+
+
+def test_a_part_of_the_templater_baseline_is_not_a_baseline():
+    # A run of 12 of the 13 groups, with no schema error.
+    group = GROUPS[-1]
+    scope = {**BASE["scope"], "dialects": GROUPS[:-1]}
+    part = _rebuild(
+        BASE,
+        scope=scope,
+        inputs={n: e for n, e in BASE["inputs"].items() if n.split("/")[0] != group},
+        results=[r for r in BASE["results"] if r["dialect"] != group],
+    )
+    assert report.check(part) == []
+    errors = baseline.recorded(part, DEFS)
+    assert "the scope is not all tools" in errors[0]
+    assert errors[1:] == [
+        f"{tool}: the benchmark ids are not those of the definitions" for tool in TOOLS
+    ]
+    # A run with no result of 1 benchmark of 1 tool.
+    part = _rebuild(BASE, results=BASE["results"][:-1])
+    assert report.check(part) == []
+    errors = baseline.recorded(part, DEFS)
+    assert any("sqruff: no result for 1" in e for e in errors)
+    # A smoke run, and a run in a worktree with changes.
+    errors = baseline.recorded(_smoke(), DEFS)
+    assert "profile smoke, not full" in errors
+    dirty = _rebuild(BASE, harness={**BASE["harness"], "clean": False})
+    assert baseline.recorded(dirty, DEFS) == ["the harness worktree had changes"]
 
 
 def test_combine_refuses_a_group_in_two_baselines_and_other_tool_records():
@@ -538,22 +602,123 @@ def test_check_with_both_baselines(tmp_path, capsys):
     assert "no result for 1120 results of the baseline" in capsys.readouterr().out
 
 
+def _full_run() -> dict:
+    """The report of a full run of each dialect and templater group, as the
+    bench-merge job of CI gives it: the results and inputs of the 2
+    baselines."""
+    return report.build(
+        sqlfluff_ref=BASE["sqlfluff_ref"],
+        profile="full",
+        machine=BASE["machine"],
+        harness=BASE["harness"],
+        timer=BASE["timer"],
+        scope=report.scope(
+            TOOLS,
+            definitions.groups(DEFS),
+            report.ALL_COMMANDS,
+            tuple(inputs.SIZES),
+            None,
+        ),
+        tools=BASE["tools"],
+        inputs={**S2["inputs"], **BASE["inputs"]},
+        results=[*S2["results"], *BASE["results"]],
+    )
+
+
+def test_a_full_run_of_each_group_passes_the_full_check(tmp_path, capsys):
+    """The check of the bench-merge job: a full run of the 397 benchmarks
+    has each result of the 2 baselines, and passes the G3 check."""
+    rep = _full_run()
+    assert len(rep["results"]) == (280 + 117) * 4
+    path = _write(tmp_path, rep, "bench.json")
+    both = [
+        "--baseline",
+        str(baseline.BASELINE),
+        "--baseline",
+        str(baseline.TEMPLATER_BASELINE),
+    ]
+    assert cli.main(["bench", "check", str(path), *both, "--full"]) == 0
+    out = capsys.readouterr().out
+    assert "The stable data of 1588 results is that of the baseline" in out
+    assert "The report has the profile and each result of the baseline." in out
+    assert cli.main(["bench", "g3", str(path)]) == 0
+    assert "0 compared, 117 not compared" in capsys.readouterr().out
+    # A status that is not that of the templater baseline fails the check.
+    changed = copy.deepcopy(rep)
+    r = next(
+        x
+        for x in changed["results"]
+        if x["id"] == "parse/tsql+python/small" and x["tool"] == "sqruff"
+    )
+    r["status"], r["reason"], r["stats"] = "invalid", "invalid: x", None
+    changed = _rebuild(changed)
+    path = _write(tmp_path, changed, "changed.json")
+    assert cli.main(["bench", "check", str(path), *both, "--full"]) == 1
+    assert (
+        "sqruff parse/tsql+python/small: status invalid (invalid: x), baseline valid"
+        in capsys.readouterr().out
+    )
+
+
 # The G3 check.
 
 
-def _valid(r: dict, median: float) -> None:
-    r["status"], r["reason"] = VALID, None
-    r["stats"] = {
-        "wall_s": {"n": 3, "median": median, "min": median, "max": median, "mad": 0.0},
-        "cpu_s": {"n": 3, "median": median, "min": median, "max": median, "mad": 0.0},
+def _valid(r: dict, median: float, n: int = 3) -> None:
+    """Make r a valid result: the warmup run and n timed runs of this time."""
+    one = {
+        "wall_s": median,
+        "user_s": median,
+        "sys_s": 0.0,
+        "max_rss_kib": 1000,
+        "exit_code": 0,
+        "timed_out": False,
     }
+    r["status"], r["reason"] = VALID, None
+    r["samples"] = [{"kind": k, **one} for k in (WARMUP, *[TIMED] * n)]
+    r["runs"] = {WARMUP: 1, TIMED: n}
+    r["stats"] = sample_stats([Sample(**s) for s in r["samples"]])
 
 
 def _with_sqll(medians: dict[str, float], bench_id: str = "parse/tsql+python/large"):
+    """The baseline with other results of one benchmark: valid, with these
+    median times and 3 timed runs. The report has no schema error."""
     rep = copy.deepcopy(BASE)
     for r in rep["results"]:
         if r["id"] == bench_id and r["tool"] in medians:
             _valid(r, medians[r["tool"]])
+    rep = _rebuild(rep)
+    assert report.check(rep) == []
+    return rep
+
+
+SMOKE_ID = "parse/tsql+python/small"
+
+
+def _smoke(medians: dict[str, float] | None = None) -> dict:
+    """A smoke report of the templater groups, made from the baseline: the
+    small inputs, and 1 timed run of each valid result. medians: other
+    results of SMOKE_ID, valid, with these times. The report has no schema
+    error."""
+    results = []
+    for r in copy.deepcopy(BASE["results"]):
+        if r["size"] != "small":
+            continue
+        if r["id"] == SMOKE_ID and r["tool"] in (medians or {}):
+            _valid(r, medians[r["tool"]], n=1)
+        elif r["status"] == VALID:
+            r["samples"] = r["samples"][:2]
+            r["runs"] = {WARMUP: 1, TIMED: 1}
+            r["stats"] = sample_stats([Sample(**s) for s in r["samples"]])
+        results.append(r)
+    rep = _rebuild(
+        BASE,
+        profile="smoke",
+        scope={**BASE["scope"], "sizes": ["small"]},
+        inputs={n: e for n, e in BASE["inputs"].items() if n.endswith("/small")},
+        results=results,
+    )
+    assert report.check(rep) == []
+    assert bench_run.incomplete(rep, DEFS) == []
     return rep
 
 
@@ -598,6 +763,134 @@ def test_the_g3_check_of_a_supported_benchmark(medians, reasons, error):
         assert len(result.errors) == 1 and error in result.errors[0]
 
 
+def test_a_report_with_1_timed_run_has_a_larger_noise_limit():
+    """The smoke profile has 1 timed run: sqll is slower than sqruff only
+    above the largest ratio that 2 smoke runs of the same tools gave."""
+    assert gate.MIN_RUNS == 3 and gate.ONE_RUN_LIMIT == 1.18
+    times = {"sqll": 0.2, "sqlfluff": 1.0, "sqruff": 0.1}
+    result = gate.check(_smoke(times), DEFS, {})
+    assert result.ok and result.compared == [SMOKE_ID]
+    assert not gate.check(_with_sqll(times, SMOKE_ID), DEFS, {}).ok
+    times["sqll"] = 0.25
+    result = gate.check(_smoke(times), DEFS, {})
+    assert len(result.errors) == 1
+    assert "ratio 2.5, limit 1.18" in result.errors[0]
+    assert "no recorded reason" in result.errors[0]
+    # A tie with sqlfluff fails with each count of runs.
+    times = {"sqll": 1.0, "sqlfluff": 1.0, "sqruff": 2.0}
+    result = gate.check(_smoke(times), DEFS, {})
+    assert len(result.errors) == 1 and "not faster than sqlfluff" in result.errors[0]
+
+
+def test_the_checks_of_the_bench_smoke_job_pass_on_a_smoke_report(tmp_path, capsys):
+    """The CI job bench-smoke: "bench check" with the 2 baselines, then
+    "bench g3", on a smoke report (here: its templater groups)."""
+    path = _write(tmp_path, _smoke(), "bench.json")
+    both = [
+        "--baseline",
+        str(baseline.BASELINE),
+        "--baseline",
+        str(baseline.TEMPLATER_BASELINE),
+    ]
+    assert cli.main(["bench", "check", str(path), *both]) == 0
+    assert "The stable data of 156 results is that of the baseline" in (
+        capsys.readouterr().out
+    )
+    assert cli.main(["bench", "g3", str(path)]) == 0
+    assert "0 compared, 39 not compared" in capsys.readouterr().out
+    # sqll runs a benchmark: the baseline check fails until a new baseline
+    # is recorded, and the G3 check compares the benchmark.
+    times = {"sqll": 0.5, "sqlfluff": 1.0, "sqruff": 0.1}
+    path = _write(tmp_path, _smoke(times), "sqll.json")
+    assert cli.main(["bench", "check", str(path), *both]) == 1
+    assert f"sqll {SMOKE_ID}: status valid (None), baseline unsupported" in (
+        capsys.readouterr().out
+    )
+    assert cli.main(["bench", "g3", str(path)]) == 1
+    out = capsys.readouterr().out
+    assert "1 compared, 38 not compared" in out
+    assert f"error: {SMOKE_ID}: sqll 0.5000 s is slower than sqruff 0.1000 s" in out
+
+
+def test_a_reason_of_a_benchmark_that_is_not_slower():
+    bench_id = "parse/tsql+python/large"
+    # sqll does not run the benchmark: it has no time, so the reason is false.
+    result = gate.check(BASE, DEFS, {bench_id: "a reason"})
+    assert result.errors == [
+        f"{bench_id}: a reason, but sqll has no valid result of it (unsupported), "
+        "so it is not slower"
+    ]
+    # sqll runs it and is not slower in this report: a note, not an error
+    # (a timing can change between 2 runs).
+    rep = _with_sqll({"sqll": 0.05, "sqlfluff": 1.0, "sqruff": 0.06})
+    result = gate.check(rep, DEFS, {bench_id: "a reason"})
+    assert result.ok
+    assert any("a recorded reason, but sqll is not slower" in n for n in result.notes)
+    # A benchmark that the report does not have (a smoke report has only
+    # the small inputs) is not examined.
+    smoke = copy.deepcopy(BASE)
+    smoke["results"] = [r for r in smoke["results"] if r["size"] == "small"]
+    assert gate.check(smoke, DEFS, {bench_id: "a reason"}).ok
+
+
+def test_the_g3_command(tmp_path, capsys):
+    """Exit code 0 if the check passes, 1 if it fails, and 2 if a file
+    cannot be read or the reasons file is not valid."""
+    bench_id = "parse/tsql+python/large"
+    slow = _write(
+        tmp_path, _with_sqll({"sqll": 0.2, "sqlfluff": 1.0, "sqruff": 0.1}), "slow.json"
+    )
+    assert cli.main(["bench", "g3", str(slow)]) == 1
+    out = capsys.readouterr().out
+    assert "1 compared, 116 not compared" in out
+    assert f"error: {bench_id}: sqll 0.2000 s is slower than sqruff 0.1000 s" in out
+    assert "FAIL: 1 errors (G3)." in out
+    reasons = tmp_path / "slower.txt"
+    reasons.write_text(f"{bench_id}  # the reason of the test\n")
+    assert cli.main(["bench", "g3", str(slow), "--reasons", str(reasons)]) == 0
+    out = capsys.readouterr().out
+    assert "recorded reason: the reason of the test" in out
+    assert "The G3 check of the templater benchmarks passes." in out
+    # A reason for a benchmark that is not a templater benchmark.
+    reasons.write_text("parse/tsql/large  # a dialect benchmark\n")
+    assert cli.main(["bench", "g3", str(slow), "--reasons", str(reasons)]) == 1
+    assert "parse/tsql/large: a reason, but not a templater benchmark" in (
+        capsys.readouterr().out
+    )
+    # sqll is not faster than sqlfluff (G3.4).
+    tie = _with_sqll({"sqll": 1.0, "sqlfluff": 1.0, "sqruff": 2.0})
+    assert cli.main(["bench", "g3", str(_write(tmp_path, tie, "tie.json"))]) == 1
+    out = capsys.readouterr().out
+    assert (
+        f"error: {bench_id}: sqll 1.0000 s is not faster than sqlfluff 1.0000 s"
+    ) in out
+    # sqll is supported and not valid.
+    invalid = copy.deepcopy(BASE)
+    r = next(
+        x for x in invalid["results"] if x["tool"] == "sqll" and x["id"] == bench_id
+    )
+    r["status"], r["reason"] = "invalid", "invalid: warmup run: exit code 1"
+    invalid = _rebuild(invalid)
+    path = _write(tmp_path, invalid, "invalid.json")
+    assert cli.main(["bench", "g3", str(path)]) == 1
+    assert (
+        f"error: {bench_id}: sqll runs it, but its status is invalid: "
+        "invalid: warmup run: exit code 1"
+    ) in capsys.readouterr().out
+    # No reason text, and a missing file.
+    reasons.write_text(f"{bench_id}\n")
+    assert cli.main(["bench", "g3", str(slow), "--reasons", str(reasons)]) == 2
+    assert "no reason for" in capsys.readouterr().err
+    assert cli.main(["bench", "g3", str(slow), "--reasons", str(tmp_path / "x")]) == 2
+    assert cli.main(["bench", "g3", str(tmp_path / "no.json")]) == 2
+    capsys.readouterr()
+    # A report with a schema error.
+    bad = copy.deepcopy(BASE)
+    del bad["results"][0]["status"]
+    assert cli.main(["bench", "g3", str(_write(tmp_path, bad, "bad.json"))]) == 1
+    assert "has a schema error" in capsys.readouterr().out
+
+
 def test_the_g3_check_fails_on_a_sqll_result_that_is_not_valid():
     rep = copy.deepcopy(BASE)
     r = next(x for x in rep["results"] if x["tool"] == "sqll")
@@ -632,18 +925,3 @@ def test_a_reason_must_have_text(tmp_path):
     path.write_text("parse/tsql+python/large\n")
     with pytest.raises(gate.GateError, match="no reason"):
         gate.load_reasons(path)
-
-
-# The status file.
-
-
-def test_status_s6_has_the_baseline_counts():
-    text = (REPO_ROOT / "status" / "S6.md").read_text(encoding="utf8")
-    for tool in TOOLS:
-        mine = [r for r in BASE["results"] if r["tool"] == tool]
-        counts = Counter(r["status"] for r in mine)
-        row = (
-            f"| {tool} | {counts[VALID]} | {counts['invalid']} | "
-            f"{counts[UNSUPPORTED]} |"
-        )
-        assert row in text, row

@@ -33,6 +33,7 @@ from ..adapters.sqruff_config import nested_combine
 from ..code_only import to_node
 from ..compare import has_node
 from . import templaters
+from .definitions import input_records
 from .inputs import START, settings_file
 from .timer import (
     ERROR,
@@ -136,7 +137,7 @@ class Context:
                 f"{self.work_root}: "
                 + ", ".join(f"{path} ({reason})" for path, reason in found)
             )
-        self.inputs = dict(definitions["inputs"])
+        self.inputs = input_records(definitions)
         self.templated = dict(definitions.get("templated") or {})
         reference = definitions.get("reference") or {}
         self.reference = dict(reference.get("inputs") or {})

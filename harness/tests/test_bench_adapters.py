@@ -592,7 +592,9 @@ def test_the_recorded_reference_is_complete():
     assert ref["sqlfluff_version"] == lock_version(
         TOOL_SPECS_DIR / "sqlfluff", "sqlfluff"
     )
-    assert len(ref["inputs"]) == len(recorded["inputs"]) - 1
+    # Each input of the dialect and the templater benchmarks, but start.
+    assert len(ref["inputs"]) == len(definitions.input_records(recorded)) - 1
+    assert len(ref["inputs"]) == 28 * 3 + 13 * 3
 
 
 def test_check_reference_finds_a_missing_or_stale_entry():

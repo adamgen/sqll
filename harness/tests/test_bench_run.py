@@ -21,6 +21,7 @@ DEFS = definitions.load()
 DIALECTS = sorted({b["dialect"] for b in DEFS["benchmarks"]})
 # The dialects and the templater groups: the default of "bench run".
 GROUPS = definitions.groups(DEFS)
+RECORDS = definitions.input_records(DEFS)
 
 
 class BaseDouble(DoubleBench):
@@ -225,10 +226,7 @@ def test_a_smoke_run_writes_a_complete_report(smoke):
     assert other.count(VALID) == 151 - 4 - 4
     assert all(v == VALID for (i, t), v in found.items() if t == "sqlfluff")
     for r in rep["results"]:
-        assert (
-            rep["inputs"][r["input"]]["sha256"]
-            == (DEFS["inputs"][r["input"]]["sha256"])
-        )
+        assert rep["inputs"][r["input"]]["sha256"] == (RECORDS[r["input"]]["sha256"])
 
 
 def test_the_tools_of_a_benchmark_run_in_turn(smoke):

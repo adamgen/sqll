@@ -8,11 +8,15 @@ compares a build with the recorded definitions, so a change of a fixture, of
 the exclusion list, or of the builder fails closed. check_reference() finds
 a missing reference or a reference of another input.
 
-"benchmarks" has the dialect benchmarks (S2). The templater benchmarks (S6
-T10, templaters.py) are in "templater_benchmarks", so that a reader of
-"benchmarks" gets the dialects only; every() gives both lists. A templater
-group has no start benchmark. "templated" gives the base input, the
-parameter count, and the sha256 of the settings of each templater input.
+"benchmarks" and "inputs" have the dialect benchmarks (S2) and their inputs.
+The templater benchmarks (S6 T10, templaters.py) are in
+"templater_benchmarks", and their inputs are in "templated", so that a
+reader of "benchmarks" or "inputs" gets the dialects only; every() gives
+both lists of benchmarks, and input_records() the record of each input. A
+templater group has no start benchmark. "templated" gives the record
+(bytes, lines, sha256), the base input, the parameter count, and the sha256
+of the settings of each templater input. "reference" has an entry for each
+input of the 2 families.
 "source" gives the source, version, and license of the fixtures that the
 inputs are made from, and "sqlfluff_ref" their commit.
 """
@@ -30,6 +34,7 @@ from .inputs import (
     SKIP_REASONS,
     START,
     Build,
+    Input,
 )
 from .templaters import is_group
 
@@ -47,6 +52,8 @@ SOURCE = {
 }
 REFERENCE_TOOL = "sqlfluff"
 REFERENCE_FIELDS = ("sha256", "lint_codes", "fix_changes")
+# The record of an input.
+INPUT_FIELDS = ("bytes", "lines", "sha256")
 COMMANDS = ("parse", "lint", "fix")
 # The families of benchmarks. Each family has its own baseline (baseline.py).
 DIALECTS = "dialects"
@@ -102,8 +109,9 @@ def make(result: Build, reference: dict | None = None) -> dict:
             "newlines_added": sum(ADDED_NEWLINE in p.added for p in used),
         },
         "inputs": {
-            name: {"bytes": len(i.data), "lines": i.lines, "sha256": i.sha256}
+            name: _record(i)
             for name, i in result.inputs.items()
+            if name not in result.templated
         },
         "templated": templated(result),
         "reference": reference or {"sqlfluff_version": None, "inputs": {}},
@@ -128,17 +136,34 @@ def groups(defs: Mapping[str, Any], family: str | None = None) -> list[str]:
     return sorted(found)
 
 
+def _record(i: Input) -> dict:
+    return {"bytes": len(i.data), "lines": i.lines, "sha256": i.sha256}
+
+
 def templated(result: Build) -> dict:
-    """Return {input: {base, params, settings_sha256}} of the templater
-    inputs of a build."""
+    """Return {input: {bytes, lines, sha256, base, params, settings_sha256}}
+    of the templater inputs of a build."""
     return {
         name: {
+            **_record(result.inputs[name]),
             "base": t.base,
             "params": t.params,
             "settings_sha256": t.settings_sha256,
         }
         for name, t in result.templated.items()
     }
+
+
+def input_records(defs: Mapping[str, Any]) -> dict[str, dict]:
+    """Return the record {bytes, lines, sha256} of each input of the
+    definitions: the dialect inputs ("inputs"), then the templater inputs
+    ("templated")."""
+    out = {name: dict(entry) for name, entry in defs["inputs"].items()}
+    for name, entry in (defs.get("templated") or {}).items():
+        if name in out:
+            raise ValueError(f"input {name}: in inputs and in templated")
+        out[name] = {k: entry[k] for k in INPUT_FIELDS}
+    return out
 
 
 def render(defs: dict) -> str:
@@ -230,14 +255,15 @@ def check_reference(defs: dict) -> list[str]:
     if not isinstance(ref["sqlfluff_version"], str) or not ref["sqlfluff_version"]:
         errors.append("reference: no sqlfluff_version")
     entries = ref.get("inputs") or {}
-    names = [n for n in defs["inputs"] if n != START]
+    records = input_records(defs)
+    names = [n for n in records if n != START]
     for name in names:
         entry = entries.get(name)
         if entry is None:
             errors.append(f"reference {name}: missing")
         elif not isinstance(entry, dict) or tuple(entry) != REFERENCE_FIELDS:
             errors.append(f"reference {name}: the fields are not {REFERENCE_FIELDS}")
-        elif entry["sha256"] != defs["inputs"][name]["sha256"]:
+        elif entry["sha256"] != records[name]["sha256"]:
             errors.append(f"reference {name}: made for another input (sha256)")
         elif not _good_entry(entry):
             errors.append(f"reference {name}: bad value {entry}")

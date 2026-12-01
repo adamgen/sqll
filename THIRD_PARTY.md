@@ -29,8 +29,9 @@ Test data that the harness reads:
   `.yml` files) of `test/fixtures/dialects/tsql/` of sqlfluff 4.4.0
   (commit `0348222a`, MIT). The parse trees find the literals that become
   placeholders. `definitions.json` gives the source, the version, and the
-  license (`source`), and for each of these inputs its base input and the
-  sha256 of its settings (`templated`). No fixture file changes.
+  license (`source`), and for each of these inputs its sha256, bytes, and
+  lines, its base input, and the sha256 of its settings (`templated`). No
+  fixture file changes.
 - `test/fixtures/rules/std_rule_cases/`: rule cases (SQL, config, lint and
   fix results).
 - `test/fixtures/linter/autofix/`: autofix cases (SQL before and after the

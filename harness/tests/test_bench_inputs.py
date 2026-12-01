@@ -15,6 +15,8 @@ from sqll_harness.bench import definitions, inputs, templaters
 from sqll_harness.paths import KNOWN_FAILURES_DIR, OUT_DIR, REPO_ROOT, SQLFLUFF_ROOT
 
 RECORDED = definitions.load()
+# The record of each input: the dialect inputs and the templater inputs.
+RECORDS = definitions.input_records(RECORDED)
 FIXTURES = inputs.fixture_dir(SQLFLUFF_ROOT)
 
 
@@ -44,8 +46,10 @@ def test_two_builds_are_byte_identical(tmp_path):
     assert _bench_inputs("--out", tmp_path / "b") == 0
     a, b = _files(tmp_path / "a"), _files(tmp_path / "b")
     assert a == b
-    # The inputs of the definitions, and the manifest.
-    assert len(a) == len(RECORDED["inputs"]) + len(RECORDED["templated"]) + 1
+    # The inputs of the definitions, the settings file of each templater
+    # input, and the manifest.
+    assert len(a) == len(RECORDS) + len(RECORDED["templated"]) + 1
+    assert len(RECORDS) == len(RECORDED["inputs"]) + len(RECORDED["templated"])
     assert inputs.MANIFEST in a
 
 
@@ -58,9 +62,9 @@ def test_the_recorded_definitions_are_those_of_the_build(pinned):
 
 
 def test_each_built_input_has_the_recorded_sha256(pinned):
-    assert set(pinned.inputs) == set(RECORDED["inputs"])
+    assert set(pinned.inputs) == set(RECORDS)
     for name, built in pinned.inputs.items():
-        rec = RECORDED["inputs"][name]
+        rec = RECORDS[name]
         assert hashlib.sha256(built.data).hexdigest() == rec["sha256"], name
         assert len(built.data) == rec["bytes"], name
         assert built.data.count(b"\n") == rec["lines"], name
@@ -87,11 +91,14 @@ def test_each_dialect_folder_has_its_benchmarks_and_inputs():
         ]
         for b in mine:
             assert b["input"] in RECORDED["inputs"]
-    used = {b["input"] for b in definitions.every(RECORDED)}
-    assert used == set(RECORDED["inputs"])
-    assert {b["input"] for b in RECORDED["benchmarks"]} == used - set(
+    # "inputs" has the inputs of the dialect benchmarks only; "templated"
+    # has those of the templater benchmarks.
+    assert {b["input"] for b in RECORDED["benchmarks"]} == set(RECORDED["inputs"])
+    assert {b["input"] for b in RECORDED["templater_benchmarks"]} == set(
         RECORDED["templated"]
     )
+    assert not set(RECORDED["inputs"]) & set(RECORDED["templated"])
+    assert len(RECORDED["inputs"]) == 28 * 3 + 1
 
 
 def test_start_input():

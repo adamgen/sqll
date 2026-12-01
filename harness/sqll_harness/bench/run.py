@@ -224,6 +224,7 @@ def run(
     timer_entry = overhead(work / "overhead")
     results = run_benchmarks(benchmarks, adapters, ctx, profile, progress)
     used = sorted({b["input"] for b in benchmarks})
+    records = bench_definitions.input_records(defs)
     return report.build(
         sqlfluff_ref=paths.sqlfluff_ref(sqlfluff_root),
         profile=profile,
@@ -235,7 +236,7 @@ def run(
             a.name: {"version": a.version(), "settings": a.config(None)}
             for a in adapters
         },
-        inputs={n: _input_record(defs["inputs"][n]) for n in used},
+        inputs={n: _input_record(records[n]) for n in used},
         results=results,
     )
 
@@ -271,8 +272,9 @@ def incomplete(rep: Mapping[str, Any], defs: Mapping[str, Any] | None = None):
             f"extra {few(sorted(set(rep['inputs']) - used))}"
         )
     if defs is not None:
+        records = bench_definitions.input_records(defs)
         for name, entry in sorted(rep["inputs"].items()):
-            want_entry = defs["inputs"].get(name)
+            want_entry = records.get(name)
             if want_entry is None or _input_record(want_entry) != entry:
                 errors.append(f"input {name}: not that of the definitions")
     return errors
