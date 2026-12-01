@@ -576,12 +576,15 @@ sqll-harness bench check out/bench.json --baseline results/s2/baseline.json \
 sqll-harness bench g3 out/bench.json
 ```
 
-`sqll-harness bench run [--tool T] [--dialect D] [--command C] [--size S]
-[--profile smoke|full] [--shard K/N] [--out FILE]` (each filter can repeat;
-the default is all) runs the benchmarks of the definitions and writes the
-report (default `out/bench.json`). `D` is a dialect or a templater group;
-the default is each dialect and each templater group. The default profile
-is `full`; `smoke`
+`sqll-harness bench run [--tool T] [--dialect D | --family F] [--command C]
+[--size S] [--profile smoke|full] [--shard K/N] [--out FILE]` (each filter
+but `--family` can repeat; the default is all) runs the benchmarks of the
+definitions and writes the report (default `out/bench.json`). `D` is a
+dialect or a templater group; the default is each dialect and each
+templater group. `--family dialects` runs each dialect, and `--family
+templaters` each templater group: the scope of the baseline of that family
+("Benchmark baseline"). `--dialect` with `--family` is an error (exit code
+2). The default profile is `full`; `smoke`
 has only `start` and `small`. First it runs the tool check of
 `sqll-harness tools`, then builds the inputs in a temp folder and compares
 them with the definitions. The benchmarks run one at a time. For each
@@ -683,7 +686,9 @@ of "all benchmarks".
 
 The S2 baseline is the `out/bench.json` of `scripts/bench --profile full`
 (all tools, all 280 benchmarks) from a controlled run ([bench.md](bench.md),
-"Baseline"). `sqll_harness/bench/baseline.py` has the checks:
+"Baseline"). That run was before the templater benchmarks; now
+`scripts/bench --profile full --family dialects` gives its scope.
+`sqll_harness/bench/baseline.py` has the checks:
 `recorded()` refuses a file with a schema error, another profile or
 sqlfluff ref, a worktree with changes, a missing result or input, or a
 scope that is not all tools of the registry on all benchmarks of the
@@ -695,13 +700,21 @@ profile and each result of the baseline).
 `harness/tests/test_bench_baseline.py` checks the recorded file, the drift
 check, and that the S2 tables of `status/S2.md` are those of the file.
 
-A new tool or a new tool version makes the CI check fail until a new
-baseline is recorded: do the controlled run, copy its `out/bench.json` to
-`results/s2/baseline.json`, and update `status/S2.md`. The record of sqll
+A new tool or a new tool version makes the CI check fail until each
+baseline is recorded again (the baselines of a check must have the same
+tool records). Do one controlled run for each family: `scripts/bench
+--profile full --family dialects`, and copy its `out/bench.json` to
+`results/s2/baseline.json`; then `scripts/bench --profile full --family
+templaters`, and copy its `out/bench.json` to
+`results/S6/bench-baseline.json`. Then update `status/S2.md` and the tables
+of `status/S6.md` (`scripts/s6/bench_tables.py`). A run with no `--family`
+and no `--dialect` has each dialect and each templater group in one report:
+it is the full run of CI, and `recorded()` refuses it as a baseline
+(`tests/test_bench_templaters.py`). The record of sqll
 (the version: crate version and table manifest hash; the settings) does
 not change for each commit (`tests/test_sqll_bench.py`). A change to the
 generated dialect tables changes the manifest hash, thus the sqll version,
-and needs a new controlled baseline.
+and needs a new controlled run of each baseline.
 
 ## Benchmark compare
 

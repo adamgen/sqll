@@ -660,6 +660,46 @@ def test_a_full_run_of_each_group_passes_the_full_check(tmp_path, capsys):
     )
 
 
+def test_a_run_of_the_2_families_is_not_a_baseline():
+    """A "bench run" with no --family and no --dialect (the full run of CI)
+    has each dialect and each templater group in one report."""
+    errors = baseline.recorded(_full_run(), DEFS)
+    assert errors[0].startswith(
+        "the scope is not all tools of the registry on all benchmarks of the "
+        "dialects of the definitions"
+    )
+    assert errors[1:] == [
+        f"{tool}: the benchmark ids are not those of the definitions" for tool in TOOLS
+    ]
+
+
+@pytest.mark.parametrize(
+    "family, base", [(definitions.DIALECTS, S2), (definitions.TEMPLATERS, BASE)]
+)
+def test_a_full_run_of_one_family_has_the_scope_of_its_baseline(family, base):
+    """The run "scripts/bench --profile full --family F" has the scope of
+    the baseline of family F (harness/README.md, "Benchmark baseline")."""
+    args = cli._parser().parse_args(["bench", "run", "--family", family])
+    assert args.profile == "full" and args.dialect is None
+    assert args.tool is None and args.size is None and args.shard is None
+    scope, benchmarks = bench_run.plan(
+        DEFS,
+        tools=registry.names(),
+        profile=args.profile,
+        dialects=definitions.groups(DEFS, args.family),
+        commands=args.bench_commands,
+        sizes=args.size,
+        shard=args.shard,
+    )
+    assert scope == base["scope"]
+    assert sorted(b["id"] for b in benchmarks) == sorted(
+        {r["id"] for r in base["results"]}
+    )
+    assert baseline.BASELINES[family].samefile(
+        baseline.TEMPLATER_BASELINE if base is BASE else baseline.BASELINE
+    )
+
+
 # The G3 check.
 
 

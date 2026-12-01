@@ -205,6 +205,13 @@ def _parser() -> argparse.ArgumentParser:
         "Repeat for more. Default: all dialects and templater groups.",
     )
     brun.add_argument(
+        "--family",
+        choices=bench_definitions.FAMILIES,
+        help="Run each group of one family: dialects (each dialect) or "
+        "templaters (each templater group). A baseline is a full run of one "
+        "family. Not with --dialect.",
+    )
+    brun.add_argument(
         "--command",
         action="append",
         dest="bench_commands",
@@ -606,13 +613,16 @@ def _bench_summary(rep: dict, out: Path) -> list[str]:
 def bench_run_command(args: argparse.Namespace) -> int:
     root: Path = args.sqlfluff_root.resolve()
     names = sorted(set(args.tool or bench_registry.names()))
+    if args.dialect and args.family:
+        print("error: give --dialect or --family, not both", file=sys.stderr)
+        return 2
     try:
         defs = bench_definitions.load(args.definitions)
         scope, benchmarks = bench_run.plan(
             defs,
             tools=names,
             profile=args.profile,
-            dialects=args.dialect or bench_definitions.groups(defs),
+            dialects=args.dialect or bench_definitions.groups(defs, args.family),
             commands=args.bench_commands,
             sizes=args.size,
             shard=args.shard,

@@ -665,6 +665,7 @@ def test_the_local_full_benchmark_is_the_full_profile():
     args = cli._parser().parse_args(["bench", "run"])
     assert args.profile == "full"
     assert args.tool is None and args.dialect is None and args.size is None
+    assert args.family is None
     assert args.bench_commands is None and args.shard is None
 
 

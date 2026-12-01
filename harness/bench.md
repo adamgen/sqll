@@ -219,7 +219,11 @@ The templater benchmarks have their own baseline,
 each baseline (`--baseline` repeats). Each baseline is a full run of all
 tools on one family of the definitions: the dialects, or the templater
 groups. The baselines must have the same sqlfluff ref and tool records, and
-no group in 2 of them.
+no group in 2 of them. `scripts/bench --profile full --family dialects` and
+`scripts/bench --profile full --family templaters` are the runs of the 2
+families. A run with no `--family` and no `--dialect` has the 2 families in
+one report, so it is not a baseline. A new tool version needs a new run of
+each baseline.
 
 ## Add a tool
 
@@ -228,7 +232,8 @@ pinned sqlfluff. A tool is a benchmark adapter (`BenchAdapter`: config
 file, command lines, env, and the readers of its tree and lint output) and
 a registry entry (`sqll_harness/bench/registry.py`). The validity checks
 are the same for each tool. Proof: through the registry, a test-double tool
-runs all 280 benchmarks, valid, and the definitions do not change.
+runs all 280 dialect benchmarks and the 117 templater benchmarks
+("Templater benchmarks"), valid, and the definitions do not change.
 
 sqll (S3 T13, `bench/sqll.py`) joined with no change to the definitions.
 It has the commands of the sqlfluff adapter (S3b C14). `lint` and `fix`
@@ -238,8 +243,9 @@ The settings select all rules (`rules = all`) and sqll has 3 until S5, so
 `lint` and `fix` are `unsupported: rule ...` with no run
 (`unsupported_command`); the baseline statuses do not change. Thus G3.4
 and G3.5 for lint and fix, and the G3.5 total, are for later stones. sqll
-has the settings of all tools. A fake sqll binary runs all 280 benchmarks
-through the registry (`tests/test_sqll_bench.py`).
+has the settings of all tools. A fake sqll binary runs all 280 dialect
+benchmarks through the registry, and each of the 117 templater benchmarks
+is `unsupported` with no run (`tests/test_sqll_bench.py`).
 
 ## CI and slowdowns
 

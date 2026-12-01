@@ -372,12 +372,39 @@ def test_inputs_that_are_not_those_of_the_definitions_stop_the_run(
     [
         (["--profile", "smoke", "--size", "large"], "not in the smoke profile"),
         (["--dialect", "nosuch"], "no dialect nosuch"),
+        (
+            ["--family", "templaters", "--dialect", "tsql+python"],
+            "give --dialect or --family, not both",
+        ),
     ],
 )
 def test_a_bad_scope_stops_the_run(doubles, tmp_path, capsys, args, error):
     assert bench("run", *args, "--out", tmp_path / "b.json") == 2
     assert error in capsys.readouterr().err
     assert not (tmp_path / "b.json").exists()
+
+
+def test_an_unknown_family_is_refused(capsys):
+    with pytest.raises(SystemExit) as exc:
+        bench("run", "--family", "nosuch")
+    assert exc.value.code == 2
+    assert "invalid choice: 'nosuch'" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("family", definitions.FAMILIES)
+def test_the_family_option_runs_each_group_of_one_family(doubles, tmp_path, family):
+    """--family gives the groups of one baseline: each dialect and no
+    templater group, or each templater group and no dialect."""
+    out = tmp_path / "b.json"
+    args = ("--profile", "smoke", "--family", family, "--command", "parse")
+    assert bench("run", *args, "--out", out) == 0
+    rep = report.load(out)
+    want = definitions.groups(DEFS, family)
+    assert rep["scope"]["dialects"] == want
+    assert {r["dialect"] for r in rep["results"]} == set(want)
+    assert {baseline.family(g) for g in want} == {family}
+    assert len(want) == {definitions.DIALECTS: 28, definitions.TEMPLATERS: 13}[family]
+    assert bench_run.incomplete(rep, DEFS) == []
 
 
 def test_a_bad_shard_is_refused(capsys):
