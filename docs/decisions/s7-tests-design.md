@@ -650,8 +650,10 @@ with the original sqlfluff tests. T3 made it.
     `SystemExit`. The command writes to the streams of the node, which the
     trace does not read: the case has no stdout and no stderr, and a check
     of them is an error. The trace marks each input that the case cannot
-    give: `args` that are not a list (the command then reads `sys.argv`),
-    `prog_name`, `complete_var`, `standalone_mode` or `windows_expand_args`
+    give: no `args` (the command then reads `sys.argv`), `args` that are not
+    a list or a tuple (for example a text: click makes a list of its
+    characters), `prog_name`, `complete_var`, `standalone_mode` or
+    `windows_expand_args`
     that is not the default, another argument of `Command.main`, the
     argument `-` (the stdin of the node), the environment variable
     `NO_COLOR` (the CLI reads it; the case runner does not give it), and a

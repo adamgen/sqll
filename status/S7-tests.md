@@ -1342,8 +1342,8 @@ Jinja templater stone). The design record gives each map and its limits
     another value (see "Review of T20"). The runner reads an INI copy again:
     it must be FILE with only the 2 layer keys added. The output of the run
     must not name the folder of the copy (see "Review of T20, round 2").
-- Fail-closed checks (exit code 1 with a message): a command call with
-  `args` that are not a list, `prog_name`, `complete_var`,
+- Fail-closed checks (exit code 1 with a message): a command call with no
+  `args`, `args` that are not a list or a tuple, `prog_name`, `complete_var`,
   `standalone_mode=False`, `windows_expand_args=False`, another argument of
   `Command.main`, the argument `-`, the environment variable `NO_COLOR`, a
   `unittest.mock` patch of the node, 2 temporary folders, paths in the
@@ -1619,6 +1619,75 @@ test. Each has a correction or a test.
   `fix/ansi/large`: warmup timeout in both). The corrections change only
   the S7 case runner, the S7 oracle, and `trace-nodes`: no tool code,
   adapter, bench code, or benchmark input changes.
+
+### Review of T20, round 3
+
+The third review of the full diff of PR #124 by the author on 2026-12-01, at
+the head `c26c303` (the branch has the newest main, `c6f3707`) and before the
+independent review, for T20 (trace oracle and case runner, extension 5; goal:
+the trace oracle maps and proves the CLI calls of the CLI nodes that do not
+use `CliRunner.invoke`, and fails closed on each other call) of S7 (CLI and
+config parity: the sqlfluff CLI, config, and Python rule tests as black-box
+cases; sqll passes 100% of the converted cases; cases that need the Jinja
+templater move to the Jinja templater stone). It found no gap of the code
+and 1 sentence of the design record that was not exact. Its commit changes
+only this file and the design record.
+
+- Correction (design record, "Trace oracle", command call): the record said
+  that the trace marks "`args` that are not a list (the command then reads
+  `sys.argv`)". The command reads `sys.argv` only with no `args`. Data
+  (click 8.4.2 of the oracle, `Command.main`): `args = sys.argv[1:]` for
+  None, else `args = list(args)`, so a text becomes a list of its
+  characters. The trace marks the 2 inputs with 2 messages ("Command.main
+  with no args: the command reads sys.argv" and "Command.main args of type
+  str"), and the seventh test tree has a node for each
+  (`test_command_no_args` and `test_command_args_text`). The record and the
+  list of the fail-closed checks of this file now give the 2 inputs. The
+  trace reads a list or a tuple of `args` (click makes a list of each).
+- Fail-closed checks and their tests: the review compared each new error of
+  the oracle (the command map, the `get_config` map, and the class check of
+  a `python-internal` node), each input that the trace marks, and each new
+  `RustConfigConflict` of the case runner with the harness tests. Each has a
+  test that gives exit code 1 (the oracle) or the status `error` (the
+  runner).
+- `get_config` map, data of the proof node: the call
+  `get_config("test/fixtures/config/toml/pyproject.toml", True, nocolor=None,
+  verbose=None, require_dialect=False)` and the 2 `get_config` calls of the
+  CLI run of the recorded trace each have the overrides
+  `{"require_dialect": false}`, the same `extra_config_path`, and
+  `ignore_local_config` True (sqlfluff removes each None from the
+  overrides, and the lint command gives `require_dialect=False`).
+- Proof at `c26c303` (this machine, machine lock, 2026-12-01):
+  `scripts/verify --s7`: 8 of 8 checks pass, exit code 0, `s7-run` 45.9 s,
+  `s7-oracle` 26.8 s. `sqll-harness s7 run` with the known-failure check:
+  sqlfluff 107 of 107 nodes passed, `sqlfluff-rs` 106 of 107 (the known
+  failure `test__cli__command_directed`), sqruff 8 of 107; "The results are
+  the known failures of results/S7-tests/known_failures." Trace oracle: 123
+  of 123 nodes agree with each tool, 254 asserts, 6 not-reproduced records,
+  exit code 0. The 2 traces, `report.json`, `oracle.json`, and
+  `summary.json` of the new run are the recorded files (`cmp` of each
+  file). The harness tests of the track and of the protocol documents (`-k
+  "s7_tests or protocol or ownership or names or status"`): 880 passed (285
+  s; the 878 tests of round 2 and the 2 runner tests of its last
+  correction). A new trace of the 283 nodes of "Plan data (T20)" with each
+  tool (sqlfluff: 283 passed; `sqlfluff[rs]`: 277 passed, 6 failed) gives
+  205, 53, 3, 25 with each tool, and the same column and details for each
+  node with the 2 tools. The trace wrote the 4 ignored files of limit 9 of
+  the design record in the submodule; they were removed, and
+  `scripts/check-submodule` gave exit code 0.
+- Speed (G3: sqll is faster than sqlfluff on each benchmark, not slower
+  than sqruff on any benchmark, and a change that makes a benchmark slower
+  gives the reason): `sqll-harness bench compare` of the base report of
+  PR #124 (`779ef01`, 2026-11-30) and a new full-profile report at `c26c303`
+  (dialect ansi, sqlfluff and sqruff; this machine, serial, machine lock,
+  clean worktree), exit code 0: 20 compared, slower 0, faster 2 (sqlfluff
+  `fix/ansi/medium` and `lint/ansi/large`; the tools and the bench code are
+  the same, thus noise of the base run), same 17, failure 0, not valid in
+  both 1 (sqruff `fix/ansi/large`: warmup timeout in both). The compare
+  gives the warning "the machine of BASE and NEW differ": the machine
+  started again between the 2 runs with another kernel build
+  (`6.18.44-fc-v880`, then `6.18.44-fc-v1045`; the same CPU model and CPU
+  count). No tool code, adapter, bench code, or benchmark input changes.
 
 ### Plan data (T20)
 
