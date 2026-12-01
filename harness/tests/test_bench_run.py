@@ -212,7 +212,8 @@ def test_a_smoke_run_writes_a_complete_report(smoke):
     assert report.check(rep) == []
     assert bench_run.incomplete(rep, DEFS) == []
     assert rep["profile"] == "smoke" and rep["parts"] is None
-    # "bench run" with no --dialect: the dialects and the templater groups.
+    # "bench run" with no --dialect and no --family: the dialects and the
+    # templater groups.
     assert rep["scope"]["dialects"] == GROUPS and rep["scope"]["shard"] is None
     assert rep["tools"]["double-b"] == {
         "version": "1.0",

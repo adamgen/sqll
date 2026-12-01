@@ -389,9 +389,11 @@ the scope, and `--dialect` use it as a dialect. The definitions keep the
 reads `benchmarks` or `inputs` gets the dialects only, for example the
 tree checks of the `build` job (`scripts/s3/tree_guard.py`,
 `scripts/s3b/tree_check.py`: the 84 parse inputs). `reference` has an
-entry for each input of the 2 families. `sqll-harness bench run` with no `--dialect` runs each
-dialect and each group; `plan()` with no dialect gives the dialects only,
-so the speed checks of a change (`scripts/speed-check`, "Speed check of a
+entry for each input of the 2 families. `sqll-harness bench run` with no
+`--dialect` and no `--family` runs each dialect and each group, and
+`--family dialects` or `--family templaters` runs the groups of one family
+("Baseline"); `plan()` with no dialect gives the dialects only, so the
+speed checks of a change (`scripts/speed-check`, "Speed check of a
 change") do not change.
 
 **Inputs.** Source: the S2 inputs of tsql, made at run time from the tsql

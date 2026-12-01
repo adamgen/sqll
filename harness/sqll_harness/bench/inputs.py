@@ -264,8 +264,8 @@ def build_templated(
     sqlfluff_root: Path, selection: Selection, inputs: dict[str, Input]
 ) -> dict[str, templaters.TemplaterInput]:
     """Make the inputs of the templater groups of the base dialect from its
-    inputs (harness/bench.md, "Templater benchmarks"). None if the
-    selection has no base dialect (a test build)."""
+    inputs (harness/bench.md, "Templater benchmarks"). An empty dict if
+    the selection has no base dialect (a test build)."""
     dialect = templaters.BASE_DIALECT
     if dialect not in selection.pieces:
         return {}
