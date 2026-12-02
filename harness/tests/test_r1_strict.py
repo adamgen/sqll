@@ -400,6 +400,10 @@ SITES = {
         "self.env()",
         "sqll",
     ),
+    ("harness/sqll_harness/bench/sqll.py", "SqllBench._probe"): (
+        "self.env()",
+        "sqll",
+    ),
     ("harness/sqll_harness/bench/timer.py", "run_once"): (
         "None if env is None else dict(env)",
         "sqll",
@@ -515,7 +519,7 @@ def test_each_process_start_of_the_harness_and_the_scripts_is_in_the_table():
 
 def test_each_call_that_can_run_sqll_gets_the_environment_of_isolated_env(tmp_path):
     sqll_sites = {k: env for k, (env, why) in SITES.items() if why == "sqll"}
-    assert len(sqll_sites) == 5
+    assert len(sqll_sites) == 6
     for key, env in sqll_sites.items():
         assert env in STRICT_ENVS, key
     # The sources of these environments for sqll: the env() of the benchmark
