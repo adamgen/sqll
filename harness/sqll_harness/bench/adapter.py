@@ -7,6 +7,10 @@ the tool. The checks in this module are the same for each tool. A tool is
 one BenchAdapter subclass and one entry in registry.py; the definitions do
 not change.
 
+A templater benchmark (templaters.py) gets the settings of all tools and the
+templater settings of its input. Its parse check compares the tree with the
+templated text: the input of the base dialect.
+
 Each job runs in its own folder: config/ has the config file, runs/ has one
 new folder for each run. prepare() writes a fresh copy of the input into the
 folder of each run, so a fix run never sees the output of an earlier run.
@@ -25,9 +29,12 @@ from typing import Any
 
 from .. import preflight
 from ..adapters.base import Unsupported
+from ..adapters.sqruff_config import nested_combine
 from ..code_only import to_node
 from ..compare import has_node
-from .inputs import START
+from . import templaters
+from .definitions import input_records
+from .inputs import START, settings_file
 from .timer import (
     ERROR,
     INVALID,
@@ -130,7 +137,8 @@ class Context:
                 f"{self.work_root}: "
                 + ", ".join(f"{path} ({reason})" for path, reason in found)
             )
-        self.inputs = dict(definitions["inputs"])
+        self.inputs = input_records(definitions)
+        self.templated = dict(definitions.get("templated") or {})
         reference = definitions.get("reference") or {}
         self.reference = dict(reference.get("inputs") or {})
         self.timeout_s = timeout_s
@@ -161,6 +169,39 @@ class Context:
         with self._lock:
             self._data[name] = data
         return data
+
+    def settings_of(self, benchmark: Mapping[str, Any]) -> tuple[str, dict | None]:
+        """Return (dialect, templater settings) of a benchmark. The settings
+        are None for a dialect benchmark. InputError if the settings file of
+        a templater input is not that of the definitions."""
+        group = benchmark["dialect"]
+        if not templaters.is_group(group):
+            return group, None
+        dialect, _ = templaters.split(group)
+        name = benchmark["input"]
+        want = self.templated.get(name)
+        if want is None:
+            raise InputError(
+                f"input {name} is not a templater input of the definitions"
+            )
+        path = self.inputs_dir / settings_file(name)
+        try:
+            settings = json.loads(path.read_text(encoding="utf8"))
+        except (OSError, ValueError) as exc:
+            raise InputError(f"input {name}: {exc}") from None
+        text = templaters.settings_text(settings)
+        if hashlib.sha256(text.encode()).hexdigest() != want["settings_sha256"]:
+            raise InputError(
+                f"input {name}: {path} is not the templater settings of the "
+                "definitions (sha256)"
+            )
+        return dialect, settings
+
+    def templated_text(self, name: str, data: bytes) -> bytes:
+        """Return the templated text of an input: the input of the base
+        dialect for a templater input, else the input itself."""
+        want = self.templated.get(name)
+        return data if want is None else self.input_data(want["base"])
 
     def _reference(self, name: str) -> dict | None:
         if self.record_reference:
@@ -317,12 +358,18 @@ class BenchAdapter(ABC):
         """Return the config with the layer of the tool (as the S1 adapter)."""
         return config
 
-    def config(self, dialect: str | None) -> dict[str, Any]:
+    def config(
+        self, dialect: str | None, templater: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """Return the settings that the tool gets, in the sqlfluff config
-        structure. With dialect None: the record for the report."""
+        structure. With dialect None: the record for the report. templater:
+        the templater settings of a templater input, over the settings of all
+        tools."""
         base = json.loads(json.dumps(self.base_settings))
         if dialect is not None:
             base["core"] = {"dialect": dialect, **base.get("core", {})}
+        if templater is not None:
+            base = nested_combine(base, templater)
         return self.layer(base)
 
     def unsupported_command(self, command: str, config: dict[str, Any]) -> str | None:
@@ -366,7 +413,11 @@ class BenchAdapter(ABC):
             raise ValueError(f"unknown command {command!r}")
         folder = folder or ctx.work_root / self.name / benchmark["id"]
         bj = BenchJob(dict(benchmark), self.name, folder, ctx)
-        config = self.config(benchmark["dialect"])
+        try:
+            config = self.config(*ctx.settings_of(benchmark))
+        except (InputError, ValueError) as exc:
+            bj.status, bj.reason = ERROR, str(exc)
+            return bj
         item = self.unsupported_command(command, config) or self.unsupported(config)
         if item is not None:
             bj.status, bj.reason = UNSUPPORTED, f"unsupported: {item}"
@@ -433,7 +484,8 @@ def leaves(record: Any) -> Iterator[str]:
 
 
 def check_tree(adapter: BenchAdapter, stdout: bytes, data: bytes) -> str | None:
-    """The parse check: a tree, with no unparsable segment, of all the input."""
+    """The parse check: a tree, with no unparsable segment, of all the input
+    (data: the templated text)."""
     try:
         record = adapter.read_tree(stdout, INPUT_FILE)
         if record is None:
@@ -478,7 +530,7 @@ def check_run(
         want = ", ".join(str(c) for c in sorted(EXPECTED_EXITS[command]))
         return f"exit code {code}, expected {want}", None
     if command in (START, PARSE):
-        return check_tree(adapter, stdout, data), None
+        return check_tree(adapter, stdout, ctx.templated_text(name, data)), None
     if command == LINT:
         return _check_lint(adapter, ctx, dialect, name, stdout)
     return _check_fix(adapter, ctx, dialect, name, data, run)

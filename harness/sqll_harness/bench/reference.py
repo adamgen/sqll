@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .adapter import FIX, LINT, BenchAdapter, Context
-from .definitions import REFERENCE_TOOL
+from .definitions import REFERENCE_TOOL, input_records
 from .inputs import START
 
 
@@ -28,7 +28,8 @@ def make(
     if adapter.name != REFERENCE_TOOL:
         raise ValueError(f"the reference tool is {REFERENCE_TOOL}, not {adapter.name}")
     ctx = Context(definitions, inputs_dir, work_root, record_reference=True)
-    names = [n for n in definitions["inputs"] if n != START]
+    records = input_records(definitions)
+    names = [n for n in records if n != START]
 
     def one(name: str) -> str | None:
         return ctx.validity(adapter, FIX, name.split("/")[0], name)
@@ -44,7 +45,7 @@ def make(
         lint = ctx.work[(adapter.name, LINT, dialect, name)]
         fix = ctx.work[(adapter.name, FIX, dialect, name)]
         entries[name] = {
-            "sha256": definitions["inputs"][name]["sha256"],
+            "sha256": records[name]["sha256"],
             "lint_codes": lint["codes"],
             "fix_changes": fix["changed"],
         }

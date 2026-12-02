@@ -221,7 +221,7 @@ def test_a_tool_from_the_registry_runs_all_definitions(
     ctx = Context(defs, bench_inputs_dir, tmp_path / "work")
     tool = registry.get("double")
     by_dialect: dict[str, list[dict]] = {}
-    for b in defs["benchmarks"]:
+    for b in definitions.every(defs):
         by_dialect.setdefault(b["dialect"], []).append(b)
 
     def run(benchmarks):
@@ -233,7 +233,8 @@ def test_a_tool_from_the_registry_runs_all_definitions(
 
     with ThreadPoolExecutor(4) as pool:
         results = [r for part in pool.map(run, by_dialect.values()) for r in part]
-    assert len(results) == len(defs["benchmarks"]) == 280
+    # 280 dialect and 117 templater benchmarks.
+    assert len(results) == len(definitions.every(defs)) == 280 + 117
     bad = [(i, m.status, m.reason) for i, m, _ in results if m.status != VALID]
     assert bad == []
     works = {i: w for i, _, w in results}
@@ -241,6 +242,8 @@ def test_a_tool_from_the_registry_runs_all_definitions(
     assert works["lint/ansi/large"]["codes"] == ref["ansi/large"]["lint_codes"]
     assert works["fix/ansi/large"]["changed"] is True
     assert works["parse/ansi/large"] is None
+    python = "tsql+python/large"
+    assert works[f"lint/{python}"]["codes"] == ref[python]["lint_codes"]
     assert definitions.DEFINITIONS.read_bytes() == before
 
 
@@ -589,7 +592,9 @@ def test_the_recorded_reference_is_complete():
     assert ref["sqlfluff_version"] == lock_version(
         TOOL_SPECS_DIR / "sqlfluff", "sqlfluff"
     )
-    assert len(ref["inputs"]) == len(recorded["inputs"]) - 1
+    # Each input of the dialect and the templater benchmarks, but start.
+    assert len(ref["inputs"]) == len(definitions.input_records(recorded)) - 1
+    assert len(ref["inputs"]) == 28 * 3 + 13 * 3
 
 
 def test_check_reference_finds_a_missing_or_stale_entry():

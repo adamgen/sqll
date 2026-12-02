@@ -1,6 +1,8 @@
 """Benchmark inputs, built at run time from the sqlfluff dialect fixtures.
 
 The selection, join, and fill rules are in harness/bench.md ("Inputs"). The
+inputs of the templater benchmarks are made from the inputs of their base
+dialect (templaters.py; harness/bench.md, "Templater benchmarks"). The
 builder reads the fixtures in place. It writes only to the output folder,
 never to the fixtures or to the repository (except below out/).
 """
@@ -11,13 +13,14 @@ import os
 import re
 import shutil
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import known_failures
 from ..compare import Struct, load_yaml
 from ..paths import OUT_DIR, REPO_ROOT, sqlfluff_ref
 from ..suites.dialects import DEEP_PARSE_DEPTH_OVERRIDES, FIXTURE_DIR
+from . import templaters
 
 SIZES = {"small": 1024, "medium": 4096, "large": 16384}
 START = "start"
@@ -101,10 +104,18 @@ class Build:
     sqlfluff_ref: str
     selection: Selection
     inputs: dict[str, Input]
+    # The inputs of the templater benchmarks (also in inputs), by name.
+    templated: dict[str, templaters.TemplaterInput] = field(default_factory=dict)
 
     @property
     def dialects(self) -> list[str]:
         return sorted(self.selection.pieces)
+
+    @property
+    def groups(self) -> list[str]:
+        """The dialects and the templater groups, sorted."""
+        found = {name.rsplit("/", 1)[0] for name in self.templated}
+        return sorted({*self.selection.pieces, *found})
 
 
 def fixture_dir(sqlfluff_root: Path) -> Path:
@@ -242,7 +253,52 @@ def build(sqlfluff_root: Path, exclusions_path: Path = EXCLUSIONS) -> Build:
             name = f"{dialect}/{size}"
             data = b"".join(p.data for p in chosen)
             inputs[name] = Input(name, data, tuple(p.path for p in chosen), passes)
-    return Build(sqlfluff_ref(sqlfluff_root), selection, inputs)
+    templated = build_templated(sqlfluff_root, selection, inputs)
+    for name, t in templated.items():
+        base = inputs[t.base]
+        inputs[name] = Input(name, t.data, base.files, base.passes)
+    return Build(sqlfluff_ref(sqlfluff_root), selection, inputs, templated)
+
+
+def build_templated(
+    sqlfluff_root: Path, selection: Selection, inputs: dict[str, Input]
+) -> dict[str, templaters.TemplaterInput]:
+    """Make the inputs of the templater groups of the base dialect from its
+    inputs (harness/bench.md, "Templater benchmarks"). An empty dict if
+    the selection has no base dialect (a test build)."""
+    dialect = templaters.BASE_DIALECT
+    if dialect not in selection.pieces:
+        return {}
+    base_dir = fixture_dir(sqlfluff_root)
+    found: dict[str, list[templaters.Literal]] = {}
+    for piece in selection.pieces[dialect]:
+        text = piece.data.decode("utf8")
+        try:
+            found[piece.path] = templaters.literals(
+                text, templaters.tree_of(base_dir / piece.path)
+            )
+        except templaters.TemplaterBuildError as exc:
+            raise BuildError(f"{piece.path}: {exc}") from None
+    lengths = {p.path: len(p.data.decode("utf8")) for p in selection.pieces[dialect]}
+    out = {}
+    for size in SIZES:
+        base = inputs[f"{dialect}/{size}"]
+        offset = 0
+        literals = []
+        for path in base.files:
+            literals += [
+                templaters.Literal(lit.start + offset, lit.text, lit.kind)
+                for lit in found[path]
+            ]
+            offset += lengths[path]
+        text = base.data.decode("utf8")
+        for group in templaters.groups(dialect):
+            try:
+                t = templaters.make(group, base.name, text, literals)
+            except templaters.TemplaterBuildError as exc:
+                raise BuildError(str(exc)) from None
+            out[t.name] = t
+    return dict(sorted(out.items()))
 
 
 def manifest(result: Build) -> dict:
@@ -251,7 +307,7 @@ def manifest(result: Build) -> dict:
     used = [p for pieces in sel.pieces.values() for p in pieces]
     return {
         "kind": MANIFEST_KIND,
-        "format": 1,
+        "format": 2,
         "sqlfluff_ref": result.sqlfluff_ref,
         "fixtures": FIXTURE_DIR.as_posix(),
         "sizes": SIZES,
@@ -276,7 +332,21 @@ def manifest(result: Build) -> dict:
             }
             for name, i in result.inputs.items()
         },
+        "templated": {
+            name: {
+                "base": t.base,
+                "params": t.params,
+                "settings_file": settings_file(name),
+                "settings_sha256": t.settings_sha256,
+            }
+            for name, t in result.templated.items()
+        },
     }
+
+
+def settings_file(name: str) -> str:
+    """The file of the templater settings of a templater input."""
+    return f"{name}.settings.json"
 
 
 def _inside(path: Path, folder: Path) -> bool:
@@ -324,4 +394,7 @@ def write(result: Build, out: Path) -> None:
         path = out / i.file
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(i.data)
+    for name, t in result.templated.items():
+        text = templaters.settings_text(t.settings) + "\n"
+        (out / settings_file(name)).write_text(text, encoding="utf8")
     (out / MANIFEST).write_text(manifest_text(result), encoding="utf8")

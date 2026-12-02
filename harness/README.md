@@ -489,7 +489,11 @@ are unique.
 [bench.md](bench.md) gives the S2 design.
 `sqll-harness bench inputs [--out DIR]` builds the benchmark inputs from the
 dialect fixtures (read in place) and writes `DIR/start.sql`,
-`DIR/<dialect>/<small|medium|large>.sql`, and `DIR/manifest.json`. The
+`DIR/<dialect>/<small|medium|large>.sql`, the templater inputs
+`DIR/<group>/<size>.sql` with their settings
+`DIR/<group>/<size>.settings.json` (`<group>` is a templater group, for
+example `tsql+placeholder-colon`; [bench.md](bench.md), "Templater
+benchmarks"), and `DIR/manifest.json`. The
 default `DIR` is `out/bench/inputs`. It refuses a folder in the repository
 that is not below `out/`, and a folder that is not empty and has no earlier
 build (exit code 2). It replaces an earlier build. The exit code is 1 if a
@@ -499,15 +503,23 @@ build is not equal to the definitions.
   the inputs do not use, with a reason for each (the format of
   `known_failures/`).
 - `sqll_harness/bench/definitions.json`: the definitions. They have no tool
-  entry. `format`, `sqlfluff_ref`, `sizes` (target bytes), `selection`
+  entry. `format`, `sqlfluff_ref`, `source` (the source, the version, and
+  the license of the fixtures that the inputs are made from; `sqlfluff_ref`
+  is their commit), `sizes` (target bytes), `selection`
   (file counts for each skip reason, and the number of added terminators
-  and new lines), `inputs` (`bytes`, `lines`, `sha256` of each input),
-  `reference` (`sqlfluff_version`, and for each input except
+  and new lines), `inputs` (`bytes`, `lines`, `sha256` of each input of
+  the dialect benchmarks),
+  `templated` (for each templater input: `bytes`, `lines`, `sha256`;
+  `base`, the input of its templated text; `params`, the placeholder
+  count; `settings_sha256`),
+  `reference` (`sqlfluff_version`, and for each input of the 2 lists except
   `start`: `sha256`, `lint_codes`, `fix_changes`; see "Benchmark
-  adapters"), and `benchmarks` (`id`, `command`, `dialect`, `size`,
-  `input`). A `start`
+  adapters"), `benchmarks` (`id`, `command`, `dialect`, `size`,
+  `input`: the 280 dialect benchmarks), and `templater_benchmarks` (the
+  same fields: the 117 templater benchmarks; their `dialect` is the
+  templater group). A `start`
   benchmark runs the `parse` command of the tool on the `start` input
-  (`SELECT 1;`).
+  (`SELECT 1;`). A templater group has no `start` benchmark.
 - `manifest.json`: the same data for each input, plus `files` (the fixture
   files in input order, with repeats), `passes`, and `repeats`, and the
   skipped and changed files of the selection.
@@ -559,20 +571,27 @@ sqll-harness bench run --profile smoke --shard 2/4 --out out/bench-2.json
 sqll-harness bench merge out/bench-*.json --out out/bench.json
 sqll-harness bench check out/bench.json
 sqll-harness bench check out/bench.json --baseline results/s2/baseline.json
-sqll-harness bench check out/bench.json --baseline results/s2/baseline.json --full
+sqll-harness bench check out/bench.json --baseline results/s2/baseline.json \
+    --baseline results/S6/bench-baseline.json --full
+sqll-harness bench g3 out/bench.json
 ```
 
-`sqll-harness bench run [--tool T] [--dialect D] [--command C] [--size S]
-[--profile smoke|full] [--shard K/N] [--out FILE]` (each filter can repeat;
-the default is all) runs the benchmarks of the definitions and writes the
-report (default `out/bench.json`). The default profile is `full`; `smoke`
+`sqll-harness bench run [--tool T] [--dialect D | --family F] [--command C]
+[--size S] [--profile smoke|full] [--shard K/N] [--out FILE]` (each filter
+but `--family` can repeat; the default is all) runs the benchmarks of the
+definitions and writes the report (default `out/bench.json`). `D` is a
+dialect or a templater group; the default is each dialect and each
+templater group. `--family dialects` runs each dialect, and `--family
+templaters` each templater group: the scope of the baseline of that family
+("Benchmark baseline"). `--dialect` with `--family` is an error (exit code
+2). The default profile is `full`; `smoke`
 has only `start` and `small`. First it runs the tool check of
 `sqll-harness tools`, then builds the inputs in a temp folder and compares
 them with the definitions. The benchmarks run one at a time. For each
 benchmark, each tool does its warmup run, then the tools do their timed
-runs in turn (sorted tool names). The shards divide the dialects of the
-scope (sorted; dialect `i` from 0 is in shard `i % N + 1`), so all
-benchmarks of a dialect are in one shard. Each input other than `start` is
+runs in turn (sorted tool names). The shards divide the dialects and the
+templater groups of the scope (sorted; dialect `i` from 0 is in shard
+`i % N + 1`), so all benchmarks of a dialect or group are in one shard. Each input other than `start` is
 in one shard; `start` is in each shard that has a `start` benchmark. It
 prints one line for each benchmark on stderr, and a summary: the status
 counts of each tool, the median ratio to `sqlfluff` of each command, the
@@ -594,17 +613,29 @@ shard is missing or in two reports, if 2 reports have a different sqlfluff
 ref, harness, profile, scope (other than the shard), tool record, or input
 record, or if the shard count is not the `shards` of `--expect`
 (`{"shards": N}`, as `ci/bench-matrix.json`).
-`sqll-harness bench check REPORT [--baseline FILE [--full]]` runs the
+`sqll-harness bench check REPORT [--baseline FILE]... [--full]` runs the
 schema and completeness checks (exit code 1 on an error). With
-`--baseline`, it also fails (exit code 1) if FILE is not a full baseline
-(see "Benchmark baseline"), or if the stable data of REPORT is not that of
-FILE: the sqlfluff ref, the version and settings of each tool, the record
+`--baseline` (repeat it for each baseline), it also fails (exit code 1) if
+a FILE is not a full baseline (see "Benchmark baseline"), if 2 FILEs have
+the same group or other tool records, or if the stable data of REPORT is
+not that of the FILEs: the sqlfluff ref, the version and settings of each tool, the record
 of each input (`sha256`, `bytes`, `lines`), and for each result its
 benchmark and status (and its `work`, if both are `valid`). A tool, input,
 or result that FILE does not have is an error. With `--full`, a result of
 FILE that REPORT does not have, or another profile, is also an error (a
 full run). It does not compare timings, reasons, or the machine. Exit code
 2 if a file cannot be read, or for `--full` with no `--baseline`.
+
+`sqll-harness bench g3 REPORT [--reasons FILE]` is the G3 check of the
+templater benchmarks ([bench.md](bench.md), "Templater benchmarks"): for
+each templater benchmark where sqll is not `unsupported`, sqll must be
+`valid`, faster than sqlfluff, and not slower than sqruff (noise limit of
+`bench compare`; at least 1.18 for a result with fewer than 3 timed runs)
+unless FILE (default `results/S6/bench-slower.txt`, the format of
+`known_failures/`, a reason for each id) has the benchmark. It also fails
+if FILE has a benchmark that is not a templater benchmark, or a benchmark
+of REPORT for which sqll has no `valid` result. Exit code 1 on a failure,
+2 if a file cannot be read or FILE is not valid.
 
 `scripts/bench [ARGS]` is the one command of the S2 exit: the preflight,
 `scripts/setup`, `scripts/build-sqll`, `sqll-harness tools`
@@ -618,21 +649,24 @@ run ARGS`, and
 
 | Job | When | Command | Artifact |
 |---|---|---|---|
-| `bench-smoke` | each full run (pull request with a code change, push to main, `workflow_dispatch`), after `build` | `bench run --profile smoke --out out/bench.json`, then `bench check out/bench.json --baseline results/s2/baseline.json` | `bench-smoke` |
+| `bench-smoke` | each full run (pull request with a code change, push to main, `workflow_dispatch`), after `build` | `bench run --profile smoke --out out/bench.json`, then `bench check out/bench.json --baseline results/s2/baseline.json --baseline results/S6/bench-baseline.json` and `bench g3 out/bench.json` | `bench-smoke` |
 | `bench-full` | push to main, `workflow_dispatch`, after `build` | `bench run --profile full --shard K/N`, one job for each shard of `ci/bench-matrix.json` (`ci/bench_matrix.py`) | `bench-shard-K-of-N` |
-| `bench-merge` | after all `bench-full` jobs pass | `bench merge --expect ci/bench-matrix.json`, then `bench check out/bench.json --baseline results/s2/baseline.json --full` | `bench-full` (`out/bench.json`) |
+| `bench-merge` | after all `bench-full` jobs pass | `bench merge --expect ci/bench-matrix.json`, then `bench check out/bench.json --baseline results/s2/baseline.json --baseline results/S6/bench-baseline.json --full` and `bench g3 out/bench.json` | `bench-full` (`out/bench.json`) |
 
 Each job runs in the CI image. `bench-smoke` and `bench-full` run sqll
 with the binary of the `sqll-build` artifact, and `scripts/check-submodule`
 after the benchmarks. No job compares timings
 ("Noise control" in [bench.md](bench.md)). `ci/bench-matrix.json` has 7
-shards (4 dialects each).
+shards (5 or 6 dialects and templater groups each).
 
 Job timeouts (measured on the CI runners, runs 39358966536, 39374292833,
 and 39374294152): the smoke benchmark step took 146 to 260 s (timeout 20
 min); a shard took 512 to 1105 s (timeout 90 min); the merge took 1 s
 (timeout 10 min). The margin is for slower runners and for runs that stop
-at the 120 s run timeout.
+at the 120 s run timeout. With the templater groups (run 46586095418): the
+smoke benchmark step took 346 s. Each shard of the full run gets 1 or 2
+templater groups: 170 to 359 s more for the samples of a shard (the sum
+of the samples of these groups in `results/S6/bench-baseline.json`).
 
 Local copies: `scripts/verify` runs the `bench-smoke` job.
 `scripts/verify --full-bench` also runs `bench-full` and `bench-merge`: all
@@ -642,9 +676,19 @@ shards in one report, `out/bench-full.json`, and its baseline check.
 
 ## Benchmark baseline: `results/s2/baseline.json`
 
+The templater benchmarks have their own baseline,
+`results/S6/bench-baseline.json` ([bench.md](bench.md), "Templater
+benchmarks"); `tests/test_bench_templaters.py` checks it, and
+`tests/test_s6_bench.py` checks its tables in `status/S6.md`
+(`scripts/s6/bench_tables.py` writes them). The rules below apply to each baseline, with "all
+benchmarks of one family" (the dialects or the templater groups) in place
+of "all benchmarks".
+
 The S2 baseline is the `out/bench.json` of `scripts/bench --profile full`
 (all tools, all 280 benchmarks) from a controlled run ([bench.md](bench.md),
-"Baseline"). `sqll_harness/bench/baseline.py` has the checks:
+"Baseline"). That run was before the templater benchmarks; now
+`scripts/bench --profile full --family dialects` gives its scope.
+`sqll_harness/bench/baseline.py` has the checks:
 `recorded()` refuses a file with a schema error, another profile or
 sqlfluff ref, a worktree with changes, a missing result or input, or a
 scope that is not all tools of the registry on all benchmarks of the
@@ -656,13 +700,21 @@ profile and each result of the baseline).
 `harness/tests/test_bench_baseline.py` checks the recorded file, the drift
 check, and that the S2 tables of `status/S2.md` are those of the file.
 
-A new tool or a new tool version makes the CI check fail until a new
-baseline is recorded: do the controlled run, copy its `out/bench.json` to
-`results/s2/baseline.json`, and update `status/S2.md`. The record of sqll
+A new tool or a new tool version makes the CI check fail until each
+baseline is recorded again (the baselines of a check must have the same
+tool records). Do one controlled run for each family: `scripts/bench
+--profile full --family dialects`, and copy its `out/bench.json` to
+`results/s2/baseline.json`; then `scripts/bench --profile full --family
+templaters`, and copy its `out/bench.json` to
+`results/S6/bench-baseline.json`. Then update `status/S2.md` and the tables
+of `status/S6.md` (`scripts/s6/bench_tables.py`). A run with no `--family`
+and no `--dialect` has each dialect and each templater group in one report:
+it is the full run of CI, and `recorded()` refuses it as a baseline
+(`tests/test_bench_templaters.py`). The record of sqll
 (the version: crate version and table manifest hash; the settings) does
 not change for each commit (`tests/test_sqll_bench.py`). A change to the
 generated dialect tables changes the manifest hash, thus the sqll version,
-and needs a new controlled baseline.
+and needs a new controlled run of each baseline.
 
 ## Benchmark compare
 
