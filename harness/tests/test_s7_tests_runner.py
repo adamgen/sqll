@@ -12,7 +12,7 @@ from sqll_harness.adapters.base import Adapter, FixResult, LintResult
 from sqll_harness.adapters.sqlfluff_rs import RustConfigConflict
 from sqll_harness.cases import ERROR, FAIL, PASS
 from sqll_harness.s7_tests import runner
-from sqll_harness.s7_tests.caseformat import Case, Node
+from sqll_harness.s7_tests.caseformat import Case, Node, file_content
 from sqll_harness.s7_tests.runner import (
     CaseOutcome,
     NodeOutcome,
@@ -147,6 +147,63 @@ def test_check_files():
     ]
 
 
+# T21 (trace oracle and case runner, extension 6; goal: the trace oracle maps
+# and proves the other calls of the CLI nodes, and fails closed on each other
+# call): a check of a file is its content (a text, or the bytes of a file that
+# is not UTF-8 text), or a text matcher on its content.
+UTF32 = file_content("SELECT 1\n".encode("utf-32"))
+UTF32_OTHER = file_content("SELECT 2\n".encode("utf-32"))
+
+
+def test_check_files_with_a_text_matcher():
+    matcher = {"startswith": "[", "contains": ['"a.sql"'], "not_contains": ["x.sql"]}
+    case = Case(
+        "c",
+        "cli",
+        {"exit_code": 0, "files": {"out.json": matcher}},
+        argv=["lint", "{tmp}/out.json"],
+        tmp_folder=True,
+    )
+    assert check_files(case, {"out.json": '[{"file": "a.sql"}]'}) == []
+    assert check_files(case, {"out.json": '{"file": "x.sql"}'}) == [
+        'files.out.json.startswith: the text starts with \'{"file": "x.sql"}\'',
+        "files.out.json.contains[0]: '\"a.sql\"' is not in the text",
+        "files.out.json.not_contains[0]: 'x.sql' is in the text",
+    ]
+    # The matcher is for a new or changed file: the file must exist.
+    assert check_files(case, {}) == ["files.out.json: the file does not exist"]
+    assert check_files(case, {"out.json": "[", "b.json": ""}) == [
+        "files.b.json: a new file that the case does not give",
+        "files.out.json.contains[0]: '\"a.sql\"' is not in the text",
+    ]
+    # A file that is not UTF-8 text has no text for the matcher.
+    assert check_files(case, {"out.json": UTF32}) == [
+        "files.out.json: the content is not UTF-8 text"
+    ]
+    case.checks["files"]["out.json"] = {"json": [{"file": "a.sql"}]}
+    assert check_files(case, {"out.json": '[{"file": "a.sql"}]'}) == []
+
+
+def test_check_files_with_bytes():
+    assert set(UTF32) == {"base64"} and UTF32 != UTF32_OTHER
+    case = Case(
+        "c",
+        "cli",
+        {"exit_code": 0, "files": {"a.sql": UTF32_OTHER}},
+        cwd="tmp",
+        files={"a.sql": UTF32, "b.sql": UTF32},
+    )
+    assert check_files(case, {"a.sql": UTF32_OTHER, "b.sql": UTF32}) == []
+    assert check_files(case, {"a.sql": UTF32, "b.sql": UTF32_OTHER}) == [
+        f"files.a.sql: not the changed content: {runner._short(UTF32)}",
+        f"files.b.sql: not the unchanged content: {runner._short(UTF32_OTHER)}",
+    ]
+    # The text of the same SQL is not the bytes of the UTF-32 file.
+    assert check_files(case, {"a.sql": "SELECT 2\n", "b.sql": UTF32}) == [
+        "files.a.sql: not the changed content: 'SELECT 2\\n'"
+    ]
+
+
 # Node status.
 
 
@@ -211,10 +268,12 @@ class FakeAdapter(Adapter):
         return FixResult(self.fixed, list(self.errors))
 
 
-def fake_run(tmp_path: Path, name: str = "sqlfluff", exit_code: int = 0) -> ToolRun:
+def fake_run(
+    tmp_path: Path, name: str = "sqlfluff", exit_code: int = 0, script: str = SCRIPT
+) -> ToolRun:
     binary = tmp_path / "bin" / "tool"
     binary.parent.mkdir(exist_ok=True)
-    binary.write_text(SCRIPT)
+    binary.write_text(script)
     binary.chmod(binary.stat().st_mode | stat.S_IEXEC)
     env = {"PATH": "/usr/bin:/bin", "EXIT_CODE": str(exit_code)}
     return ToolRun(name, FakeAdapter(), binary, env)
@@ -271,6 +330,115 @@ def test_cli_case_cwd_and_placeholders(tmp_path):
     ]
 
 
+# T21 (trace oracle and case runner, extension 6): a binary that prints its
+# working folder and its arguments, prints the bytes of the file of "show",
+# and writes the file of "fix" (a text), of "bytes" (bytes that are not UTF-8
+# text: ff fe 53 00), and of "out" (a new file).
+FILE_SCRIPT = """#!/bin/sh
+echo "cwd=$(pwd)"
+printf 'arg=%s\\n' "$@"
+cat > /dev/null
+case "$1" in
+  show) od -An -tx1 "$2" | tr -d ' \\n'; echo ;;
+  fix) printf 'SELECT 1\\n' > "$2" ;;
+  bytes) printf '\\377\\376S\\000' > "$2" ;;
+  out) printf '[{"file": "a.sql"}]' > "$2"; echo "wrote $2" >&2 ;;
+esac
+"""
+
+
+def test_cli_case_in_the_sqlfluff_root_with_a_temporary_folder(tmp_path):
+    from sqll_harness.paths import SQLFLUFF_ROOT
+
+    run = fake_run(tmp_path, script=FILE_SCRIPT)
+    # The case runs in the sqlfluff root; {tmp} is its temporary folder with
+    # its files. The output gives the folder as {tmp}, and the files of the
+    # folder after the run are the outputs of the files check.
+    case = cli_case(
+        argv=["fix", "{tmp}/a.sql"],
+        tmp_folder=True,
+        files={"a.sql": "select 1\n"},
+        checks={
+            "exit_code": 0,
+            "stdout": {"equals": f"cwd={SQLFLUFF_ROOT}\narg=fix\narg={{tmp}}/a.sql\n"},
+            "files": {"a.sql": "SELECT 1\n"},
+        },
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    # A changed file that the case does not give is a failed check, as for a
+    # case in its folder.
+    del case.checks["files"]
+    out = runner.run_case(run, case)
+    assert out == CaseOutcome(
+        "c", FAIL, "files.a.sql: not the unchanged content: 'SELECT 1\\n'"
+    )
+    # A new file in the folder: a text matcher on its content, and the folder
+    # as {tmp} in stderr.
+    case = cli_case(
+        argv=["out", "{tmp}/out.json"],
+        tmp_folder=True,
+        checks={
+            "exit_code": 0,
+            "stderr": {"equals": "wrote {tmp}/out.json\n"},
+            "files": {"out.json": {"startswith": '[{"file": "a.sql"'}},
+        },
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    case.checks["files"]["out.json"] = {"contains": ['"b.sql"']}
+    out = runner.run_case(run, case)
+    assert out == CaseOutcome(
+        "c", FAIL, "files.out.json.contains[0]: '\"b.sql\"' is not in the text"
+    )
+    # A new file with no check is a failed check.
+    del case.checks["files"]
+    out = runner.run_case(run, case)
+    assert out.reason == "files.out.json: a new file that the case does not give"
+    # A case with no temporary folder has no files check: the runner does not
+    # read the folder.
+    assert not cli_case(argv=["out", "x"]).has_tmp
+
+
+def test_cli_case_with_a_file_that_is_not_utf8_text(tmp_path):
+    run = fake_run(tmp_path, script=FILE_SCRIPT)
+    # The binary gets the bytes of the file of the case.
+    case = cli_case(
+        argv=["show", "u.sql"],
+        cwd="tmp",
+        files={"u.sql": {"base64": "//5zAA=="}},
+        checks={"exit_code": 0, "stdout": {"contains": ["\nfffe7300\n"]}},
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    # The bytes of a changed file: the check gives them, and a text or a
+    # text matcher is not these bytes.
+    case = cli_case(
+        argv=["bytes", "u.sql"],
+        cwd="tmp",
+        files={"u.sql": {"base64": "//5zAA=="}},
+        checks={"exit_code": 0, "files": {"u.sql": {"base64": "//5TAA=="}}},
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    case.checks["files"]["u.sql"] = {"base64": "//5zAA=="}
+    out = runner.run_case(run, case)
+    assert out.status == FAIL
+    assert out.reason == (
+        "files.u.sql: not the changed content: {'base64': '//5TAA=='}"
+    )
+    case.checks["files"]["u.sql"] = "S"
+    assert runner.run_case(run, case).status == FAIL
+    case.checks["files"]["u.sql"] = {"contains": ["S"]}
+    out = runner.run_case(run, case)
+    assert out == CaseOutcome("c", FAIL, "files.u.sql: the content is not UTF-8 text")
+    # The read of the folder gives each content in the one form of the case
+    # format: before T21 it replaced the bytes that are not UTF-8.
+    (tmp_path / "t").mkdir()
+    (tmp_path / "t" / "a.sql").write_bytes(b"\xff\xfeS\x00")
+    (tmp_path / "t" / "b.sql").write_bytes("select \u00e9\n".encode())
+    assert runner.read_tree(tmp_path / "t") == {
+        "a.sql": {"base64": "//5TAA=="},
+        "b.sql": "select \u00e9\n",
+    }
+
+
 def test_cli_case_changed_file_that_the_case_does_not_give(tmp_path):
     run = fake_run(tmp_path)
     case = cli_case(
@@ -319,6 +487,21 @@ def test_sqlfluff_rs_layer(tmp_path):
     # A command that reads no config file gets no layer.
     case = cli_case(argv=["version"], checks={"exit_code": 0})
     assert runner.run_case(run, case).status == PASS
+    # T21 (trace oracle and case runner, extension 6): a case in the sqlfluff
+    # root with a temporary folder, and a file that is not UTF-8 text with no
+    # layer key, get the layer.
+    case = cli_case(
+        argv=["lint", "{tmp}/a.sql"],
+        tmp_folder=True,
+        files={"a.sql": file_content("select 1\n".encode("utf-32"))},
+        checks={"exit_code": 0},
+    )
+    case.checks["stdout"] = {
+        "contains": [
+            f"arg=lint\narg=--config\narg={run.layer_file}\narg={{tmp}}/a.sql\n"
+        ]
+    }
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
 
 
 @pytest.mark.parametrize(
@@ -338,6 +521,36 @@ def test_sqlfluff_rs_layer(tmp_path):
             argv=["lint", "d"],
             cwd="tmp",
             files={"d/a.sql": "-- sqlfluff:use_rust_parser:False\nselect 1\n"},
+        ),
+        # T21 (trace oracle and case runner, extension 6): a layer key in a
+        # file that is not UTF-8 text (UTF-16 and UTF-32 have a zero byte
+        # between the letters), and in the folder of a case in the sqlfluff
+        # root.
+        cli_case(
+            argv=["lint", "a.sql"],
+            cwd="tmp",
+            files={
+                "a.sql": file_content(
+                    "-- sqlfluff:use_rust_parser:False\nselect 1\n".encode("utf-16")
+                )
+            },
+        ),
+        cli_case(
+            argv=["lint", "a.sql"],
+            cwd="tmp",
+            files={
+                "a.sql": file_content(
+                    "-- sqlfluff:use_rust_rules:False\nselect 1\n".encode("utf-32")
+                )
+            },
+        ),
+        cli_case(
+            argv=["lint", "{tmp}/a.sql"],
+            tmp_folder=True,
+            files={
+                "a.sql": "select 1\n",
+                ".sqlfluff": "[sqlfluff]\nuse_rust_parser=1\n",
+            },
         ),
     ],
 )

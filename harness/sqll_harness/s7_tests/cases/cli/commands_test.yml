@@ -126,6 +126,30 @@ nodes:
           stderr:
             contains: [User Error, No dialect was specified]
             not_contains: [Traceback (most recent call last)]
+  # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+  # maps and proves the other calls of the CLI nodes, and fails closed on
+  # each other call), proof node of the map of the worker processes: with
+  # "-p 2" the sqlfluff runner makes a pool of 2 worker processes (new Python
+  # processes). The trace records the pool and each process of the CLI
+  # call; with sqlfluff[rs], each worker gets the Rust parser and rules, as
+  # the binary gives them with its config layer.
+  - node: test/cli/commands_test.py::test__cli__command_lint_parse[command20]
+    asserts:
+      L642:ret_code: ["processes:exit_code"]
+    cases:
+      - name: processes
+        run: cli
+        argv:
+          - lint
+          - -n
+          - --ignore
+          - linting
+          - -p
+          - "2"
+          - test/fixtures/linter/operator_errors.sql
+          - test/fixtures/linter/comma_errors.sql
+        checks:
+          exit_code: 0
   - node: test/cli/commands_test.py::test__cli__command_version
     asserts:
       L1330: ["version:exit_code"]
@@ -147,6 +171,44 @@ nodes:
           exit_code: 0
           stdout:
             contains: [4.4.0]
+  # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+  # maps and proves the other calls of the CLI nodes, and fails closed on
+  # each other call), proof node of the map of a call in the sqlfluff root
+  # with a temporary folder: the 2 SQL files are paths in the sqlfluff root,
+  # and the output file is in the temporary folder of the node. Thus the
+  # case runs in the sqlfluff root with the folder as {tmp} (tmp_folder).
+  # The check of the output file is a text matcher, not the content: the
+  # content has the description of each violation, which is not a part of
+  # the assert (the set of the "file" values has 2 paths). The JSON text
+  # starts with a record of the first file and has a record of the second
+  # file. The other 11 asserts of the test are in the branches of the other
+  # formats (not-reproduced record).
+  - node: test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]
+    asserts:
+      L2209:ret_code: ["lint:exit_code"]
+      L2257:
+        - "lint:files[outfile.json].startswith"
+        - "lint:files[outfile.json].contains[0]"
+    cases:
+      - name: lint
+        run: cli
+        argv:
+          - lint
+          - test/fixtures/linter/indentation_errors.sql
+          - test/fixtures/linter/multiple_sql_errors.sql
+          - --format
+          - github-annotation
+          - --disable-progress-bar
+          - --write-output
+          - "{tmp}/outfile.json"
+        tmp_folder: true
+        checks:
+          exit_code: 1
+          files:
+            outfile.json:
+              startswith: '[{"file": "test/fixtures/linter/indentation_errors.sql", '
+              contains:
+                - '}, {"file": "test/fixtures/linter/multiple_sql_errors.sql", '
   # T20 (trace oracle and case runner, extension 5; goal: the trace oracle
   # maps and proves the CLI calls of the CLI nodes that do not use
   # CliRunner.invoke, and fails closed on each other call), proof node of the

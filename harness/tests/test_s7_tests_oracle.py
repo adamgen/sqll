@@ -129,6 +129,34 @@ NO_DIALECT = f"{FLUFFCONFIG}::test__config_missing_dialect"
 # Command.main in a temporary folder, and a get_config call that returns.
 NO_CORRUPT = next(n.id for n in CASES.nodes if "fix_no_corrupt_file_contents" in n.id)
 DEFAULT_CONFIG = f"{CLI}::test_cli_get_default_config"
+# T21 (trace oracle and case runner, extension 6): the proof nodes of the map
+# of a call in the sqlfluff root with a temporary folder, and of the map of
+# the worker processes of a CLI call.
+SERIALIZE = (
+    f"{CLI}::test__cli__command_lint_serialize_multiple_files"
+    "[outfile-github-annotation]"
+)
+PROCESSES = f"{CLI}::test__cli__command_lint_parse[command20]"
+# The 2 paths of SERIALIZE in the sqlfluff root.
+_SERIALIZE_PATHS = [
+    "test/fixtures/linter/indentation_errors.sql",
+    "test/fixtures/linter/multiple_sql_errors.sql",
+]
+# The lines of the asserts of SERIALIZE in the branches of the other output
+# formats (the not-reproduced record).
+SERIALIZE_OTHER_FORMATS = (
+    2229,
+    2231,
+    2234,
+    2237,
+    2241,
+    2244,
+    2245,
+    2247,
+    2253,
+    2261,
+    2267,
+)
 
 
 def check(tool="sqlfluff", trace=None, nodes=None, report=None, records=None):
@@ -170,26 +198,28 @@ def test_the_oracle_agrees_with_each_converted_case(tool):
     # of T16, the 2 proof nodes of T17, the 49 rule nodes of T7, the 15
     # Jinja rule nodes of T18, the 1 Rust dispatch node of T8, the 5 rule
     # nodes of T22, the 2 config proof nodes of T19, the 7 config nodes of
-    # T9, and the 2 CLI proof nodes of T20.
-    assert result["counts"]["agree"] == result["counts"]["nodes"] == 123
+    # T9, the 2 CLI proof nodes of T20, and the 2 CLI proof nodes of T21.
+    assert result["counts"]["agree"] == result["counts"]["nodes"] == 125
     status = {n["id"]: n["results"][tool]["status"] for n in REPORT["nodes"]}
     for node in result["nodes"]:
         assert node["trace"] == status[node["id"]], node["id"]
         assert node["pytest"] == {"pass": "passed", "fail": "failed"}[node["trace"]]
         assert node["errors"] == []
-    # Each assert of the source tests: 254 (97 before T7, 184 before T18,
+    # Each assert of the source tests: 268 (97 before T7, 184 before T18,
     # 213 before T8, 214 before T22, 223 before T19, 226 before T9, 250
-    # before T20). A check
-    # cites each, but the 6 asserts of the not-reproduced record (T9: 2
+    # before T20, 254 before T21). A check
+    # cites each, but the 17 asserts of the not-reproduced record (T9: 2
     # templater_selection error nodes, L107 and L108, and
-    # test__api__immutable_config, L429 and L433).
-    assert result["counts"]["asserts"] == 254
-    assert result["counts"]["not_reproduced"] == 6
+    # test__api__immutable_config, L429 and L433; T21: the 11 asserts of
+    # the proof node SERIALIZE in the branches of the other formats).
+    assert result["counts"]["asserts"] == 268
+    assert result["counts"]["not_reproduced"] == 17
     reproduced = {n["id"]: n["not_reproduced"] for n in result["nodes"]}
     assert {k: v for k, v in reproduced.items() if v} == {
         f"{FLUFFCONFIG}::test__config__templater_selection[afefhlsakufe-None-True]": 2,
         f"{FLUFFCONFIG}::test__config__templater_selection[-None-True]": 2,
         f"{FLUFFCONFIG}::test__api__immutable_config": 2,
+        SERIALIZE: 11,
     }
     internal = [e["id"] for e in REPORT["excluded"] if e["class"] == "python-internal"]
     assert [n["id"] for n in result["python_internal"]] == internal
@@ -230,6 +260,47 @@ def test_the_sqlfluff_rs_failure_is_the_report_failure():
     assert sum(n["trace"] == "fail" for n in nodes.values()) == 1
 
 
+def test_the_recorded_traces_of_the_proof_nodes_of_t21():
+    # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+    # maps and proves the other calls of the CLI nodes, and fails closed on
+    # each other call).
+    for tool, trace in TRACES.items():
+        rust = tool == oracle.RUST_TOOL
+        # The CLI call with the worker pool of the sqlfluff runner: 2 worker
+        # processes (new Python processes) are a part of the call, and the
+        # node has no other process. With sqlfluff[rs], each worker has the
+        # Rust settings.
+        node = _node(trace, PROCESSES)
+        call = node["calls"][0]
+        assert node["processes"] == [] and call["pools"] == [2]
+        workers = [p for p in call["processes"] if p["kind"] == "worker"]
+        assert 1 <= len(workers) <= 2
+        assert all(p["rust"] is rust for p in workers)
+        assert {p["kind"] for p in call["processes"]} <= {"worker", "tracker"}
+        (mapped,) = oracle.map_call(call)
+        assert mapped.inputs["cwd"] == "sqlfluff" and mapped.in_root is None
+        # The call in the sqlfluff root with paths in the root and an output
+        # file in the temporary folder: the case runs in the root with the
+        # folder, which is empty before the call.
+        call = _call(trace, SERIALIZE)
+        assert call["inputs"]["cwd"] == "{sqlfluff}"
+        assert call["inputs"]["tmp"]["files"] == {}
+        assert call["inputs"]["tmp"]["cwd_paths"] == _SERIALIZE_PATHS
+        assert list(call["outputs"]["files"]) == ["outfile.json"]
+        (mapped,) = oracle.map_call(call)
+        assert mapped.inputs["cwd"] == "sqlfluff"
+        assert mapped.inputs["tmp_folder"] is True and mapped.inputs["files"] == {}
+        assert mapped.in_root.startswith(f"the arguments {_SERIALIZE_PATHS} are paths")
+    # The description of CP01 in the output file is of the tool: the check of
+    # the file is a text matcher that does not read it.
+    files = {
+        tool: _call(trace, SERIALIZE)["outputs"]["files"]["outfile.json"]
+        for tool, trace in TRACES.items()
+    }
+    assert "CP01: Keywords must be consistently upper case." in files["sqlfluff"]
+    assert "CP01: Keywords must be consistent." in files["sqlfluff-rs"]
+
+
 def test_each_trace_is_of_its_tool():
     for tool, trace in TRACES.items():
         assert oracle.trace_errors(trace, tool, list(trace["nodes"])) == []
@@ -242,11 +313,15 @@ def test_each_trace_is_of_its_tool():
 
 def test_the_pointer_section_makes_the_record_a_part_of_rule_7():
     # Decision 4: T4 adds the pointer section in harness/not-reproduced.md.
-    # T9 (convert the config tests) adds the first 6 rows: each is of a
-    # converted node, and no check cites its assert.
+    # T9 (convert the config tests) adds the 6 rows of the config nodes: each
+    # is of a converted node, and no check cites its assert.
     records = oracle.load_not_reproduced()
     assert records.errors == []
+    # The rows are in the order of the nodes of the scope.
     assert [(r.node.split("::")[1], r.assert_id) for r in records.records] == [
+        # T21 (trace oracle and case runner, extension 6): the asserts of
+        # its proof node in the branches of the other output formats.
+        *[(SERIALIZE.split("::")[1], f"L{line}") for line in SERIALIZE_OTHER_FORMATS],
         ("test__config__templater_selection[afefhlsakufe-None-True]", "L107"),
         ("test__config__templater_selection[afefhlsakufe-None-True]", "L108"),
         ("test__config__templater_selection[-None-True]", "L107"),
@@ -254,14 +329,17 @@ def test_the_pointer_section_makes_the_record_a_part_of_rule_7():
         ("test__api__immutable_config", "L429"),
         ("test__api__immutable_config", "L433"),
     ]
-    assert all(r.node.startswith(f"{FLUFFCONFIG}::") for r in records.records)
+    assert all(
+        r.node.startswith(f"{FLUFFCONFIG}::") or r.node == SERIALIZE
+        for r in records.records
+    )
     assert records.pointer
-    assert RECORDED["not_reproduced"] == {"records": 6, "pointer": True}
+    assert RECORDED["not_reproduced"] == {"records": 17, "pointer": True}
     cited = {n.id: n.asserts for n in CASES.nodes}
     for r in records.records:
         assert r.assert_id not in cited[r.node], r
     for tool in oracle.TOOLS:
-        assert RECORDED["tools"][tool]["counts"]["not_reproduced"] == 6
+        assert RECORDED["tools"][tool]["counts"]["not_reproduced"] == 17
 
 
 def test_design_record_gives_the_limits():
@@ -288,6 +366,12 @@ def test_design_record_gives_the_limits():
         # T20 (trace oracle and case runner, extension 5).
         "Command call (T20): `Command.main` of a sqlfluff command",
         "`get_config` call (T20): only a call that returns",
+        # T21 (trace oracle and case runner, extension 6).
+        "Call in the submodule root with a temporary folder (T21",
+        "File contents (T21): the trace and the runner compare the bytes",
+        "State of the node that the trace does not see",
+        "the worker processes of the sqlfluff runner in a CLI call"
+        " (`CliRunner.invoke`) are a part of the call",
     ):
         assert text in words, text
     oracle_section = DESIGN[DESIGN.index("## Trace oracle") :]
@@ -299,6 +383,12 @@ def test_design_record_gives_the_limits():
         "Maps of T20",
         "Command call (`Command.main` of a sqlfluff command or of the group",
         "`get_config` call (`get_config(extra_config_path, ignore_local_config,",
+        # T21 (trace oracle and case runner, extension 6).
+        "Maps of T21",
+        "Call in the submodule root with a temporary folder (a CLI call or a"
+        " command call; `oracle._in_root`)",
+        "File that is not UTF-8 text: the trace and the case give its bytes",
+        "Worker processes of a CLI call: with more than 1 process",
     ):
         assert text in oracle_words, text
 
@@ -1031,6 +1121,20 @@ def test_rust_trace_mutations_make_the_oracle_fail():
     assert errors_with(result, "--rust: the parse runs are"), result["errors"]
     result = check("sqlfluff-rs", trace=TRACES["sqlfluff"])
     assert errors_with(result, "the trace is not of the tool sqlfluff-rs")
+    # T21 (trace oracle and case runner, extension 6): each worker process of
+    # a CLI call has the Rust settings. A worker with no Rust settings (as in
+    # a trace of sqlfluff), or whose settings failed, is an error.
+    for value in (False, "SystemExit: error: --rust needs sqlfluffrs"):
+
+        def no_rust(trace, value=value):
+            _call(trace, PROCESSES)["processes"][0]["rust"] = value
+
+        result = check("sqlfluff-rs", trace=_trace(no_rust, "sqlfluff-rs"))
+        assert errors_with(
+            result,
+            f"{PROCESSES}: a worker process of a CLI call has the Rust settings"
+            f" {value!r}, not True; the trace is not of the tool sqlfluff-rs",
+        ), result["errors"]
     # T8: a mock or spy node can have Linter string calls only with a
     # unittest.mock patch, and only sqlfluff (no Rust parser) can skip it.
     for node_id in (CP01_SPY, CP01_MOCK):
@@ -1693,6 +1797,143 @@ UNMAPPED += [
 ]
 
 
+# T21 (trace oracle and case runner, extension 6): a call in the sqlfluff root
+# with a temporary folder, and a CLI call with the worker processes of the
+# sqlfluff runner (the recorded traces of the 2 proof nodes).
+UNMAPPED += [
+    (
+        "more worker processes than the pool of the call has",
+        lambda t: _call(t, PROCESSES)["processes"].extend(
+            [{"kind": "worker", "rust": False}] * 2
+        ),
+        f"error: sqlfluff: {PROCESSES}: case processes: the CLI call starts 4"
+        " worker processes, but the pools of the sqlfluff runner in the call have 2"
+        " processes",
+    ),
+    (
+        "worker processes and no pool of the sqlfluff runner",
+        lambda t: _call(t, PROCESSES).pop("pools"),
+        f"error: sqlfluff: {PROCESSES}: case processes: the CLI call starts 2"
+        " worker processes, but the pools of the sqlfluff runner in the call have 0"
+        " processes",
+    ),
+    (
+        "a process of the call that is not a pool worker",
+        lambda t: _call(t, PROCESSES)["processes"].append(
+            {"kind": "other", "rust": False}
+        ),
+        f"error: sqlfluff: {PROCESSES}: case processes: the CLI call starts 1"
+        " Python processes that are not worker processes of a pool of the sqlfluff"
+        " runner",
+    ),
+    (
+        "a second resource tracker",
+        lambda t: _call(t, PROCESSES)["processes"].append(
+            {"kind": "tracker", "rust": False}
+        ),
+        f"error: sqlfluff: {PROCESSES}: case processes: the CLI call starts 2"
+        " resource trackers, not 1",
+    ),
+    (
+        "a worker process with the Rust settings",
+        lambda t: _call(t, PROCESSES)["processes"][0].update(rust=True),
+        f"error: sqlfluff: {PROCESSES}: a worker process of a CLI call has the"
+        " Rust settings True, not False; the trace is not of the tool sqlfluff",
+    ),
+    (
+        "a Python process of the node outside the CLI call",
+        lambda t: _node(t, PROCESSES)["processes"].append("new Python process"),
+        f"error: sqlfluff: {PROCESSES}: starts a process: new Python process",
+    ),
+    (
+        "a sqlfluff config above the folder of a call in the root",
+        lambda t: _call(t, SERIALIZE)["inputs"]["tmp"].update(
+            outer_config={"core": {"dialect": "ansi"}}
+        ),
+        f"error: sqlfluff: {SERIALIZE}: case lint: a folder above the temporary"
+        " folder has a sqlfluff config {'core': {'dialect': 'ansi'}}",
+    ),
+    (
+        "a call with no path in the sqlfluff root",
+        lambda t: _call(t, SERIALIZE)["inputs"]["tmp"].update(cwd_paths=[]),
+        f"error: sqlfluff: {SERIALIZE}: case lint: input cwd: the case gives"
+        " 'sqlfluff', the trace 'tmp'",
+    ),
+    (
+        "an output file that is not UTF-8 text",
+        lambda t: _call(t, SERIALIZE)["outputs"]["files"].update(
+            {"outfile.json": {"base64": "//4="}}
+        ),
+        f"error: sqlfluff: {SERIALIZE}: check 2: the checks on the traced outputs"
+        " give fail, pytest gives passed",
+    ),
+    (
+        "no output file",
+        lambda t: _call(t, SERIALIZE)["outputs"]["files"].clear(),
+        f"error: sqlfluff: {SERIALIZE}: check 2: the checks on the traced outputs"
+        " give fail, pytest gives passed",
+    ),
+]
+
+
+def _in_the_folder(node):
+    node.cases[0].cwd = "tmp"
+    node.cases[0].tmp_folder = False
+
+
+MAP_EXIT_MUTATIONS += [
+    (
+        "a case in the root with no folder",
+        SERIALIZE,
+        lambda n: setattr(n.cases[0], "tmp_folder", False),
+        "case lint: input tmp_folder: the case gives False, the trace True",
+    ),
+    (
+        "a case in the folder of a call with paths in the root",
+        SERIALIZE,
+        _in_the_folder,
+        f"case lint: the arguments {_SERIALIZE_PATHS} are paths in the sqlfluff"
+        " root; the case runs in the temporary folder",
+    ),
+    (
+        "a changed output file of a call in the root",
+        SERIALIZE,
+        lambda n: n.cases[0].argv.__setitem__(-1, "{tmp}/other.json"),
+        "case lint: input argv",
+    ),
+    (
+        "a file in the folder that the call did not have",
+        SERIALIZE,
+        lambda n: n.cases[0].files.update({"a.sql": "SELECT 1\n"}),
+        "case lint: input files",
+    ),
+    (
+        "a changed matcher of the output file",
+        SERIALIZE,
+        _checks(["files", "outfile.json", "contains"], ['{"file": "x.sql", ']),
+        "check 2: the checks on the traced outputs give fail",
+    ),
+    (
+        "another content of the output file",
+        SERIALIZE,
+        _checks(["files", "outfile.json"], "[]"),
+        "check 2: the checks on the traced outputs give fail",
+    ),
+    (
+        "no check of the output file",
+        SERIALIZE,
+        lambda n: n.cases[0].checks.pop("files"),
+        "check 2: the checks on the traced outputs give fail",
+    ),
+    (
+        "a changed number of processes",
+        PROCESSES,
+        lambda n: n.cases[0].argv.__setitem__(5, "3"),
+        "case processes: input argv",
+    ),
+]
+
+
 @pytest.mark.parametrize(
     ("change", "error"), [m[1:] for m in UNMAPPED], ids=[m[0] for m in UNMAPPED]
 )
@@ -1708,7 +1949,8 @@ def test_an_unmapped_call_makes_the_oracle_exit_1(
 
 def test_a_record_is_refused_before_the_pointer_section():
     nodes = _set(DIRECTED, _uncite("L108"))
-    # The 6 rows of the record (T9, convert the config tests) and 1 more row.
+    # The 17 rows of the record (T9, convert the config tests: 6; T21, trace
+    # oracle and case runner, extension 6: 11) and 1 more row.
     rows = [*oracle.load_not_reproduced().records]
     row = oracle.Record(DIRECTED, "L108", "a reason")
     result = check(nodes=nodes, records=oracle.NotReproduced([*rows, row], False))
@@ -1717,10 +1959,11 @@ def test_a_record_is_refused_before_the_pointer_section():
     # With the pointer section (T4), the row covers the assert.
     result = check(nodes=nodes, records=oracle.NotReproduced([*rows, row], True))
     assert result["errors"] == []
-    assert result["counts"]["not_reproduced"] == 7
-    # Without the 6 rows of T9, their asserts have no citation and no row.
+    assert result["counts"]["not_reproduced"] == 18
+    # Without the 17 rows of T9 and T21, their asserts have no citation and
+    # no row.
     result = check(nodes=nodes, records=oracle.NotReproduced([row], True))
-    assert len(errors_with(result, "no check cites it and no record has it")) == 6
+    assert len(errors_with(result, "no check cites it and no record has it")) == 17
 
 
 @pytest.mark.parametrize(
@@ -2993,7 +3236,8 @@ def test_trace_step_maps_the_calls_of_t18(tmp_path):
 
     # The calls that the maps do not know: each is an error with a message.
     # output_line_length of the folder config changes the lint output only
-    # when the folder is the working folder (the CLI reads it from there).
+    # when the folder is the working folder (the CLI reads it from there):
+    # a case in the folder (cwd: tmp) is still an error.
     refused = {
         "test_tmp_config_root_other_outputs": (
             "the temporary folder has the config or ignore files ['.sqlfluff'];"
@@ -3009,9 +3253,28 @@ def test_trace_step_maps_the_calls_of_t18(tmp_path):
         ),
     }
     for test, error in refused.items():
-        node = _tree_node(root, name + test, [_cli_case("lint", ["lint"], 0)])
+        case = _cli_case("lint", ["lint"], 0, cwd="tmp")
+        node = _tree_node(root, name + test, [case])
         errors = oracle.check_node(node, traced[name + test], "pass", root, []).errors
         assert any(error in e for e in errors), (test, errors)
+    # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+    # maps and proves the other calls of the CLI nodes, and fails closed on
+    # each other call): that call maps to a case in the sqlfluff root with
+    # the folder (tmp_folder), which is the call as it ran.
+    test = "test_tmp_config_root_other_outputs"
+    case = _cli_case(
+        "lint",
+        ["lint", *args],
+        1,
+        tmp_folder=True,
+        files={
+            ".sqlfluff": "[sqlfluff]\noutput_line_length = 30\n",
+            "a.sql": TREE_T18_SQL,
+        },
+    )
+    node = _tree_node(root, name + test, [case])
+    result = oracle.check_node(node, traced[name + test], "pass", root, [])
+    assert result.errors == [] and result.trace == "pass", result.errors
 
 
 # T8 (Rust dispatch tests cp01, cp03, cp04: classification and conversion):
@@ -4056,6 +4319,41 @@ T20_REFUSED = {
 }
 
 
+# T21 (trace oracle and case runner, extension 6): these 2 command calls ran
+# in the sqlfluff root with a temporary folder. A case in the folder (cwd:
+# tmp) is still an error with the message of T20_REFUSED; the call now maps to
+# a case in the sqlfluff root with the folder (_t20_in_root).
+T20_IN_ROOT = ("test_command_root_and_tmp", "test_command_root_config")
+
+
+def _t20_refused_case(test: str) -> caseformat.Case:
+    cwd = "tmp" if test in T20_IN_ROOT else "sqlfluff"
+    return _cli_case("x", ["lint", "-"], 2, cwd=cwd)
+
+
+def _t20_in_root() -> dict[str, list[caseformat.Case]]:
+    return {
+        "test_command_root_and_tmp": [
+            _cli_case(
+                "lint",
+                ["lint", "--dialect", "ansi", "a.sql", "{tmp}/b.sql"],
+                1,
+                tmp_folder=True,
+                files={"b.sql": T20_SQL},
+            )
+        ],
+        "test_command_root_config": [
+            _cli_case(
+                "lint",
+                ["lint", "{tmp}/b.sql"],
+                1,
+                tmp_folder=True,
+                files={".sqlfluff": "[sqlfluff]\ndialect = ansi\n", "b.sql": T20_SQL},
+            )
+        ],
+    }
+
+
 def _t20_good() -> dict[str, list[caseformat.Case]]:
     return {
         # A command in its temporary folder: the files before and after.
@@ -4178,9 +4476,16 @@ def test_trace_step_maps_the_calls_of_t20(tmp_path, tool):
     assert errors == ["case version: a stdout check; a command call has no stdout"]
     # Each other command or get_config call is an error with a message.
     for test, error in T20_REFUSED.items():
-        node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
+        node = _tree_node(root, name + test, [_t20_refused_case(test)])
         errors = oracle.check_node(node, traced[name + test], "pass", root, []).errors
         assert any(error in e for e in errors), (test, errors)
+    # T21 (trace oracle and case runner, extension 6): the 2 command calls
+    # in the sqlfluff root with a temporary folder map to a case in the
+    # sqlfluff root with the folder (tmp_folder).
+    for test, cases in _t20_in_root().items():
+        node = _tree_node(root, name + test, cases)
+        result = oracle.check_node(node, traced[name + test], "pass", root, [])
+        assert result.errors == [] and result.trace == "pass", (test, result.errors)
 
 
 # A changed input of each map of T20 gives exit code 1 with a message, also a
@@ -4257,6 +4562,629 @@ def test_the_oracle_script_on_the_maps_of_t20(tmp_path, monkeypatch, capsys):
     ) in err, err
     # Each command or get_config call that the oracle does not map.
     for test, error in T20_REFUSED.items():
+        node = _tree_node(root, name + test, [_t20_refused_case(test)])
+        assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, [node]) == 1
+        err = capsys.readouterr().err
+        assert f"error: sqlfluff: {name}{test}: " in err and error in err, err
+
+
+# T21 (trace oracle and case runner, extension 6; goal: the trace oracle maps
+# and proves the other calls of the CLI nodes, and fails closed on each other
+# call): the trace step and the oracle on an eighth test tree, with the
+# oracle tools. (a) and (c): a call in the sqlfluff root with a temporary
+# folder that a case in the folder cannot give (paths in the root, or a config
+# file in the folder with other outputs there) maps to a case in the root
+# with the folder (tmp_folder). (b): a CLI call with the worker pool of the
+# sqlfluff runner maps to its CLI case; with sqlfluff[rs], each worker has the
+# Rust settings. (d): a file that is not UTF-8 text is in the case as its
+# bytes. Each other process is an error with a message.
+
+TREE_T21 = """
+import multiprocessing
+import os
+import subprocess
+import sys
+import tempfile
+from unittest import mock
+
+import pytest
+from click.testing import CliRunner
+from sqlfluff.cli import commands
+from sqlfluff.cli.commands import fix, lint
+
+SQL = "SELECT a from b\\n"
+ANNOTATION = ["--format", "github-annotation", "--write-output"]
+
+
+def test_root_and_folder(tmp_path):
+    out = str(tmp_path / "out.json")
+    args = ["--dialect", "ansi", "a.sql", "b.sql", *ANNOTATION, out]
+    assert CliRunner().invoke(lint, args).exit_code == 1
+    assert '"file": "b.sql"' in (tmp_path / "out.json").read_text()
+
+
+def test_root_and_folder_no_file(tmp_path):
+    out = str(tmp_path / "out.json")
+    args = ["--dialect", "ansi", "a.sql", "--format", "none", "--write-output", out]
+    assert CliRunner().invoke(lint, args).exit_code == 1
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_folder_config_other_outputs(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("[tool.sqlfluff.core\\n")
+    (tmp_path / "q.sql").write_text(SQL)
+    result = CliRunner().invoke(lint, ["--dialect", "ansi", str(tmp_path / "q.sql")])
+    assert result.exit_code == 2
+    assert "User Error" in result.stderr
+
+
+def test_command_root_and_folder(tmp_path):
+    (tmp_path / "c.sql").write_text(SQL)
+    with pytest.raises(SystemExit) as e:
+        lint(["--dialect", "ansi", "a.sql", str(tmp_path / "c.sql")])
+    assert e.value.code == 1
+
+
+def test_bytes():
+    folder = tempfile.mkdtemp()
+    path = os.path.join(folder, "u.sql")
+    with open(path, "w", encoding="utf-32") as f:
+        f.write(SQL)
+    args = ["--dialect", "ansi", "--rules", "CP01", path]
+    assert CliRunner().invoke(lint, args).exit_code == 1
+    assert CliRunner().invoke(fix, args).exit_code == 0
+    with open(path, encoding="utf-32") as f:
+        assert f.read() == "SELECT a FROM b\\n"
+
+
+def test_processes():
+    args = ["--dialect", "ansi", "--processes", "2", "a.sql", "b.sql"]
+    result = CliRunner().invoke(lint, args)
+    assert result.exit_code == 1
+    assert "CP01" in result.stdout
+
+
+def test_processes_folder_config(tmp_path):
+    (tmp_path / ".sqlfluff").write_text("[sqlfluff]\\ndialect = ansi\\n")
+    (tmp_path / "c.sql").write_text(SQL)
+    (tmp_path / "d.sql").write_text(SQL)
+    args = ["--processes", "2", str(tmp_path / "c.sql"), str(tmp_path / "d.sql")]
+    assert CliRunner().invoke(lint, args).exit_code == 1
+
+
+def _in_the_command(start):
+    real = commands.get_linter_and_formatter
+
+    def run(*args, **kwargs):
+        start()
+        return real(*args, **kwargs)
+
+    return mock.patch.object(commands, "get_linter_and_formatter", run)
+
+
+def _python():
+    subprocess.run([sys.executable, "-c", "pass"], check=True)
+
+
+def _pool():
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        assert pool.map(abs, [-1]) == [1]
+
+
+def test_other_process_in_call():
+    with _in_the_command(_python):
+        assert CliRunner().invoke(lint, ["--dialect", "ansi", "a.sql"]).exit_code == 1
+
+
+def test_other_pool_in_call():
+    with _in_the_command(_pool):
+        assert CliRunner().invoke(lint, ["--dialect", "ansi", "a.sql"]).exit_code == 1
+
+
+def test_command_processes():
+    with pytest.raises(SystemExit):
+        lint(["--dialect", "ansi", "--processes", "2", "a.sql", "b.sql"])
+"""
+T21_SQL = "SELECT a from b\n"
+T21_BAD_TOML = "[tool.sqlfluff.core\n"
+T21_ANNOTATION = ["--format", "github-annotation", "--write-output", "{tmp}/out.json"]
+T21_REFUSED = {
+    "test_other_process_in_call": "the CLI call starts 1 Python processes that are"
+    " not worker processes of a pool of the sqlfluff runner",
+    "test_other_pool_in_call": "the CLI call starts 1 worker processes, but the"
+    " pools of the sqlfluff runner in the call have 0 processes",
+    "test_command_processes": "starts a process: new Python process",
+}
+# A case in the temporary folder (cwd: tmp) of a call that ran in the sqlfluff
+# root and that such a case cannot give: the error of the case.
+T21_NOT_IN_THE_FOLDER = {
+    "test_root_and_folder": "the arguments ['a.sql', 'b.sql'] are paths in the"
+    " sqlfluff root; the case runs in the temporary folder",
+    "test_folder_config_other_outputs": "the temporary folder has the config or"
+    " ignore files ['pyproject.toml']; the run of the call in the folder gives"
+    " other outputs: ['stdout', 'stderr']",
+    "test_command_root_and_folder": "the arguments ['a.sql'] are paths in the"
+    " sqlfluff root; the case runs in the temporary folder",
+    "test_processes_folder_config": "the temporary folder has the config or ignore"
+    " files ['.sqlfluff'], and the call has a worker pool: the order of the files"
+    " in its output can change between 2 runs, so the run of the call in the"
+    " folder is no proof of a case in the folder",
+}
+
+
+def _utf32(text: str) -> dict[str, str]:
+    """The content of a UTF-32 file in the case format (not UTF-8 text)."""
+    return caseformat.file_content(text.encode("utf-32"))
+
+
+def _t21_good() -> dict[str, list[caseformat.Case]]:
+    bytes_argv = ["--dialect", "ansi", "--rules", "CP01", "{tmp}/u.sql"]
+    return {
+        # (a): 2 paths in the sqlfluff root and an output file in the folder.
+        # The check of the new file is a text matcher.
+        "test_root_and_folder": [
+            _cli_case(
+                "lint",
+                ["lint", "--dialect", "ansi", "a.sql", "b.sql", *T21_ANNOTATION],
+                1,
+                tmp_folder=True,
+                checks={
+                    "stdout": {"equals": ""},
+                    "files": {
+                        "out.json": {
+                            "startswith": '[{"file": "a.sql", ',
+                            "contains": ['}, {"file": "b.sql", '],
+                        }
+                    },
+                },
+            )
+        ],
+        # The format "none" writes no file: the folder stays empty.
+        "test_root_and_folder_no_file": [
+            _cli_case(
+                "lint",
+                ["lint", "--dialect", "ansi", "a.sql", "--format", "none"]
+                + ["--write-output", "{tmp}/out.json"],
+                1,
+                tmp_folder=True,
+            )
+        ],
+        # (c): a config file in the folder; the call in the root gives a
+        # user error on stderr, the run in the folder an error on stdout.
+        "test_folder_config_other_outputs": [
+            _cli_case(
+                "lint",
+                ["lint", "--dialect", "ansi", "{tmp}/q.sql"],
+                2,
+                tmp_folder=True,
+                files={"pyproject.toml": T21_BAD_TOML, "q.sql": T21_SQL},
+                checks={
+                    "stdout": {"equals": ""},
+                    "stderr": {
+                        "contains": [
+                            "User Error: Failed to parse TOML config file",
+                            "{tmp}/pyproject.toml",
+                        ]
+                    },
+                },
+            )
+        ],
+        # A command call (Command.main) in the root with the folder.
+        "test_command_root_and_folder": [
+            _cli_case(
+                "lint",
+                ["lint", "--dialect", "ansi", "a.sql", "{tmp}/c.sql"],
+                1,
+                tmp_folder=True,
+                files={"c.sql": T21_SQL},
+            )
+        ],
+        # (d): the bytes of a UTF-32 file, before and after the fix.
+        "test_bytes": [
+            _cli_case(
+                "lint",
+                ["lint", *bytes_argv],
+                1,
+                cwd="tmp",
+                files={"u.sql": _utf32(T21_SQL)},
+            ),
+            _cli_case(
+                "fix",
+                ["fix", *bytes_argv],
+                0,
+                cwd="tmp",
+                files={"u.sql": _utf32(T21_SQL)},
+                checks={"files": {"u.sql": _utf32("SELECT a FROM b\n")}},
+            ),
+        ],
+        # (b): the worker pool of the sqlfluff runner.
+        "test_processes": [
+            _cli_case(
+                "lint",
+                ["lint", "--dialect", "ansi", "--processes", "2", "a.sql", "b.sql"],
+                1,
+                checks={"stdout": {"contains": ["CP01"]}},
+            )
+        ],
+        # (b) with a config file in the folder: the case is in the root with
+        # the folder. The checks do not need the order of the 2 files.
+        "test_processes_folder_config": [
+            _cli_case(
+                "lint",
+                ["lint", "--processes", "2", "{tmp}/c.sql", "{tmp}/d.sql"],
+                1,
+                tmp_folder=True,
+                files={
+                    ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+                    "c.sql": T21_SQL,
+                    "d.sql": T21_SQL,
+                },
+                checks={
+                    "stdout": {
+                        "contains": ["== [{tmp}/c.sql] FAIL", "== [{tmp}/d.sql] FAIL"]
+                    }
+                },
+            )
+        ],
+    }
+
+
+def _t21_trace(tmp_path, tool="sqlfluff") -> tuple[Path, str, dict]:
+    root = tmp_path / "root"
+    (root / "test").mkdir(parents=True, exist_ok=True)
+    (root / "test" / "t21_test.py").write_text(TREE_T21)
+    (root / "a.sql").write_text(T21_SQL)
+    (root / "b.sql").write_text(T21_SQL)
+    name = "test/t21_test.py::"
+    names = [
+        line[4:].split("(")[0]
+        for line in TREE_T21.splitlines()
+        if line.startswith("def test_")
+    ]
+    out = tmp_path / f"trace-{tool}.json"
+    python = tools_dir() / f"{tool}-oracle" / "bin" / "python"
+    flags = ["--rust"] if tool == oracle.RUST_TOOL else []
+    env = _env(tmp_path)
+    env.pop("NO_COLOR", None)
+    proc = subprocess.run(
+        [str(python), str(SCRIPTS / "trace-nodes"), *flags, "--out", str(out)]
+        + ["--root", str(root)]
+        + [name + n for n in names],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr[-3000:]
+    trace = json.loads(out.read_text())
+    outcomes = {n: trace["nodes"][name + n]["outcome"] for n in names}
+    assert outcomes == dict.fromkeys(names, "passed")
+    assert oracle.trace_errors(trace, tool, [name + n for n in names]) == []
+    return root, name, trace
+
+
+@needs_oracles
+@pytest.mark.parametrize("tool", oracle.TOOLS)
+def test_trace_step_maps_the_calls_of_t21(tmp_path, tool):
+    root, name, trace = _t21_trace(tmp_path, tool)
+    traced = trace["nodes"]
+    rust = tool == oracle.RUST_TOOL
+    for test, cases in _t21_good().items():
+        node = _tree_node(root, name + test, cases)
+        result = oracle.check_node(node, traced[name + test], "pass", root, [])
+        assert result.errors == [] and result.trace == "pass", (test, result.errors)
+        assert traced[name + test]["processes"] == [], test
+    # (a) and (c): the case in the sqlfluff root has the folder, with its
+    # files before the call; the files after the call are the outputs.
+    call = traced[name + "test_root_and_folder"]["calls"][0]
+    assert call["inputs"]["cwd"] == "{sqlfluff}"
+    assert call["inputs"]["tmp"]["files"] == {}
+    assert call["inputs"]["tmp"]["cwd_paths"] == ["a.sql", "b.sql"]
+    assert list(call["outputs"]["files"]) == ["out.json"]
+    assert (
+        traced[name + "test_root_and_folder_no_file"]["calls"][0]["outputs"]["files"]
+        == {}
+    )
+    # (c): the run of the call in the folder gives other outputs (an error of
+    # the config load on stdout, not a user error on stderr).
+    call = traced[name + "test_folder_config_other_outputs"]["calls"][0]
+    in_folder = call["outputs"]["cwd_outputs"]
+    assert in_folder["stdout"].startswith("Error loading config: Failed to parse")
+    assert in_folder["stderr"] == "" and call["outputs"]["stdout"] == ""
+    # A case in the folder of such a call is an error with the reason.
+    for test, error in T21_NOT_IN_THE_FOLDER.items():
+        case = dataclasses.replace(_t21_good()[test][0], cwd="tmp", tmp_folder=False)
+        node = _tree_node(root, name + test, [case])
+        errors = oracle.check_node(node, traced[name + test], "pass", root, []).errors
+        assert errors == [f"case lint: {error}"], (test, errors)
+    # A case in the root with no folder (tmp_folder) is not the case of the
+    # call.
+    case = dataclasses.replace(_t21_good()["test_root_and_folder"][0])
+    case.tmp_folder = False
+    node = _tree_node(root, name + "test_root_and_folder", [case])
+    errors = oracle.check_node(
+        node, traced[name + "test_root_and_folder"], "pass", root, []
+    ).errors
+    assert errors == [
+        "case lint: input tmp_folder: the case gives False, the trace True"
+    ]
+    # (d): the trace has the bytes of the file, before and after each call.
+    calls = traced[name + "test_bytes"]["calls"]
+    before, after = _utf32(T21_SQL), _utf32("SELECT a FROM b\n")
+    assert set(before) == {"base64"} and before != after
+    assert [c["inputs"]["tmp"]["files"] for c in calls] == [{"u.sql": before}] * 2
+    assert [c["outputs"]["files"] for c in calls] == [
+        {"u.sql": before},
+        {"u.sql": after},
+    ]
+    # A text matcher on a file that is not UTF-8 text fails.
+    cases = _t21_good()["test_bytes"]
+    cases[1].checks["files"] = {"u.sql": {"contains": ["SELECT"]}}
+    node = _tree_node(root, name + "test_bytes", cases)
+    result = oracle.check_node(node, traced[name + "test_bytes"], "pass", root, [])
+    assert result.cases[1]["reason"] == "files.u.sql: the content is not UTF-8 text"
+    assert result.errors == [
+        "check 2: the checks on the traced outputs give fail, pytest gives passed"
+    ]
+    # (b): the pool of the sqlfluff runner and its worker processes. A worker
+    # that the pool stops before it starts Python has no record. With
+    # sqlfluff[rs], each worker has the Rust settings, and its parse runs
+    # count: the Python parser does not run.
+    call = traced[name + "test_processes"]["calls"][0]
+    assert call["pools"] == [2]
+    workers = [p for p in call["processes"] if p["kind"] == "worker"]
+    assert 1 <= len(workers) <= 2
+    assert all(p["rust"] is rust for p in workers)
+    assert {p["kind"] for p in call["processes"]} <= {"worker", "tracker"}
+    description = (
+        "Keywords must be consistent."
+        if rust
+        else "Keywords must be consistently upper case."
+    )
+    assert description in call["outputs"]["stdout"]
+    if rust:
+        assert trace["parse_runs"]["Parser"] == 0
+    # A call with a pool and a config file in its temporary folder: the trace
+    # runs the call again in a copy of the folder (cwd_outputs, T18). The pool
+    # and the workers of that run are in the record of the call. The order of
+    # the 2 files in the output can change between the 2 runs (the runner
+    # gives each result when its worker ends), so that run is no proof: the
+    # case is always in the sqlfluff root with the folder.
+    call = traced[name + "test_processes_folder_config"]["calls"][0]
+    assert call["pools"] == [2, 2] and "cwd_outputs" in call["outputs"]
+    workers = [p for p in call["processes"] if p["kind"] == "worker"]
+    assert 2 <= len(workers) <= 4
+    assert all(p["rust"] is rust for p in workers)
+    assert {p["kind"] for p in call["processes"]} <= {"worker", "tracker"}
+    (mapped,) = oracle.map_call(call)
+    assert mapped.in_root == T21_NOT_IN_THE_FOLDER["test_processes_folder_config"]
+    assert mapped.inputs["cwd"] == "sqlfluff" and mapped.inputs["tmp_folder"] is True
+    # Without the pool and its processes, the run in the folder decides the
+    # form.
+    no_pool = {k: v for k, v in call.items() if k not in ("pools", "processes")}
+    (mapped,) = oracle.map_call(no_pool)
+    assert mapped.in_root is None or "gives other outputs: ['stdout']" in mapped.in_root
+    # Each other process is an error with a message.
+    for test, error in T21_REFUSED.items():
+        node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
+        errors = oracle.check_node(node, traced[name + test], "pass", root, []).errors
+        assert any(error in e for e in errors), (test, errors)
+    # A Python process that is not a pool worker has the kind "other"; the
+    # program start is also a process of the node.
+    other = traced[name + "test_other_process_in_call"]
+    assert [p["kind"] for p in other["calls"][0]["processes"]] == ["other"]
+    assert other["processes"] == ["program (subprocess.Popen)"]
+    # A pool that is not of the sqlfluff runner: the call has no pool record.
+    pool = traced[name + "test_other_pool_in_call"]["calls"][0]
+    assert "pools" not in pool
+    assert "worker" in [p["kind"] for p in pool["processes"]]
+    # The processes of a command call (Command.main) are processes of the
+    # node: the trace gives them to no call.
+    command = traced[name + "test_command_processes"]
+    assert "processes" not in command["calls"][0]
+    assert set(command["processes"]) == {"new Python process"}
+
+
+def _t21_base64(case):
+    case.files["u.sql"] = _utf32("SELECT a from c\n")
+
+
+# A changed input of each map of T21 gives exit code 1 with a message.
+T21_EXIT_MUTATIONS = [
+    (
+        "a case in the root with no folder",
+        "test_root_and_folder",
+        0,
+        lambda c: setattr(c, "tmp_folder", False),
+        "case lint: input tmp_folder: the case gives False, the trace True",
+    ),
+    (
+        "the output file of a call in the root",
+        "test_root_and_folder",
+        0,
+        lambda c: c.argv.__setitem__(-1, "{tmp}/x.json"),
+        "case lint: input argv",
+    ),
+    (
+        "a path in the root",
+        "test_root_and_folder",
+        0,
+        lambda c: c.argv.__setitem__(4, "c.sql"),
+        "case lint: input argv",
+    ),
+    (
+        "a file of the folder that the call did not have",
+        "test_root_and_folder_no_file",
+        0,
+        lambda c: c.files.update({"x.sql": ""}),
+        "case lint: input files",
+    ),
+    (
+        "the config file of the folder",
+        "test_folder_config_other_outputs",
+        0,
+        lambda c: c.files.update({"pyproject.toml": "[tool.sqlfluff.core]\n"}),
+        "case lint: input files",
+    ),
+    (
+        "a case in the folder of a call in the root",
+        "test_folder_config_other_outputs",
+        0,
+        lambda c: (setattr(c, "cwd", "tmp"), setattr(c, "tmp_folder", False)),
+        "case lint: the temporary folder has the config or ignore files"
+        " ['pyproject.toml']; the run of the call in the folder gives other"
+        " outputs: ['stdout', 'stderr']",
+    ),
+    (
+        "the file of a command call in the root",
+        "test_command_root_and_folder",
+        0,
+        lambda c: c.files.update({"c.sql": "SELECT 1\n"}),
+        "case lint: input files",
+    ),
+    (
+        "the bytes of a file",
+        "test_bytes",
+        0,
+        _t21_base64,
+        "case lint: input files",
+    ),
+    (
+        "the bytes of a file as text",
+        "test_bytes",
+        1,
+        lambda c: c.files.update({"u.sql": T21_SQL}),
+        "case fix: input files",
+    ),
+    (
+        "the bytes of a changed file",
+        "test_bytes",
+        1,
+        lambda c: c.checks["files"].update({"u.sql": _utf32("SELECT a FROM c\n")}),
+        "check 2: the checks on the traced outputs give fail, pytest gives passed",
+    ),
+    (
+        "the number of processes",
+        "test_processes",
+        0,
+        lambda c: c.argv.__setitem__(4, "3"),
+        "case lint: input argv",
+    ),
+    (
+        "a case in the folder of a call with a pool and a config file",
+        "test_processes_folder_config",
+        0,
+        lambda c: (setattr(c, "cwd", "tmp"), setattr(c, "tmp_folder", False)),
+        "case lint: the temporary folder has the config or ignore files"
+        " ['.sqlfluff'], and the call has a worker pool: the order of the files in"
+        " its output can change between 2 runs, so the run of the call in the"
+        " folder is no proof of a case in the folder",
+    ),
+    (
+        "the config file of a call with a pool",
+        "test_processes_folder_config",
+        0,
+        lambda c: c.files.update({".sqlfluff": "[sqlfluff]\ndialect = tsql\n"}),
+        "case lint: input files",
+    ),
+]
+
+
+def _t21_processes(trace, name):
+    return trace["nodes"][name + "test_processes"]["calls"][0]
+
+
+# A changed process record of a CLI call gives exit code 1 with a message.
+T21_PROCESS_MUTATIONS = [
+    (
+        "more workers than the pools have",
+        lambda call: call["processes"].extend([{"kind": "worker", "rust": False}] * 2),
+        "worker processes, but the pools of the sqlfluff runner in the call have 2"
+        " processes",
+    ),
+    (
+        "no pool of the sqlfluff runner",
+        lambda call: call.pop("pools"),
+        "worker processes, but the pools of the sqlfluff runner in the call have 0"
+        " processes",
+    ),
+    (
+        "a pool size that is not a count",
+        lambda call: call.update(pools=[True, 2]),
+        "the worker pools [True, 2] of the CLI call",
+    ),
+    (
+        "a process that is not a pool worker",
+        lambda call: call["processes"].append({"kind": "other", "rust": False}),
+        "the CLI call starts 1 Python processes that are not worker processes of a"
+        " pool of the sqlfluff runner",
+    ),
+    (
+        "a process with no kind",
+        lambda call: call["processes"].append({}),
+        "the CLI call starts 1 Python processes that are not worker processes of a"
+        " pool of the sqlfluff runner",
+    ),
+    (
+        "a process record that is not a mapping",
+        lambda call: call["processes"].append("worker"),
+        "the CLI call starts 1 Python processes that are not worker processes of a"
+        " pool of the sqlfluff runner",
+    ),
+    (
+        "pools that are not a list",
+        lambda call: call.update(pools={"a": 2}),
+        "the worker pools {'a': 2} of the CLI call",
+    ),
+    (
+        "2 resource trackers",
+        lambda call: call["processes"].extend([{"kind": "tracker", "rust": False}] * 2),
+        "resource trackers, not 1",
+    ),
+    (
+        "a worker with the Rust settings in a trace of sqlfluff",
+        lambda call: call["processes"][0].update(rust=True),
+        "a worker process of a CLI call has the Rust settings True, not False; the"
+        " trace is not of the tool sqlfluff",
+    ),
+    (
+        "a worker whose Rust settings failed",
+        lambda call: call["processes"][0].update(rust="ImportError: x"),
+        "a worker process of a CLI call has the Rust settings 'ImportError: x', not"
+        " False; the trace is not of the tool sqlfluff",
+    ),
+]
+
+
+@needs_oracles
+def test_the_oracle_script_on_the_maps_of_t21(tmp_path, monkeypatch, capsys):
+    root, name, trace = _t21_trace(tmp_path)
+    good = _t21_good()
+
+    def nodes():
+        return [_tree_node(root, name + t, copy.deepcopy(c)) for t, c in good.items()]
+
+    assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes()) == 0
+    out = capsys.readouterr()
+    assert "error:" not in out.err
+    assert f'"agree": {len(good)}' in out.out
+    for _, test, index, change, error in T21_EXIT_MUTATIONS:
+        changed = nodes()
+        node = next(n for n in changed if n.id == name + test)
+        change(node.cases[index])
+        assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, changed) == 1
+        lines = capsys.readouterr().err.splitlines()
+        assert f"error: sqlfluff: {name}{test}: {error}" in "\n".join(lines), lines
+    # The process records of the CLI call with the worker pool.
+    for what, change, error in T21_PROCESS_MUTATIONS:
+        changed = copy.deepcopy(trace)
+        change(_t21_processes(changed, name))
+        assert _run_tree_oracle(monkeypatch, tmp_path, root, changed, nodes()) == 1
+        err = capsys.readouterr().err
+        assert f"error: sqlfluff: {name}test_processes: " in err, (what, err)
+        assert error in err, (what, err)
+    # Each process that the oracle does not map.
+    for test, error in T21_REFUSED.items():
         node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
         assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, [node]) == 1
         err = capsys.readouterr().err

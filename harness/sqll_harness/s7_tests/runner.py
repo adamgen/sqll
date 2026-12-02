@@ -37,7 +37,16 @@ from ..adapters.sqlfluff_rs import (
 from ..adapters.sqruff import sqruff_env
 from ..cases import ERROR, FAIL, PASS, UNSUPPORTED
 from ..paths import SQLFLUFF_ROOT
-from .caseformat import SQLFLUFF_MARK, TMP_MARK, Case, Node
+from .caseformat import (
+    SQLFLUFF_MARK,
+    TMP_MARK,
+    Case,
+    FileContent,
+    Node,
+    file_bytes,
+    file_content,
+    is_file_matcher,
+)
 from .suites import TOOLS
 
 TIMEOUT_S = 600
@@ -296,26 +305,35 @@ def tree_failures(checks: dict[str, Any], stdout: str | None) -> list[str]:
     return out
 
 
-def read_tree(root: Path) -> dict[str, str]:
+def read_tree(root: Path) -> dict[str, FileContent]:
+    """Each file of a folder with its content in the form of the case format:
+    a text, or {base64: ...} for bytes that are not UTF-8 text (T21)."""
     return {
-        p.relative_to(root).as_posix(): p.read_bytes().decode("utf8", "replace")
+        p.relative_to(root).as_posix(): file_content(p.read_bytes())
         for p in sorted(root.rglob("*"))
         if p.is_file()
     }
 
 
-def check_files(case: Case, after: dict[str, str]) -> list[str]:
-    """The files of a tmp case after the run: each changed or new file must
-    be in checks.files with its content; each other file must not change."""
-    want = {**case.files, **case.checks.get("files", {})}
+def check_files(case: Case, after: dict[str, FileContent]) -> list[str]:
+    """The files of the temporary folder of a case after the run: each
+    changed or new file must be in checks.files, with its content or with a
+    text matcher on its content (T21); each other file must not change."""
+    checks = case.checks.get("files", {})
+    want = {**case.files, **checks}
     out = []
     for name in sorted(set(want) | set(after)):
         if name not in after:
             out.append(f"files.{name}: the file does not exist")
         elif name not in want:
             out.append(f"files.{name}: a new file that the case does not give")
+        elif is_file_matcher(want[name]):
+            if isinstance(after[name], str):
+                out += match_text(f"files.{name}", after[name], want[name])
+            else:
+                out.append(f"files.{name}: the content is not UTF-8 text")
         elif after[name] != want[name]:
-            what = "changed" if name in case.checks.get("files", {}) else "unchanged"
+            what = "changed" if name in checks else "unchanged"
             out.append(f"files.{name}: not the {what} content: {_short(after[name])}")
     return out
 
@@ -357,7 +375,7 @@ def case_sets_the_layer(case: Case) -> bool:
     puts the layer under the settings of each test config (force_rust), so
     the layer then changes nothing, and the run gets no layer."""
     text = case.files.get(".sqlfluff") if case.cwd == "tmp" else None
-    if text is None:
+    if not isinstance(text, str):
         return False
     parser = configparser.ConfigParser(interpolation=None)
     parser.optionxform = str  # keep the case of the keys
@@ -410,6 +428,9 @@ def _check_rust_inputs(case: Case, argv: list[str], cwd: Path) -> bool:
         for p in files
         if p.is_file() and p.resolve() != own
     ]
+    # T21: a file that is not UTF-8 text (for example UTF-16 or UTF-32) has a
+    # zero byte between the letters of a key.
+    texts += [text.replace("\x00", "") for text in texts if "\x00" in text]
     if any(RUST_KEY.search(text) for text in texts):
         raise RustConfigConflict("an input of the case has a sqlfluff-rs layer key")
     return own is None
@@ -538,10 +559,10 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             raise Unsupported("violations check on the sqruff CLI output")
     with contextlib.ExitStack() as stack:
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="sqll-s7-")))
-        for rel, text in case.files.items():
+        for rel, content in case.files.items():
             path = tmp / rel
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(text.encode("utf8"))
+            path.write_bytes(file_bytes(content))
         cwd = tmp if case.cwd == "tmp" else SQLFLUFF_ROOT
         argv = _substitute(case.sqruff if run.name == "sqruff" else case.argv, tmp)
         copy_folder: Path | None = None
@@ -583,7 +604,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
                         " case, which has the sqlfluff-rs layer; the output of"
                         " the case names the file of the case"
                     )
-        if case.cwd == "tmp":
+        if case.has_tmp:
             # The checks give the temporary folder as {tmp}, as the trace
             # oracle does.
             for folder in {str(tmp.resolve()), str(tmp)}:
@@ -593,7 +614,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             for warning in (FALLBACK_WARNING, ARENA_WARNING):
                 if warning in stdout + stderr:
                     raise RustParserNotUsed(f"sqlfluff logged '{warning}'")
-        after = read_tree(tmp) if case.cwd == "tmp" else {}
+        after = read_tree(tmp) if case.has_tmp else {}
     failed = []
     checks = case.checks
     if proc.returncode != checks["exit_code"]:
@@ -601,7 +622,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
     for stream, text in (("stdout", stdout), ("stderr", stderr)):
         if stream in checks:
             failed += match_text(stream, text, checks[stream])
-    if case.cwd == "tmp":
+    if case.has_tmp:
         failed += check_files(case, after)
     for i, check in enumerate(checks.get("violations", [])):
         try:

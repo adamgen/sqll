@@ -182,6 +182,53 @@
    "untraced": [],
    "processes": []
   },
+  "test/cli/commands_test.py::test__cli__command_lint_parse[command20]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "cli",
+     "inputs": {
+      "argv": [
+       "lint",
+       "-n",
+       "--ignore",
+       "linting",
+       "-p",
+       "2",
+       "test/fixtures/linter/operator_errors.sql",
+       "test/fixtures/linter/comma_errors.sql"
+      ],
+      "stdin": null,
+      "cwd": "{sqlfluff}",
+      "unsupported": []
+     },
+     "outputs": {
+      "exit_code": 0,
+      "stdout": "All Finished!\n",
+      "stderr": ""
+     },
+     "pools": [
+      2
+     ],
+     "processes": [
+      {
+       "kind": "worker",
+       "rust": false
+      },
+      {
+       "kind": "worker",
+       "rust": false
+      },
+      {
+       "kind": "tracker",
+       "rust": false
+      }
+     ]
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
   "test/cli/commands_test.py::test__cli__command_version": {
    "outcome": "passed",
    "calls": [
@@ -216,6 +263,47 @@
       "exit_code": 0,
       "stdout": "==== sqlfluff ====\nsqlfluff:                4.4.0 python:                3.13.18\nimplementation:        cpython verbosity:                   1\ntemplater:               jinja\nrules:                                all\n",
       "stderr": ""
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "cli",
+     "inputs": {
+      "argv": [
+       "lint",
+       "test/fixtures/linter/indentation_errors.sql",
+       "test/fixtures/linter/multiple_sql_errors.sql",
+       "--format",
+       "github-annotation",
+       "--disable-progress-bar",
+       "--write-output",
+       "{tmp}/outfile.json"
+      ],
+      "stdin": null,
+      "cwd": "{sqlfluff}",
+      "unsupported": [],
+      "tmp": {
+       "files": {},
+       "outer_config": {},
+       "cwd_paths": [
+        "test/fixtures/linter/indentation_errors.sql",
+        "test/fixtures/linter/multiple_sql_errors.sql"
+       ]
+      }
+     },
+     "outputs": {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "",
+      "files": {
+       "outfile.json": "[{\"file\": \"test/fixtures/linter/indentation_errors.sql\", \"start_line\": 2, \"start_column\": 1, \"end_line\": 2, \"end_column\": 4, \"title\": \"SQLFluff\", \"message\": \"LT02: Expected indent of 4 spaces.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/indentation_errors.sql\", \"start_line\": 3, \"start_column\": 1, \"end_line\": 3, \"end_column\": 4, \"title\": \"SQLFluff\", \"message\": \"LT02: Expected indent of 4 spaces.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/indentation_errors.sql\", \"start_line\": 4, \"start_column\": 1, \"end_line\": 4, \"end_column\": 6, \"title\": \"SQLFluff\", \"message\": \"LT02: Expected indent of 4 spaces.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/indentation_errors.sql\", \"start_line\": 4, \"start_column\": 24, \"end_line\": 4, \"end_column\": 27, \"title\": \"SQLFluff\", \"message\": \"LT01: Unnecessary trailing whitespace.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/indentation_errors.sql\", \"start_line\": 5, \"start_column\": 1, \"end_line\": 5, \"end_column\": 2, \"title\": \"SQLFluff\", \"message\": \"LT02: Expected indent of 4 spaces.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/indentation_errors.sql\", \"start_line\": 6, \"start_column\": 10, \"end_line\": 6, \"end_column\": 12, \"title\": \"SQLFluff\", \"message\": \"CP01: Keywords must be consistently upper case.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/multiple_sql_errors.sql\", \"start_line\": 12, \"start_column\": 1, \"end_line\": 12, \"end_column\": 7, \"title\": \"SQLFluff\", \"message\": \"LT02: Expected indent of 4 spaces.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/multiple_sql_errors.sql\", \"start_line\": 36, \"start_column\": 9, \"end_line\": 36, \"end_column\": 19, \"title\": \"SQLFluff\", \"message\": \"RF02: Unqualified reference 'package_id' found in select with more than one referenced table/view.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/multiple_sql_errors.sql\", \"start_line\": 42, \"start_column\": 45, \"end_line\": 42, \"end_column\": 53, \"title\": \"SQLFluff\", \"message\": \"RF02: Unqualified reference 'owner_id' found in select with more than one referenced table/view.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/multiple_sql_errors.sql\", \"start_line\": 44, \"start_column\": 12, \"end_line\": 44, \"end_column\": 36, \"title\": \"SQLFluff\", \"message\": \"ST09: Joins should list the table referenced earlier first.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/multiple_sql_errors.sql\", \"start_line\": 45, \"start_column\": 17, \"end_line\": 45, \"end_column\": 27, \"title\": \"SQLFluff\", \"message\": \"RF02: Unqualified reference 'owner_type' found in select with more than one referenced table/view.\", \"annotation_level\": \"warning\"}, {\"file\": \"test/fixtures/linter/multiple_sql_errors.sql\", \"start_line\": 45, \"start_column\": 50, \"end_line\": 45, \"end_column\": 57, \"title\": \"SQLFluff\", \"message\": \"RF02: Unqualified reference 'app_key' found in select with more than one referenced table/view.\", \"annotation_level\": \"warning\"}]"
+      }
      }
     }
    ],

@@ -2,7 +2,7 @@
  "kind": "sqll-s7-tests-oracle",
  "format": 1,
  "not_reproduced": {
-  "records": 6,
+  "records": 17,
   "pointer": true
  },
  "tools": {
@@ -124,6 +124,22 @@
      "errors": []
     },
     {
+     "id": "test/cli/commands_test.py::test__cli__command_lint_parse[command20]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "processes",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
      "id": "test/cli/commands_test.py::test__cli__command_version",
      "pytest": "passed",
      "trace": "pass",
@@ -142,6 +158,22 @@
      ],
      "asserts": 4,
      "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "lint",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 13,
+     "not_reproduced": 11,
      "errors": []
     },
     {
@@ -3193,13 +3225,13 @@
     }
    ],
    "counts": {
-    "nodes": 123,
-    "agree": 123,
-    "pass": 123,
+    "nodes": 125,
+    "agree": 125,
+    "pass": 125,
     "fail": 0,
     "python_internal": 143,
-    "asserts": 254,
-    "not_reproduced": 6
+    "asserts": 268,
+    "not_reproduced": 17
    },
    "errors": []
   },
@@ -3321,6 +3353,22 @@
      "errors": []
     },
     {
+     "id": "test/cli/commands_test.py::test__cli__command_lint_parse[command20]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "processes",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 1,
+     "not_reproduced": 0,
+     "errors": []
+    },
+    {
      "id": "test/cli/commands_test.py::test__cli__command_version",
      "pytest": "passed",
      "trace": "pass",
@@ -3339,6 +3387,22 @@
      ],
      "asserts": 4,
      "not_reproduced": 0,
+     "errors": []
+    },
+    {
+     "id": "test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]",
+     "pytest": "passed",
+     "trace": "pass",
+     "report": "pass",
+     "cases": [
+      {
+       "name": "lint",
+       "status": "pass",
+       "reason": ""
+      }
+     ],
+     "asserts": 13,
+     "not_reproduced": 11,
      "errors": []
     },
     {
@@ -6431,13 +6495,13 @@
     }
    ],
    "counts": {
-    "nodes": 123,
-    "agree": 123,
-    "pass": 122,
+    "nodes": 125,
+    "agree": 125,
+    "pass": 124,
     "fail": 1,
     "python_internal": 143,
-    "asserts": 254,
-    "not_reproduced": 6
+    "asserts": 268,
+    "not_reproduced": 17
    },
    "errors": []
   }

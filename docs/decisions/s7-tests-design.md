@@ -116,9 +116,9 @@ new inventory.
   Python tests are a derived work of sqlfluff. THIRD_PARTY.md gets an entry
   in T4 (harness hooks for the S7 suites, cross-track). The cases read
   fixture files in place. They do not copy or change them (G4.5). Only a
-  `cwd: tmp` case that maps a traced call has the files of the temporary
-  folder of that call (see "Trace oracle"), also if the source test copied
-  them from a fixture.
+  case with a temporary folder (`cwd: tmp`, or `tmp_folder`) that maps a
+  traced call has the files of the temporary folder of that call (see "Trace
+  oracle"), also if the source test copied them from a fixture.
 - T2 (case format, case runner, and pilot cases) set the format, the
   runner, and the report below.
 
@@ -146,8 +146,9 @@ nodes:
         needs_jinja: false  # true: the node needs Jinja and moves to S11
         argv: [lint, -n, --dialect, faslkjh, test/fixtures/linter/indentation_error_simple.sql]
         cwd: sqlfluff       # sqlfluff (default) or tmp
+        tmp_folder: false   # true: a cwd sqlfluff case with the folder {tmp}
         stdin: "SELECT 1"
-        files: {}           # only with cwd tmp: {path: text}
+        files: {}           # only with a temporary folder: {path: content}
         sqruff: [lint, --dialect, faslkjh, test/fixtures/linter/indentation_error_simple.sql]
         checks:
           exit_code: 2      # required for each cli case
@@ -155,11 +156,26 @@ nodes:
 ```
 
 - Inputs of a `cli` case: `argv` (without the program name), `stdin`,
-  `cwd`, and `files`. `cwd: sqlfluff` runs in the submodule root, as the
-  sqlfluff tests do, and reads the fixtures in place. `cwd: tmp` runs in a
-  new temporary folder with `files`. In `argv`, `{tmp}` is the temporary
-  folder and `{sqlfluff}` the submodule root. Config files are `files` (for
-  example `.sqlfluff`). `sqruff` is the sqruff translation of `argv`.
+  `cwd`, `tmp_folder`, and `files`. `cwd: sqlfluff` runs in the submodule
+  root, as the sqlfluff tests do, and reads the fixtures in place. `cwd: tmp`
+  runs in a new temporary folder with `files`. In `argv`, `{tmp}` is the
+  temporary folder and `{sqlfluff}` the submodule root. Config files are
+  `files` (for example `.sqlfluff`). `sqruff` is the sqruff translation of
+  `argv`.
+- A case in the submodule root with a temporary folder (T21: trace oracle
+  and case runner, extension 6; goal: the trace oracle maps and proves the
+  other calls of the CLI nodes, and fails closed on each other call):
+  `cwd: sqlfluff` with `tmp_folder: true`. The case runs in the submodule
+  root, and `{tmp}` in its `argv` is a new temporary folder with `files`,
+  for example the folder of an output file (`--write-output
+  {tmp}/outfile.json`) or of a SQL file with its config file. The `files`
+  check reads that folder. The `argv` must have `{tmp}`.
+- A file content (`files`, and a content in the `files` check) is a text
+  (the UTF-8 text of the file), or `{base64: <text>}` for the bytes of a file
+  that is not UTF-8 text (T21), for example a UTF-32 file. Each content has
+  one form: bytes that are UTF-8 text must be a text, and the base64 text
+  must be the standard one. Thus 2 contents are the same only if their
+  values are equal.
 - Inputs of an `api` case: `function` (`lint` or `fix`), `sql`, `dialect`
   (default `ansi`), `rules` (default all rules), `exclude_rules`, and
   `config` (the sqlfluff config structure). These are the arguments of the
@@ -172,9 +188,13 @@ nodes:
   source test (T9: `test__api__immutable_config`; a harness test checks
   it).
 - Checks: `exit_code`; `stdout` and `stderr` with `equals`, `startswith`,
-  `contains`, `not_contains`, or `json`; `files` (cli, `cwd: tmp`): the
-  content of each changed or new file; `violations` (cli `lint -f json`
-  output, or api `lint`); `fixed` (api `fix`).
+  `contains`, `not_contains`, or `json`; `files` (cli, with a temporary
+  folder): each changed or new file of the folder, with its content, or
+  (T21) with a text matcher on its content (the matchers of `stdout`), for
+  example for an output file that has a time or a description that the
+  source test does not read; `violations` (cli `lint -f json` output, or api
+  `lint`); `fixed` (api `fix`). A file with no `files` check must not change,
+  and a text matcher fails on a file that is not UTF-8 text.
 - Parse tree checks (cli; added by T2 of S6, templater parity, see "Scope
   files"): `templated` is the text of the leaves of `parse -f json` output
   in order (the templated text); `source_slices` is `[raw, start_file_pos,
@@ -194,8 +214,13 @@ nodes:
   assert id that is not `L<line>` or `L<line>:<name>`, a reference to a
   case or a check that does not exist, a node in 2 places (also in the
   exclusion list), an unknown key, a repeated YAML key, a case with no
-  checks, a cli case with no `exit_code`, and `files` or `{tmp}` (in
-  `argv` or `sqruff`) without `cwd: tmp`.
+  checks, a cli case with no `exit_code`, and `files`, a `files` check, or
+  `{tmp}` (in `argv` or `sqruff`) without a temporary folder (`cwd: tmp` or
+  `tmp_folder: true`). T21: also `tmp_folder` that is not a bool, with
+  `cwd: tmp`, or with no `{tmp}` in `argv`; a file content that is not a
+  text or `{base64: <text>}`; a `base64` value that is not base64 text, that
+  is UTF-8 text, or that is not the standard text of its bytes; and a text
+  matcher of a file with no matcher or with an unknown key.
 
 ## Scope files
 
@@ -250,8 +275,12 @@ the results of the other tools are recorded), `sqll-harness run`, does not
 run the S7 suites.
 
 - `cli`: the CLI of the tool, with the environment of its adapter (an
-  empty home). In a `cwd: tmp` case, the checks of stdout and stderr see
-  the temporary folder as `{tmp}`, as the trace oracle does.
+  empty home). In a case with a temporary folder (`cwd: tmp`, or
+  `tmp_folder`), the checks of stdout and stderr see the temporary folder as
+  `{tmp}`, as the trace oracle does. The runner writes the bytes of each
+  file of the case, and reads the files of the folder after the run in the
+  form of the case format (T21: before, it read each file as text and
+  replaced the bytes that are not UTF-8).
   `sqlfluff-rs` gets the layer of its adapter
   (`harness/sqlfluff-rs.md`) as `--config <file>` after the command, for
   `lint`, `fix`, `format`, `parse`, and `render`. A case that gives
@@ -286,7 +315,10 @@ run the S7 suites.
   the layer in its `[sqlfluff]` section, the run gets no layer. The trace
   oracle puts the layer under the settings of each test config
   (`force_rust`), so the layer then changes nothing. Each other input with a
-  layer key is still an `error` (`runner.case_sets_the_layer`). sqruff runs the
+  layer key is still an `error` (`runner.case_sets_the_layer`). The check of
+  the layer keys also reads a file that is not UTF-8 text without its zero
+  bytes (T21: UTF-16 and UTF-32 have a zero byte between the letters of a
+  key). sqruff runs the
   `sqruff` argv; with no translation the case fails with `unsupported:
   sqlfluff CLI command '<command>'`.
 - `api`: `lint()` or `fix()` of the adapter of the tool, which runs the
@@ -449,7 +481,16 @@ with the original sqlfluff tests. T3 made it.
   (`Command.main`, kind `command`) and each `get_config` call of the CLI
   module (kind `config`) outside each traced call, with the CLI run of the
   proof of a `get_config` call (`cli`). It also restores the progress bar
-  setting of sqlfluff after the CLI run of each proof (limit 5).
+  setting of sqlfluff after the CLI run of each proof (limit 5). T21 (trace
+  oracle and case runner, extension 6; goal: the trace oracle maps and proves
+  the other calls of the CLI nodes, and fails closed on each other call)
+  records the content of a file that is not UTF-8 text as its bytes
+  (`{base64: ...}`, as the case format), and each new Python process that
+  starts in a CLI call (`CliRunner.invoke`) as a part of that call
+  (`processes`: the kind of each one), with the size of each worker pool
+  that the sqlfluff runner makes in the call (`pools`). With `--rust`, each
+  worker process gets the Rust settings as the main process (see "Maps of
+  T21").
 - Maps (T16: trace oracle and case runner, extension 1; goal: the trace
   oracle maps and proves the calls that the remaining rule nodes use, and
   fails closed on each other call). `oracle.map_call` gives the cases of a
@@ -467,19 +508,22 @@ with the original sqlfluff tests. T3 made it.
     folder of the node, or the working folder is that folder, it is a `cwd:
     tmp` case: the folder is `{tmp}` in argv and in stdout and stderr, the
     case `files` are the files of the folder before the call, and the files
-    after the call are the outputs of the `files` check. For a call in the
-    submodule root, no other argument may be a path in the root, and the
-    folders above the folder must have no sqlfluff config. If the folder has
-    a config or ignore file (`.sqlfluff`, `setup.cfg`, `tox.ini`,
-    `pyproject.toml`, `.sqlfluffignore`), the case runs in the folder and
-    the call did not: the CLI reads a config file in the working folder for
+    after the call are the outputs of the `files` check. The folders above
+    the folder must have no sqlfluff config. For a call in the submodule
+    root, the `cwd: tmp` case runs in the folder and the call did not. Thus
+    the case is a `cwd: tmp` case only if that run is the call: no other
+    argument is a path in the root, and, if the folder has a config or
+    ignore file (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pyproject.toml`,
+    `.sqlfluffignore`), the run of the call in the folder gives each output
+    of the call. The CLI reads a config file in the working folder for
     each file (for example `output_line_length`). Thus the trace runs the
     call again in a copy of the folder, with the copy as the working folder,
     in process (`cwd_outputs`; T18 (convert the rule tests, part 3, the
     Jinja rule nodes; goal: each rule node that needs the Jinja templater is
-    a black-box case marked for the Jinja templater stone)). The oracle maps
-    the call only if that run gives each output of the call: exit code,
-    stdout, stderr, files, and exception.
+    a black-box case marked for the Jinja templater stone)), and the oracle
+    compares each output: exit code, stdout, stderr, files, and exception.
+    Each other call in the submodule root with a temporary folder is a case
+    in the root with the folder (see "Maps of T21").
   - Templater call (scope `s6`, `trace-nodes --templaters`):
     `<Templater>(override_context=C).process(in_str=S, fname=N, config=F)`
     of the placeholder or the python templater. The cases are `cwd: tmp`
@@ -686,6 +730,67 @@ with the original sqlfluff tests. T3 made it.
     test/fixtures/config/toml/pyproject.toml --ignore-local-config -`:
     verbose 2 from the config file, thus the command prints the config, with
     `nocolor: True` and `verbose: 2`; exit code 2, no dialect).
+  - Maps of T21 (trace oracle and case runner, extension 6; goal: the trace
+    oracle maps and proves the other calls of the CLI nodes, and fails closed
+    on each other call):
+  - Call in the submodule root with a temporary folder (a CLI call or a
+    command call; `oracle._in_root`): if the `cwd: tmp` case is not the call
+    (another argument is a path in the root; or the folder has a config or
+    ignore file, and the run of the call in the folder gives other outputs,
+    gives an error, or is not in the trace, as for a command call), the
+    case is the call as it ran: `cwd: sqlfluff` with `tmp_folder: true`,
+    the folder as `{tmp}` in argv and in stdout and stderr, the files of the
+    folder before the call as `files`, and the files after the call as the
+    outputs of the `files` check. This map needs no model: the case has the
+    working folder, the argv, and the files of the call. A `cwd: tmp` case of
+    such a call is an error with the reason, as before T21. A call with a
+    worker pool of the sqlfluff runner and a config or ignore file in the
+    folder is always a case in the root: the order of the files in its
+    output can change between 2 runs, so the run in the folder is no proof
+    (data, 2026-12-02: in 3 of 12 traces of such a call with sqlfluff, the
+    call and its run in the folder gave the 2 files in another order).
+    Examples: `lint
+    A.sql B.sql --format F --write-output {tmp}/outfile.json` (2 paths in
+    the root and an output file in the folder), and `lint --dialect ansi
+    {tmp}/query.sql` with a `pyproject.toml` in the folder that sqlfluff
+    cannot read (in the root: `User Error: ...` on stderr; in the folder:
+    `Error loading config: ...` on stdout). Proof node:
+    `commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]`
+    (exit code 1, and the output file names the 2 SQL files).
+  - File that is not UTF-8 text: the trace and the case give its bytes
+    (`{base64: ...}`), in the files before the call and after it. Before
+    T21, such a file was an error of the trace. Example:
+    `test_encoding[utf-32-utf-32]` (3 calls on a UTF-32 file; the fix writes
+    UTF-32 again).
+  - Worker processes of a CLI call: with more than 1 process (for example
+    `lint --processes 2` or `-p 2`), the sqlfluff runner makes a pool of
+    worker processes (`MultiProcessRunner`, multiprocessing with the start
+    method `spawn`: new Python processes). They are a part of the command,
+    as in a run of the binary, so the case is the CLI case of the call. The
+    proof: the trace records the size of each such pool of the call
+    (`pools`), and each new Python process that starts in the call with its
+    kind (`processes`; `trace/s7trace.py` reads the command line of the
+    process: `worker`, a process of a multiprocessing pool; `tracker`, the
+    resource tracker of multiprocessing, which the first pool of a Python
+    process starts; else `other`). The oracle maps the call only if each
+    process is a worker or the tracker, the call has no more workers than
+    its pools have, and at most 1 tracker (`oracle._pool_processes`). A
+    worker that the pool stops before it starts Python has no record, so the
+    call can have less workers than its pools have. With `--rust`, the
+    trace gives each worker the Rust settings before the worker runs
+    (`force_rust`, as the main process), and the worker writes each parse
+    run with its parser to the process log; these runs count in the parse
+    runs of the trace. The oracle checks that each worker of a `--rust`
+    trace has the Rust settings and that no worker of a sqlfluff trace has
+    them. Data (2026-12-02) for `lint --quiet --disable-progress-bar
+    --processes 2 test/fixtures/linter/indentation_error_simple.sql
+    test/fixtures/cli/fail_many.sql`: the `sqlfluff-rs` binary with its
+    config layer prints the CP01 description `Keywords must be consistent.`
+    (Rust rules), the `--rust` trace before T21 printed `Keywords must be
+    consistently upper case.` (its workers did not have the Rust settings),
+    and the `--rust` trace of T21 prints `Keywords must be consistent.`.
+    Proof node: `commands_test.py::test__cli__command_lint_parse[command20]`
+    (`lint -n --ignore linting -p 2` with 2 files: exit code 0).
 - Nodes: each converted node and each `python-internal` node of the runner
   report (`results/S7-tests/report.json`).
 - Checks for each tool (`sqll_harness/s7_tests/oracle.py`):
@@ -707,7 +812,9 @@ with the original sqlfluff tests. T3 made it.
     9 mock and spy nodes of the Rust dispatch tests are checked with
     `sqlfluff-rs`.
 - Fail-closed checks (each is an error and exit code 1): a program start, a
-  fork, or a new Python process in a node or outside the nodes; a sqlfluff
+  fork, or a new Python process in a node or outside the nodes (T21: but
+  the worker processes of the sqlfluff runner in a CLI call, see "Maps of
+  T21"); a sqlfluff
   CLI command (`Command.main`, `get_config`) that runs in another traced call
   than a CLI or command call (T20: outside each traced call it is a command
   or `get_config` call), or a simple-API config (`get_simple_config`) that
@@ -755,7 +862,15 @@ with the original sqlfluff tests. T3 made it.
   config (T20); a simple-API call
   with a config and with `config_path` or `fix_even_unparsable`, or with
   no inner Linter string call or more than one; 2 temporary folders in one
-  CLI call; a temporary folder in the middle of an argument.
+  CLI call; a temporary folder in the middle of an argument; a `cwd: tmp`
+  case of a call in the submodule root that such a case cannot give, and a
+  case in the root with no `tmp_folder` for a call with a temporary folder
+  (T21); a CLI call with a new Python process that is not a worker of a pool
+  of the sqlfluff runner (also a pool of the node), with more workers than
+  its pools have, with pool sizes that are not counts, or with 2 resource
+  trackers; a new Python process of a command call (`Command.main`) or
+  outside each CLI call; a program start or a fork in a CLI call; a worker
+  process whose Rust settings are not those of the tool of the trace (T21).
 
 - Asserts (`sqll_harness/s7_tests/asserts.py`): the finder reads the test
   source with `ast`. An `assert` statement has the id `L<line>`. A known
@@ -867,7 +982,51 @@ with the original sqlfluff tests. T3 made it.
   each refused file (6 files with a path key, a file that is not INI, a
   `[sqlfluff]` line that is the text of a value, and a value at a table of
   `tool.sqlfluff.core`), an output that names the copy (stdout and stderr),
-  and 2 files with a path key of another tool, which get the layer.
+  and 2 files with a path key of another tool, which get the layer. For T21
+  (trace oracle and case runner, extension 6), a test runs trace-nodes on an
+  eighth test tree with each tool: 7 nodes that map (2 paths in the root and
+  an output file in the folder, with a text matcher on the file; the format
+  `none`, which writes no file; a `pyproject.toml` in the folder that
+  sqlfluff cannot read, with other outputs of the run in the folder; a
+  command call with a path in the root and a file in the folder; a UTF-32
+  file before and after a fix; `lint --processes 2`, whose workers have
+  the Rust settings with `sqlfluff[rs]` and print the CP01 description of
+  the tool; and `lint --processes 2` with a `.sqlfluff` file in the folder,
+  whose record has the pool and the workers of the run in the copy of the
+  folder, and whose case is in the root with the folder) and 3 refused calls (a Python process in a CLI call that is not
+  a pool worker, a pool of the node in a CLI call, and the worker processes
+  of a command call). A `cwd: tmp` case of each call that ran in the root is
+  an error with the reason, and a text matcher on the UTF-32 file fails. The
+  oracle script gives exit code 0 on that trace, and exit code 1 for a
+  changed input of each map (13 changes), for each changed process record of
+  the call with the pool (10 changes: more workers than the pool has, no
+  pool, a pool size that is not a count, pools that are not a list, a
+  process of another kind, a process with no kind, a process record that is
+  not a mapping, 2 resource trackers, and a worker with other Rust settings
+  or with an error of them), and for each refused call. The tree
+  nodes of T18 and T20 for a call in the root with a temporary folder
+  (`test_tmp_config_root_other_outputs`, `test_command_root_and_tmp`, and
+  `test_command_root_config`) keep their error for a `cwd: tmp` case, and
+  now also map to a case in the root with the folder. On the recorded traces
+  of the 2 proof nodes, the oracle script gives exit code 1 for a case in the
+  root with no folder, a case in the folder, a changed output file, a file
+  that the call did not have, a changed matcher, another content, or no
+  check of the output file, a changed number of processes, more workers
+  than the pool has, no pool, a process that is not a pool worker, a second
+  resource tracker, a worker with the Rust settings in the sqlfluff trace
+  (and with no Rust settings, or an error of them, in the `sqlfluff[rs]`
+  trace), a Python process of the node outside the CLI call, a sqlfluff
+  config above the folder, a call with no path in the root, an output file
+  that is not UTF-8 text, and no output file. `test_s7_tests_cases.py` tests
+  each new rule of the loader (14 refused case files; and a case in the root
+  with a folder, bytes, and a text matcher, which loads, with 3 refused
+  changes of it). `test_s7_tests_runner.py`
+  tests a case in the root with a folder (the working folder, `{tmp}` in the
+  output, a changed file, a new file with a matcher, and a new file with no
+  check), the bytes of a file that is not UTF-8 text (the input, the changed
+  file, and the read of the folder), a text matcher and bytes in the files
+  check, and the layer keys in a UTF-16 file, in a UTF-32 file, and in the
+  folder of a case in the root (each an `error`).
 
 ### Config model
 
@@ -938,8 +1097,9 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
    use, and fails closed on each other call). Each other call is an error:
    - CLI: a sqlfluff command with string arguments and an optional stdin; no
      `env` and no other argument of `invoke`. It runs in the submodule root,
-     or with one temporary folder of the node (a `cwd: tmp` case, see "Trace
-     oracle"). A call in the root with a config or ignore file in the folder
+     or with one temporary folder of the node (a `cwd: tmp` case, or a case
+     in the root with the folder, see "Trace oracle"). A `cwd: tmp` case of
+     a call in the root with a config or ignore file in the folder
      needs the run in the folder (T18 (convert the rule tests, part 3, the
      Jinja rule nodes; goal: each rule node that needs the Jinja templater
      is a black-box case marked for the Jinja templater stone)); the proof
@@ -947,6 +1107,32 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      temporary folder that pytest or the test makes in another way (for
      example `tmp_path_factory`) is not `{tmp}`, so the case inputs do not
      agree.
+   - Call in the submodule root with a temporary folder (T21: trace oracle
+     and case runner, extension 6): the case has the working folder, the
+     argv, and the files of the call, but the folder is a new folder with
+     another name: the trace and the runner write `{tmp}` for it in the
+     outputs. The map does not check the folders above the folder of the
+     runner (the trace checks those of the node). The trace reads the
+     folder before and after the call, not the submodule: a call that
+     writes a file in the submodule root (for example `--write-output
+     out.json`) is seen only by `scripts/check-submodule`. The oracle
+     chooses the form of the case from the trace (a `cwd: tmp` case if that
+     run is the call, else a case in the root); the author cannot choose
+     it.
+   - File contents (T21): the trace and the runner compare the bytes of
+     each file of the folder. A text matcher of a new or changed file reads
+     only its text, so it can be weaker than the content (limit 3): for
+     example `startswith` and `contains` do not prove the number of records
+     of a JSON file. The file mode and the file times are not in the case.
+   - State of the node that the trace does not see: the trace marks a
+     `unittest.mock` patch and `NO_COLOR` only for a command call (T20). A
+     `monkeypatch` of the node, or a mock patch in a node with a CLI call,
+     is not an error of the oracle. Example:
+     `test__cli__command_invalid_pyproject_toml_user_error` replaces
+     `load_config_at_path` with `monkeypatch`, so that the home folder gives
+     no config. The trace and the runner run with an empty home folder, so
+     that patch changes nothing there; the task that converts the node
+     records this (limit 3: the reviewer checks it).
    - Simple API: `lint` and `fix` with `sql`, `dialect`, `rules`, and
      `exclude_rules`, in the submodule root, and no `config_path` or
      `fix_even_unparsable`. A `dialect` of None is `ansi`, as in the simple
@@ -1062,7 +1248,30 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
    It lists each assert of the function, also an assert in a branch that
    does not run for one parameter.
 5. Processes. The trace does not record calls in another process. A node
-   that starts a process is an error, so the oracle cannot prove it yet.
+   that starts a process is an error, so the oracle cannot prove it, but
+   for this map of T21 (trace oracle and case runner, extension 6): the
+   worker processes of the sqlfluff runner in a CLI call (`CliRunner.invoke`)
+   are a part of the call. The trace knows a worker by the command line of
+   the process (a multiprocessing child with the start method `spawn`), and
+   the pool by the call of `MultiProcessRunner._create_pool` in the main
+   process; it does not prove that a worker is of that pool, only that the
+   call has no more workers than its pools have. A pool of the node in the
+   same call is an error only if it makes more workers than that. The
+   process log has a line for a process only after its Python starts: a
+   worker that the pool stops before that has no line (it ran no task), so
+   the number of the recorded workers can change between 2 runs of the
+   trace. The resource tracker is a process of the pytest process, not of
+   one call: only the first call with a pool in a trace run has its record.
+   The run of a call in a copy of its temporary folder (`cwd_outputs`) is
+   in the record of that call: its pool and its workers count with those of
+   the call. The sqlfluff runner gives the result of each file when its
+   worker ends (`imap_unordered`), so the order of the files in the output
+   of a call with a pool can change between 2 runs: a check of such an
+   output must not need the order, and the run in the folder is no proof
+   for such a call (see "Maps of T21"). With `--rust`, a worker writes its line after it gets the Rust
+   settings; a worker with an error of them is an error of the trace. The
+   map does not know the worker processes of a command call
+   (`Command.main`), a fork, or a program.
    With `fix=True`, the trace runs one more lint of the Linter in the node
    (to compare the violations), for each CLI call in the root with a config
    or ignore file in its temporary folder it runs the call again in a copy
@@ -1106,7 +1315,12 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
    runner").
    `force_rust` puts them under the configs of the test, so a test setting
    wins; the runner gives no layer to a case that sets each layer key (T8,
-   "Case runner").
+   "Case runner"). `force_rust` is a change of the Python process: a worker
+   process of the sqlfluff runner is a new Python process, so the trace
+   gives it the same change when it starts (T21, limit 5). In a run of the
+   binary, a worker makes the config of each SQL file with the path of the
+   `--config` file of its command (`FluffConfig.make_child_from_path`), so
+   it has the layer (data: "Maps of T21").
 9. Files in the submodule. `trace-nodes` runs the nodes in place, in the
    submodule. Some `cli` nodes that are not converted write files there
    that git ignores. Data (2026-11-17, review round 2 of PR #101): a trace

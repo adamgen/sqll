@@ -28,6 +28,17 @@ reason.
 
 | Node | Assert | Reason |
 |---|---|---|
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2229` | The assert is in the branch of the format `human`, which does not run for this parameter (the format `github-annotation`). It compares the number of lines of the output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2231` | The assert is in the branch of the format `none`, which does not run for this parameter (the format `github-annotation`). It compares the number of lines of the standard output (this format writes no file). The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2234` | The assert is in the branch of the format `json`, which does not run for this parameter (the format `github-annotation`). It compares the number of records of the JSON output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2237` | The assert is in the branch of the format `yaml`, which does not run for this parameter (the format `github-annotation`). It compares the number of records of the YAML output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2241` | The assert is in the branch of the format `sarif`, which does not run for this parameter (the format `github-annotation`). It compares the `$schema` value of the SARIF output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2244` | The assert is in the branch of the format `sarif`, which does not run for this parameter (the format `github-annotation`). It compares the `version` value of the SARIF output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2245` | The assert is in the branch of the format `sarif`, which does not run for this parameter (the format `github-annotation`). It compares the number of runs of the SARIF output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2247` | The assert is in the branch of the format `sarif`, which does not run for this parameter (the format `github-annotation`). It compares the tool name of the SARIF output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2253` | The assert is in the branch of the format `sarif`, which does not run for this parameter (the format `github-annotation`). It compares the number of file paths of the SARIF output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2261` | The assert is in the branch of the format `gitlab`, which does not run for this parameter (the format `github-annotation`). It compares the number of file paths of the output file. The nodes of that format run the assert. |
+| `test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | `L2267` | The assert is in the branch of the format `github-annotation-native`, which does not run for this parameter (the format `github-annotation`). It compares the number of lines of the output file. The nodes of that format run the assert. |
 | `test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]` | `L107` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object of the config, which no CLI command shows. |
 | `test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]` | `L108` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object in the internal config dictionary, which no CLI command shows. |
 | `test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]` | `L107` | The assert is in the branch of a templater that exists, which does not run for this parameter (the node expects an error). It compares the class of the templater object of the config, which no CLI command shows. |
@@ -35,7 +46,15 @@ reason.
 | `test/core/config/fluffconfig_test.py::test__api__immutable_config` | `L429` | It reads the dialect of the FluffConfig object before the simple-API parse. No CLI command shows a config object; the trace proves that the .sqlfluff file of the case gives the same config (dialect ansi). |
 | `test/core/config/fluffconfig_test.py::test__api__immutable_config` | `L433` | It reads the dialect of the same FluffConfig object after the parse (the inline config of the SQL must not change the object). No CLI command shows a config object, and a CLI run reads its config again for each command. |
 
-The 6 rows are of T9 (convert the config tests; goal: the 140 nodes of
+The last 6 rows are of T9 (convert the config tests; goal: the 140 nodes of
 `config` and `config_fixtures` are black-box cases or excluded with a
 class). Each case of these 3 nodes still runs: the error of the templater
 name (exit code and message), and the parse tree of the simple-API parse.
+
+The first 11 rows are of T21 (trace oracle and case runner, extension 6;
+goal: the trace oracle maps and proves the other calls of the CLI nodes, and
+fails closed on each other call), for its proof node
+`test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]`.
+The test has one branch for each output format, and the asserts finder lists
+each assert of the function (limit 4 of the design record). The case of the
+node still checks the exit code and the 2 file paths of the output file.
