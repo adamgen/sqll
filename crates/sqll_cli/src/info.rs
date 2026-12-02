@@ -23,7 +23,7 @@ use sqll_lint::{Registry, RULES};
 use crate::args::{self, Opt};
 use crate::color::{Color, Painter};
 use crate::text::cli_table;
-use crate::{Error, EXIT_OK};
+use crate::{strict, Error, EXIT_OK};
 
 /// The dialects of sqlfluff 4.4.0 (`dialect_readout`): the label, the
 /// formatted name, and the dialect it inherits from.
@@ -64,6 +64,7 @@ const OPTS: &[Opt] = &[
     args::flag(&["-n", "--nocolor"], "nocolor"),
     args::flag(&["--color"], "color"),
     args::not_yet(&["--version"], args::Kind::Flag),
+    args::flag(&["--strict"], "strict"),
 ];
 
 const RULES_USAGE: &str = "\
@@ -76,6 +77,9 @@ Options:
   -v, --verbose        Verbosity. No effect on this command.
   -n, --nocolor        No color in the output.
   --color              Color in the output.
+  --strict             Fail closed: exit code 2 for a selected rule that
+                       sqll does not have yet (also SQLL_STRICT=1). In
+                       this version, the default is also fail closed.
   -h, --help           Show this message and exit.
 ";
 
@@ -88,6 +92,8 @@ Options:
   -v, --verbose        Verbosity. No effect on this command.
   -n, --nocolor        No color in the output.
   --color              Color in the output.
+  --strict             The strict mode (also SQLL_STRICT=1). No effect
+                       on this command.
   -h, --help           Show this message and exit.
 ";
 
@@ -212,6 +218,8 @@ pub fn rules_command(args: &[String]) -> Result<u8, Error> {
         print!("{RULES_USAGE}");
         return Ok(EXIT_OK);
     }
+    // Each mode is fail closed in this version (strict.rs).
+    strict::mode(parsed.flag("strict"))?;
     if let Some(path) = parsed.paths.first() {
         return Err(Error::new(format!(
             "Got unexpected extra argument ({path})"
@@ -245,6 +253,9 @@ pub fn dialects_command(args: &[String]) -> Result<u8, Error> {
         print!("{DIALECTS_USAGE}");
         return Ok(EXIT_OK);
     }
+    // The mode has no effect here; a bad SQLL_STRICT is an error in each
+    // command (strict.rs).
+    strict::mode(parsed.flag("strict"))?;
     if let Some(path) = parsed.paths.first() {
         return Err(Error::new(format!(
             "Got unexpected extra argument ({path})"

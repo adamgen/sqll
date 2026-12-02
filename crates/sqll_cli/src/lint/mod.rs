@@ -40,7 +40,7 @@ use crate::info::{
     config_error as root_config_error, nocolor_option, output_line_length, painter_of,
 };
 use crate::parse::steps;
-use crate::{unsupported, Error, EXIT_FAIL, EXIT_OK};
+use crate::{strict, unsupported, Error, EXIT_FAIL, EXIT_OK};
 use file::{Issue, Kind, Linted, Outcome, Run};
 use record::{format_file_violations, format_filename, format_violation, Rec, ViolationText};
 
@@ -74,6 +74,7 @@ macro_rules! common_opts {
             args::flag(&["--warn-unused-ignores"], "warn_unused_ignores"),
             args::flag(&["--disregard-sqlfluffignores"], "disregard_sqlfluffignores"),
             args::not_yet(&["--recursion-limit"], ArgKind::Value),
+            args::flag(&["--strict"], "strict"),
             $($extra),*
         ]
     };
@@ -114,8 +115,15 @@ const COMMON_HELP: &str = "  -n, --nocolor / --color  No color, or color, in the
   --warn-unused-ignores    Warn about unused noqa comments.
   --disregard-sqlfluffignores
                            Read no ignore files.
-  -h, --help               Show this message and exit.
 ";
+
+/// The last lines of the help of `lint` and `fix`.
+fn common_help() -> String {
+    format!(
+        "{COMMON_HELP}{}  -h, --help               Show this message and exit.\n",
+        strict::HELP
+    )
+}
 
 fn lint_usage() -> String {
     format!(
@@ -131,7 +139,8 @@ Options:
                            The level of a github annotation (default:
                            warning).
   --nofail                 Exit code 0 also for violations.
-{COMMON_HELP}"
+{}",
+        common_help()
     )
 }
 
@@ -148,7 +157,8 @@ Options:
   -x, --fixed-suffix TEXT  Write each fixed file to a new file with this
                            suffix.
   --FIX-EVEN-UNPARSABLE    Not supported yet (fails closed).
-{COMMON_HELP}"
+{}",
+        common_help()
     )
 }
 
@@ -437,6 +447,8 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
         print!("{usage}");
         return Ok(EXIT_OK);
     }
+    // Each mode is fail closed in this version (strict.rs).
+    strict::mode(p.flag("strict"))?;
     let format = p.value("format").unwrap_or("human").to_lowercase();
     match format.as_str() {
         "human" | "json" | "yaml" | "github-annotation" | "github-annotation-native" | "none" => {}
@@ -786,6 +798,8 @@ pub fn fix_command(args: &[String]) -> Result<u8, Error> {
         print!("{usage}");
         return Ok(EXIT_OK);
     }
+    // Each mode is fail closed in this version (strict.rs).
+    strict::mode(p.flag("strict"))?;
     let stdin = p.paths == ["-"];
     let check = p.flag("check");
     let suffix = p.value("fixed_suffix").unwrap_or("").to_string();

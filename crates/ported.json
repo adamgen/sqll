@@ -928,6 +928,10 @@
   {
    "path": "crates/sqll_plpgsql/src/lib.rs",
    "reason": "The empty library of the PL/pgSQL bodies (S10; S3b C16). New sqll code."
+  },
+  {
+   "path": "crates/sqll_cli/src/strict.rs",
+   "reason": "The strict option of R1 T2 (docs/decisions/r1-release.md, item 1): the flag --strict and the environment variable SQLL_STRICT of parse, lint, fix, rules, and dialects. New sqll code."
   }
  ]
 }

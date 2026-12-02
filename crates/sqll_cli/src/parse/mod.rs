@@ -45,6 +45,10 @@ Options:
                            value above 10000 give 10000.
   --timings                Write the time of each phase to stderr (one
                            JSON line, the last line).
+  --strict                 Fail closed: stop with exit code 2 on each
+                           setting or input that sqll does not support yet
+                           (also SQLL_STRICT=1). In this version, the
+                           default is also fail closed.
   -h, --help               Show this message and exit.
 ";
 
@@ -73,6 +77,7 @@ struct RawParseArgs {
     code_only: bool,
     include_meta: bool,
     timings: bool,
+    strict: bool,
 }
 
 /// Split "--name=value" into ("--name", Some("value")).
@@ -138,6 +143,7 @@ fn parse_args(args: &[String]) -> Result<Option<ParseArgs>, Error> {
         code_only: false,
         include_meta: false,
         timings: false,
+        strict: false,
     };
     let mut it = args.iter();
     let mut only_paths = false;
@@ -195,6 +201,10 @@ fn parse_args(args: &[String]) -> Result<Option<ParseArgs>, Error> {
                 flag(name)?;
                 raw.timings = true;
             }
+            "--strict" => {
+                flag(name)?;
+                raw.strict = true;
+            }
             _ => {
                 return Err(Error::new(format!(
                     "No such option: {name}\n\n{PARSE_USAGE}"
@@ -206,6 +216,8 @@ fn parse_args(args: &[String]) -> Result<Option<ParseArgs>, Error> {
         print!("{PARSE_USAGE}");
         return Ok(None);
     }
+    // Each mode is fail closed in this version (strict.rs).
+    crate::strict::mode(raw.strict)?;
     if let Some(format) = &raw.format {
         if format != "json" {
             return Err(unsupported(
