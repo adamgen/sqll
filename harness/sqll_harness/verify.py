@@ -975,8 +975,15 @@ def checks(jobs: int | None = None) -> list[Check]:
         Check(
             "bench-baseline",
             f"{UV} sqll-harness bench check out/bench.json"
-            " --baseline results/s2/baseline.json",
+            " --baseline results/s2/baseline.json"
+            " --baseline results/S6/bench-baseline.json",
             ("bench-smoke: Check the smoke report against the baseline",),
+            needs=(SETUP,),
+        ),
+        Check(
+            "bench-g3",
+            f"{UV} sqll-harness bench g3 out/bench.json",
+            ("bench-smoke: Check G3 on the templater benchmarks",),
             needs=(SETUP,),
         ),
         Check(
@@ -1046,11 +1053,20 @@ def checks(jobs: int | None = None) -> list[Check]:
         Check(
             "bench-full-baseline",
             f"{UV} sqll-harness bench check {BENCH_FULL}"
-            " --baseline results/s2/baseline.json --full",
+            " --baseline results/s2/baseline.json"
+            " --baseline results/S6/bench-baseline.json --full",
             ("bench-merge: Check the merged report against the baseline",),
             needs=(SETUP,),
             full_bench=True,
             ci_diff=((" out/bench.json ", f" {BENCH_FULL} "),),
+        ),
+        Check(
+            "bench-full-g3",
+            f"{UV} sqll-harness bench g3 {BENCH_FULL}",
+            ("bench-merge: Check G3 on the templater benchmarks",),
+            needs=(SETUP,),
+            full_bench=True,
+            ci_diff=((" out/bench.json", f" {BENCH_FULL}"),),
         ),
         # The full corpus run (--full-bench): all shards in one report.
         Check(

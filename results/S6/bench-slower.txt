@@ -1,0 +1,11 @@
+# The templater benchmarks where sqll is slower than sqruff, with the reason
+# of each (G3.5, G3.6; harness/bench.md, "Templater benchmarks"). Format:
+# one benchmark id on each line, sorted, then "#" and the reason. The check
+# "sqll-harness bench g3" fails on a benchmark where sqll is supported and
+# slower than sqruff, and that this list does not have. It also fails on an
+# entry that is not a templater benchmark, and on an entry of a benchmark
+# for which sqll has no valid result (no sqll time). S6 (templater
+# parity: sqll passes 100% of the placeholder and Python format-string
+# templater fixtures that do not need a Python runtime). Now sqll has no
+# placeholder or python templater, so no benchmark is compared, and the
+# list is empty.

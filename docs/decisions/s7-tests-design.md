@@ -255,7 +255,32 @@ run the S7 suites.
   `sqlfluff-rs` gets the layer of its adapter
   (`harness/sqlfluff-rs.md`) as `--config <file>` after the command, for
   `lint`, `fix`, `format`, `parse`, and `render`. A case that gives
-  `--config`, or an input with a layer key, is an `error`. One exception
+  `--config FILE` (T20: trace oracle and case runner, extension 5; goal: the
+  trace oracle maps and proves the CLI calls of the CLI nodes that do not
+  use `CliRunner.invoke`, and fails closed on each other call) gets the layer
+  in a copy of FILE with the same name, in a new folder that is not a case
+  folder (`runner.layered_config`): in `[tool.sqlfluff.core]` of a
+  `pyproject.toml` file (TOML), else in `[sqlfluff]` (INI). FILE must exist
+  and have no layer key. FILE must also have no key that ends with `_path`
+  or `_dir` in a sqlfluff section: sqlfluff reads the value of such a key as
+  a path from the folder of its config file
+  (`sqlfluff.core.config.file`), so the copy in another folder gives
+  another value (proof with the sqlfluff binary, status file, "Review of
+  T20": `library_path = lib` in `d/x.cfg` gives `<folder>/d/lib`, and the
+  copy in `e/` gives `lib`). The runner reads an INI copy again: it must be
+  FILE with only the 2 layer keys added (the TOML copy is the data of FILE
+  with the 2 keys). Thus the layer and the other folder change no setting of
+  the case, as `force_rust` in the trace oracle. The output must not name
+  the copy: sqlfluff names its config file in some messages (proof with the
+  sqlfluff binary, status file, "Review of T20, round 2": `Config file
+  '<path>' set an outdated config value`), and the output of the case names
+  FILE, so a check of that path would fail for `sqlfluff-rs` only because of
+  the copy. Another form of `--config`
+  (`--config=`, 2 options, no file), a FILE that the runner cannot read (not
+  INI, or a value at a table of `tool.sqlfluff.core`), a FILE with such a
+  path key, a copy that is not FILE with only the layer, an output (stdout
+  or stderr) that names the folder of the copy, and an input with a
+  layer key are an `error`. One exception
   (T8: Rust dispatch tests cp01, cp03, cp04, classification and
   conversion): if the `.sqlfluff` file of a `cwd: tmp` case sets each key of
   the layer in its `[sqlfluff]` section, the run gets no layer. The trace
@@ -416,7 +441,15 @@ with the original sqlfluff tests. T3 made it.
   other call) adds the CLI input of the error of each FluffConfig
   construction that the CLI can get (see "Maps"), records the errors of
   `FluffConfig.verify_dialect_specified` in the CLI run of a proof, and
-  records the CLI run of a simple-API parse with a config (`cli`).
+  records the CLI run of a simple-API parse with a config (`cli`). T20
+  (trace oracle and case runner, extension 5; goal: the trace oracle maps
+  and proves the CLI calls of the CLI nodes that do not use
+  `CliRunner.invoke`, and fails closed on each other call) records each
+  sqlfluff command that a node runs without `CliRunner.invoke`
+  (`Command.main`, kind `command`) and each `get_config` call of the CLI
+  module (kind `config`) outside each traced call, with the CLI run of the
+  proof of a `get_config` call (`cli`). It also restores the progress bar
+  setting of sqlfluff after the CLI run of each proof (limit 5).
 - Maps (T16: trace oracle and case runner, extension 1; goal: the trace
   oracle maps and proves the calls that the remaining rule nodes use, and
   fails closed on each other call). `oracle.map_call` gives the cases of a
@@ -603,6 +636,56 @@ with the original sqlfluff tests. T3 made it.
     2 asserts, which read the config object before and after the call, are
     rows of the not-reproduced record (a CLI command does not show a config
     object).
+  - Maps of T20 (trace oracle and case runner, extension 5; goal: the trace
+    oracle maps and proves the CLI calls of the CLI nodes that do not use
+    `CliRunner.invoke`, and fails closed on each other call):
+  - Command call (`Command.main` of a sqlfluff command or of the group
+    `cli`, for example `fix([...])` in `pytest.raises(SystemExit)`): the
+    `cli` case of its argv (the command name first, as for a CLI call), with
+    the rules of a CLI call for the sqlfluff root and a temporary folder
+    (`cwd: tmp`: the files of the folder before the call are the case files,
+    and the files after the call are the outputs of the `files` check). The
+    outputs are the exit code of the `SystemExit` of the command (None is 0,
+    a text is 1), the files of the folder, and an exception other than
+    `SystemExit`. The command writes to the streams of the node, which the
+    trace does not read: the case has no stdout and no stderr, and a check
+    of them is an error. The trace marks each input that the case cannot
+    give: no `args` (the command then reads `sys.argv`), `args` that are not
+    a list or a tuple (for example a text: click makes a list of its
+    characters), `prog_name`, `complete_var`, `standalone_mode` or
+    `windows_expand_args`
+    that is not the default, another argument of `Command.main`, the
+    argument `-` (the stdin of the node), the environment variable
+    `NO_COLOR` (the CLI reads it; the case runner does not give it), and a
+    `unittest.mock` patch of the node before the call (the case runs with
+    no patch). A command that returns with no `SystemExit` is an error.
+    Proof node: `formatters_test.py::test__cli__fix_no_corrupt_file_contents`
+    (`fix --force --dialect postgres --disable-progress-bar --nocolor` in the
+    temporary folder: exit code 1, and `testing.sql` does not change).
+  - `get_config` call (`get_config(extra_config_path, ignore_local_config,
+    **kwargs)` of `sqlfluff.cli.commands`, which returns a config): the case
+    `lint [options] -` with an empty stdin in the sqlfluff root. Each
+    command loads its config with `get_config` and the options of the
+    command, so the options are a model of the arguments
+    (`oracle.get_config_argv`): `--config P` for `extra_config_path` P (a
+    path in the sqlfluff root), `--ignore-local-config`, `--nocolor` or
+    `--color` for `nocolor` True or False (only a bool: 1 is not True), `-v`
+    for each level of `verbose`,
+    and `--dialect`, `--templater`, `--rules`, and `--exclude-rules` for a
+    text; an argument of None gives no option. `require_dialect` must be
+    False (each command gives False). The proof: the trace runs that case in
+    process (`cli`) and records the config of each `get_config` call of the
+    run (the lint command has 2); the oracle maps the call only if the run
+    has a `get_config` call, gives no exception, and each config of the run
+    is the config of the call: each value (`_configs`), the overrides,
+    `extra_config_path`, and `ignore_local_config`. The compare is exact
+    (the JSON text of the 2 configs with their keys in order): True is not
+    1, and 1 is not 1.0, which are equal in Python. The outputs of the case
+    are those of that run. Proof node:
+    `commands_test.py::test_cli_get_default_config` (`lint --config
+    test/fixtures/config/toml/pyproject.toml --ignore-local-config -`:
+    verbose 2 from the config file, thus the command prints the config, with
+    `nocolor: True` and `verbose: 2`; exit code 2, no dialect).
 - Nodes: each converted node and each `python-internal` node of the runner
   report (`results/S7-tests/report.json`).
 - Checks for each tool (`sqll_harness/s7_tests/oracle.py`):
@@ -617,7 +700,7 @@ with the original sqlfluff tests. T3 made it.
      [s7-tests-not-reproduced.md](s7-tests-not-reproduced.md) has it. A
      citation must name an assert of the test.
   - A `python-internal` node passes and has no traced CLI or simple-API
-    call. A Linter or test helper call is an error if the node patches
+    call (T20: and no command or `get_config` call). A Linter or test helper call is an error if the node patches
     nothing with `unittest.mock` (T8). With the tool sqlfluff (no
     sqlfluffrs), the node can skip with the reason `Skipped: Rust parser not
     available` and no traced call; with `sqlfluff-rs` it must pass. Thus the
@@ -625,9 +708,10 @@ with the original sqlfluff tests. T3 made it.
     `sqlfluff-rs`.
 - Fail-closed checks (each is an error and exit code 1): a program start, a
   fork, or a new Python process in a node or outside the nodes; a sqlfluff
-  CLI command (`Command.main`, `get_config`) or a simple-API config
-  (`get_simple_config`) that runs outside a traced call of its kind (an
-  untraced call); a Linter render or parse (`Linter.render_string`,
+  CLI command (`Command.main`, `get_config`) that runs in another traced call
+  than a CLI or command call (T20: outside each traced call it is a command
+  or `get_config` call), or a simple-API config (`get_simple_config`) that
+  runs outside a traced call of its kind (an untraced call); a Linter render or parse (`Linter.render_string`,
   `parse_rendered`) outside each traced call in a converted node or outside
   the nodes, for example `Linter.parse_string` (a `python-internal` node
   can have it); a traced call outside the nodes; a node of the report
@@ -659,7 +743,16 @@ with the original sqlfluff tests. T3 made it.
   call than its arguments give (T17); an error call of another function,
   with no CLI input, or whose CLI run does not give the same error first
   (T17); an override other than `dialect`,
-  `rules`, and `exclude_rules` in a Linter path call; a simple-API call
+  `rules`, and `exclude_rules` in a Linter path call; a command call with an
+  input that the trace marks, with a stdin, with no `SystemExit`, or with a
+  stdout or stderr check (T20); a `get_config` call that raised (for example
+  `SystemExit` of an unknown dialect), in another folder than the sqlfluff
+  root, with `extra_config_path` in a temporary folder or not a text, with
+  `ignore_local_config` that is not a bool, with an argument that no option
+  of the map gives, with `require_dialect` True, with a config that the
+  trace could not read, with no CLI run, or whose CLI run did not run, runs
+  another argv or stdin, raises, has no `get_config` call, or gives another
+  config (T20); a simple-API call
   with a config and with `config_path` or `fix_even_unparsable`, or with
   no inner Linter string call or more than one; 2 temporary folders in one
   CLI call; a temporary folder in the middle of an argument.
@@ -739,7 +832,42 @@ with the original sqlfluff tests. T3 made it.
   call. On the recorded traces of the 2 proof nodes, the oracle script gives
   exit code 1 for a changed config file, a changed lint option, a CLI error
   that names another file, from another function, or not first, the names
-  of the configs in an error of `from_kwargs`, and no CLI input.
+  of the configs in an error of `from_kwargs`, and no CLI input. For T20
+  (trace oracle and case runner, extension 5), a test runs trace-nodes on a
+  seventh test tree with each tool: 5 nodes that map (a command in its
+  temporary folder, in the sqlfluff root, and through the group `cli`, and 2
+  `get_config` calls, one with each option of the map) and 23 refused calls
+  (a command call with `prog_name`, `standalone_mode=False`, no `args`,
+  `args` that are a text, `complete_var`, `windows_expand_args=False`,
+  another argument of `Command.main`, the argument `-`, `NO_COLOR`, a
+  `unittest.mock` patch, 2 temporary folders, a path in the sqlfluff root
+  with a temporary folder, and a config file in a temporary folder with the
+  sqlfluff root as the working folder (a command call has no run in the
+  folder); a `get_config` call that exits, with `require_dialect` True,
+  with another argument, with a config file in a temporary folder, in
+  another folder, with `ignore_local_config` None, with a path object as
+  `extra_config_path`, with `nocolor=1`, with `verbose=0`, and with a list
+  of rules), and a stdout check of a command call. The oracle script gives
+  exit code 0 on that trace, and exit code 1
+  for a changed input of each map, another config in the CLI run, and each
+  refused call. The tree node of T3 with untraced calls now runs a command
+  in a Linter string call (a command call of a node is a traced call now).
+  On the recorded traces of the 2 proof nodes, the oracle script gives exit
+  code 1 for a changed argv, file, or folder of the command case, a changed
+  option or stdin of the `get_config` case, `NO_COLOR`, a stdin, or no
+  `SystemExit` of the command call, another config, argv, stdin, or
+  exception of the CLI run, a CLI run that did not run, no `get_config` call
+  in it, no CLI run, a `get_config` call that raised, has another argument,
+  has a flag value that is not a bool, or has a config that the trace could
+  not read, a config of the CLI run with a value of another type (1, not
+  True) or with another structure of the keys, and a `python-internal` node
+  with a command or `get_config` call.
+  `test_s7_tests_runner.py` tests the layer in a copy of the `--config` file
+  of a case (the copy is not in the folder of the case), each refused form,
+  each refused file (6 files with a path key, a file that is not INI, a
+  `[sqlfluff]` line that is the text of a value, and a value at a table of
+  `tool.sqlfluff.core`), an output that names the copy (stdout and stderr),
+  and 2 files with a path key of another tool, which get the layer.
 
 ### Config model
 
@@ -892,6 +1020,26 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      tests (the loader functions of `sqlfluff.core.config.loader`,
      `validate_config_dict`, `iter_intermediate_paths`, `paths_from_path`)
      are not traced either.
+   - Command call (T20): `Command.main` of a sqlfluff command with a list of
+     texts and no other argument, in the submodule root or with one
+     temporary folder, as a CLI call. The trace does not read the streams of
+     the command (they are the streams of the node, for example `capsys`),
+     so the map gives no stdout or stderr: the trace sees only the exit code
+     and the files. The command runs with the process state of the node: the
+     trace marks the environment variable `NO_COLOR` and a `unittest.mock`
+     patch, but not other state (for example another environment variable,
+     a global of sqlfluff, or a `monkeypatch` of the node). A node that sets
+     `os.environ` and does not restore it (`test__cli__command_lint_nocolor`
+     sets `NO_COLOR`) changes the later nodes of the same trace run: a
+     command call of a later node is then refused.
+   - `get_config` call (T20): only a call that returns, in the submodule
+     root, with the arguments of the option table. The case is `lint
+     [options] -`; the map does not prove that other commands load the same
+     config. The proof compares the config objects of the call and of the
+     CLI run (limit 6: the run is in process); the checks of the case read
+     only what the lint command prints (for example the "Raw Config" of
+     `-vv`). A config value that no output of the case shows is an assert
+     with no citing check (limit 3 and the not-reproduced record).
    - Each other call that raises, or a CLI command that ends with an
      exception other than `SystemExit`, is a failed check. Thus a node
      that expects such an exception is an error now.
@@ -932,7 +1080,11 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
    case runner, extension 4) adds the same CLI run (`lint [options] -`) for
    an error of a FluffConfig construction, and a run of `parse -f json -` in
    a new folder for each simple-API parse with a config, with the same save
-   and restore. The CLI runs of the
+   and restore. T20 (trace oracle and case runner, extension 5) adds the run
+   of `lint [options] -` in the sqlfluff root for each `get_config` call,
+   and restores one more global after each CLI run of a proof: the progress
+   bar setting of sqlfluff (`progress_bar_configuration`), which each
+   command sets. The CLI runs of the
    templater map (limit 10, scope `s6`) save and restore the same state
    (the teardown of each node of the test tree of the templater map,
    `harness/tests/fixtures/s6/tree/`, checks it). These calls read no
@@ -949,7 +1101,9 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
    source (T8). The 9 mock and spy nodes skip with sqlfluff (no
    sqlfluffrs); only the `sqlfluff-rs` trace runs them.
 8. `--rust` gives the Rust settings to each FluffConfig, as the S1 oracles
-   do. The runner gives them with `--config` (`harness/sqlfluff-rs.md`).
+   do. The runner gives them with `--config` (`harness/sqlfluff-rs.md`); for
+   a case that gives `--config FILE`, in a copy of FILE (T20, "Case
+   runner").
    `force_rust` puts them under the configs of the test, so a test setting
    wins; the runner gives no layer to a case that sets each layer key (T8,
    "Case runner").

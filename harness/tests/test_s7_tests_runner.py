@@ -350,6 +350,245 @@ def test_sqlfluff_rs_layer_conflict_is_an_error(tmp_path, case):
     assert RustConfigConflict.__name__ in out.reason
 
 
+# T20 (trace oracle and case runner, extension 5; goal: the trace oracle maps
+# and proves the CLI calls of the CLI nodes that do not use CliRunner.invoke,
+# and fails closed on each other call): a case that gives "--config FILE" gets
+# the sqlfluff-rs layer in a copy of FILE, in a folder that is not a case
+# folder. The binary prints the name and the text of the copy, and "outside" if
+# the copy is not in the working folder (the folder of the case).
+CONFIG_SCRIPT = """#!/bin/sh
+while [ $# -gt 0 ]; do
+  if [ "$1" = --config ]; then
+    echo "file=$(basename "$2")"
+    case "$2" in "$PWD"/*) echo where=inside ;; /*) echo where=outside ;; esac
+    cat "$2"
+  fi
+  shift
+done
+"""
+# The binary prints the path of its --config file, as sqlfluff does in some
+# messages (for example "Config file '<path>' set an outdated config value").
+CONFIG_PATH_SCRIPT = """#!/bin/sh
+while [ $# -gt 0 ]; do
+  if [ "$1" = --config ]; then echo "Config file '$2' set a value" >&$FD; fi
+  shift
+done
+"""
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "want"),
+    [
+        (
+            "pyproject.toml",
+            '[tool.sqlfluff.core]\nnocolor = true\nrules = ["LT03"]\n',
+            {"nocolor": True, "rules": ["LT03"]},
+        ),
+        ("pyproject.toml", "[tool.other]\nx = 1\n", {}),
+        ("x.cfg", "[sqlfluff]\nnocolor = True\n\n[sqlfluff:rules]\na = 1\n", None),
+        ("x.cfg", "[sqlfluff:rules]\na = 1\n", None),
+    ],
+)
+def test_sqlfluff_rs_layer_in_the_config_file_of_the_case(tmp_path, name, text, want):
+    import configparser
+    import tomllib
+
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.binary.write_text(CONFIG_SCRIPT)
+    run.layer_file = tmp_path / "layer.toml"
+    case = cli_case(
+        argv=["lint", "--config", name, "-"],
+        cwd="tmp",
+        files={name: text},
+        checks={
+            "exit_code": 0,
+            "stdout": {
+                "contains": [f"file={name}\n", "where=outside\n"],
+                "not_contains": ["{tmp}"],
+            },
+        },
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    # The copy: the text of the case file with the 2 keys of the layer.
+    source = tmp_path / "in"
+    source.mkdir()
+    (source / name).write_text(text)
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    layered = runner.layered_config(source / name, out_dir)
+    assert layered == out_dir / name
+    assert (source / name).read_text() == text
+    layer = {"use_rust_parser": True, "use_rust_rules": True}
+    if name == "pyproject.toml":
+        data = tomllib.loads(layered.read_text())
+        original = tomllib.loads(text)
+        core = data["tool"]["sqlfluff"]["core"]
+        assert core == {**want, **layer}
+        assert {k: v for k, v in data["tool"].items() if k != "sqlfluff"} == {
+            k: v for k, v in original["tool"].items() if k != "sqlfluff"
+        }
+    else:
+        parser = configparser.ConfigParser(interpolation=None)
+        parser.read_string(layered.read_text())
+        assert parser["sqlfluff"]["use_rust_parser"] == "True"
+        assert parser["sqlfluff"]["use_rust_rules"] == "True"
+        assert parser["sqlfluff:rules"]["a"] == "1"
+        if "nocolor" in text:
+            assert parser["sqlfluff"]["nocolor"] == "True"
+
+
+@pytest.mark.parametrize(
+    ("argv", "files"),
+    [
+        (["lint", "--config=x.cfg", "-"], {"x.cfg": "[sqlfluff]\n"}),
+        (["lint", "--config", "x.cfg", "--config", "x.cfg", "-"], {"x.cfg": ""}),
+        (["lint", "--config", "missing.cfg", "-"], {}),
+        (["lint", "-", "--config"], {}),
+        (
+            ["lint", "--config", "x.cfg", "-"],
+            {"x.cfg": "[sqlfluff]\nuse_rust_rules=0\n"},
+        ),
+        (["lint", "--config", "x.cfg", "-"], {"x.cfg": "[sqlfluff]\n[sqlfluff]\n"}),
+        # A file that is not INI, and a [sqlfluff] line that is the text of a
+        # value: the copy would not be the file with only the layer added.
+        (["lint", "--config", "x.cfg", "-"], {"x.cfg": "nocolor = True\n"}),
+        (
+            ["lint", "--config", "x.cfg", "-"],
+            {"x.cfg": "[sqlfluff:rules]\na = 1\n  [sqlfluff]\n"},
+        ),
+        # A TOML file with a value at a table of tool.sqlfluff.core.
+        (
+            ["lint", "--config", "pyproject.toml", "-"],
+            {"pyproject.toml": "[tool]\nsqlfluff = 1\n"},
+        ),
+    ],
+)
+def test_sqlfluff_rs_layer_in_the_config_file_fails_closed(tmp_path, argv, files):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.layer_file = tmp_path / "layer.toml"
+    case = cli_case(argv=argv, cwd="tmp", files=files)
+    out = runner.run_case(run, case)
+    assert out.status == ERROR, out
+    assert out.reason.startswith("RustConfigConflict: ")
+
+
+# An output that names the copy of the --config file is an error: the output
+# of the case names the file of the case. The other tools get the file of the
+# case, and their output names it.
+@pytest.mark.parametrize("stream", [1, 2])
+def test_sqlfluff_rs_layer_refuses_an_output_with_the_path_of_the_copy(
+    tmp_path, stream
+):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.binary.write_text(CONFIG_PATH_SCRIPT)
+    run.env["FD"] = str(stream)
+    run.layer_file = tmp_path / "layer.toml"
+    name = ("stdout", "stderr")[stream - 1]
+    case = cli_case(
+        argv=["lint", "--config", "{tmp}/x.cfg", "-"],
+        cwd="tmp",
+        files={"x.cfg": "[sqlfluff]\nnocolor = True\n"},
+        checks={
+            "exit_code": 0,
+            name: {"equals": "Config file '{tmp}/x.cfg' set a value\n"},
+        },
+    )
+    out = runner.run_case(run, case)
+    assert out.status == ERROR, out
+    assert out.reason == (
+        "RustConfigConflict: the output names the copy of the --config file of the"
+        " case, which has the sqlfluff-rs layer; the output of the case names the"
+        " file of the case"
+    )
+    other = fake_run(tmp_path)
+    other.binary.write_text(CONFIG_PATH_SCRIPT)
+    other.env["FD"] = str(stream)
+    assert runner.run_case(other, case) == CaseOutcome("c", PASS)
+
+
+# sqlfluff reads the value of a key that ends with "_path" or "_dir" as a path
+# from the folder of its config file (sqlfluff.core.config.file). The copy of
+# the --config file is in another folder: such a file is an error, also with
+# an absolute path and in the Jinja context section.
+@pytest.mark.parametrize(
+    ("name", "text", "keys"),
+    [
+        (
+            "x.cfg",
+            "[sqlfluff:templater:jinja]\nlibrary_path = lib\n",
+            "['sqlfluff:templater:jinja:library_path']",
+        ),
+        (
+            "x.cfg",
+            "[sqlfluff]\nnocolor = True\n[sqlfluff:templater:jinja]\n"
+            "Load_Macros_From_Path = a,b\n[sqlfluff:templater:dbt]\n"
+            "project_dir = /abs\n",
+            "['sqlfluff:templater:dbt:project_dir',"
+            " 'sqlfluff:templater:jinja:Load_Macros_From_Path']",
+        ),
+        (
+            "x.cfg",
+            "[sqlfluff:templater:jinja:context]\na.my_dir = x\n",
+            "['sqlfluff:templater:jinja:context:a.my_dir']",
+        ),
+        (
+            "x.cfg",
+            "[DEFAULT]\nsome_path = x\n[sqlfluff]\nnocolor = True\n",
+            "['sqlfluff:some_path']",
+        ),
+        (
+            "pyproject.toml",
+            '[tool.sqlfluff.templater.jinja]\nlibrary_path = "lib"\n',
+            "['templater:jinja:library_path']",
+        ),
+        (
+            "pyproject.toml",
+            '[tool.sqlfluff.core]\nnocolor = true\n"x_DIR" = "d"\n',
+            "['core:x_DIR']",
+        ),
+    ],
+)
+def test_sqlfluff_rs_layer_refuses_a_path_key_of_the_config_file(
+    tmp_path, name, text, keys
+):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.layer_file = tmp_path / "layer.toml"
+    case = cli_case(argv=["lint", "--config", name, "-"], cwd="tmp", files={name: text})
+    out = runner.run_case(run, case)
+    assert out.status == ERROR, out
+    assert out.reason.startswith("RustConfigConflict: the --config file ")
+    assert f" of the case has the keys {keys}, which sqlfluff reads as paths" in (
+        out.reason
+    )
+    # The other tools get the file of the case: no layer and no copy.
+    assert runner.run_case(fake_run(tmp_path), case) == CaseOutcome("c", PASS)
+
+
+# A key with that end in a section that sqlfluff does not read is not a path
+# of sqlfluff: the case gets the layer.
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("tox.ini", "[tool:pytest]\ncache_dir = x\n\n[sqlfluff]\nnocolor = True\n"),
+        ("pyproject.toml", '[tool.other]\ncache_dir = "x"\n'),
+    ],
+)
+def test_sqlfluff_rs_layer_with_a_path_key_of_another_tool(tmp_path, name, text):
+    run = fake_run(tmp_path, name="sqlfluff-rs")
+    run.binary.write_text(CONFIG_SCRIPT)
+    run.layer_file = tmp_path / "layer.toml"
+    case = cli_case(
+        argv=["lint", "--config", name, "-"],
+        cwd="tmp",
+        files={name: text},
+        checks={
+            "exit_code": 0,
+            "stdout": {"contains": [f"file={name}\n", "use_rust_parser = "]},
+        },
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+
+
 RUST_KEYS = "[sqlfluff]\ndialect=ansi\nuse_rust_parser=False\nuse_rust_rules=True\n"
 
 

@@ -665,6 +665,7 @@ def test_the_local_full_benchmark_is_the_full_profile():
     args = cli._parser().parse_args(["bench", "run"])
     assert args.profile == "full"
     assert args.tool is None and args.dialect is None and args.size is None
+    assert args.family is None
     assert args.bench_commands is None and args.shard is None
 
 
@@ -849,6 +850,7 @@ def test_only_the_unsharded_runs_have_a_ci_diff():
         "s6-run",
         "bench-full",
         "bench-full-baseline",
+        "bench-full-g3",
         "corpus-full",
         "corpus-full-baseline",
     ]
@@ -858,6 +860,7 @@ FULL_BENCH = [
     "bench-full",
     "submodule-after-full-bench",
     "bench-full-baseline",
+    "bench-full-g3",
     "corpus-full",
     "submodule-after-full-corpus",
     "corpus-full-baseline",
