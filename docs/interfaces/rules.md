@@ -36,6 +36,20 @@ function is `eval` for each node of the crawl, with a `Result`.
   code order, with their `RuleConfig`, as the sqlfluff `get_rulepack`:
   `rules` and `exclude_rules` with codes, names, groups, aliases, and
   `fnmatch` globs; the sqlfluff validation of the rule config values.
+  `select` is the selection of the strict mode: it fails closed.
+  `select_lenient(config)` is the selection of the default mode of the CLI
+  (R1 T3: goal of the task: in the default mode, the default config `rules
+  = all` lints with the rules that sqll has and names each other selected
+  rule; the strict mode does not change; goal of its stone R1: first
+  usable release, a released, installable sqll binary that the human owner
+  can run on real SQL projects now, and a release process for each later
+  version). It gives a `Selection`: `pack` (the selected rules that sqll
+  has and can run with their config), `selected` (the number of selected
+  rules), and `not_checked` (a `NotChecked { code, reason }` for each other
+  selected rule, in code order; `reason` is `None` for a rule that sqll
+  does not have, and the fail-closed message for a rule that sqll cannot
+  run with its config). A config that sqlfluff refuses is an error in the
+  2 forms.
 - `Linter { pack, settings, dialect }` and `lint(source, parser, fix)`:
   the sqlfluff `lint_fix_parsed`. `SourceParser` templates and parses a
   source text; `TemplaterParser` does it with a `Templater` and
@@ -90,7 +104,11 @@ duplicate.
 default `rules = all` selects 79), a `noqa` comment (sqll does not read
 them yet, S5), `fix_even_unparsable = True`, a rule setting that the rule
 cannot do (CP01, CP03, CP04: `ignore_words_regex`), a rule error, and an
-unsupported templater setting.
+unsupported templater setting. With `select_lenient` (the default mode of
+the CLI), a selected rule that sqll does not have and a rule setting that
+the rule cannot do are no errors: the rule is not checked and is named
+(`docs/decisions/r1-release.md`, "The fail-closed points and the 2
+modes").
 
 ## Differences from sqlfluff
 

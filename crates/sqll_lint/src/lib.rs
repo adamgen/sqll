@@ -11,7 +11,10 @@
 //! - [`Registry`] and [`RulePack`]: the rules of sqll, and the selection of
 //!   the rules of a config, as sqlfluff (`rules`, `exclude_rules`, codes,
 //!   names, groups, aliases, globs). A selected rule that sqll does not have
-//!   fails closed ([`LintError::Unsupported`]).
+//!   fails closed ([`LintError::Unsupported`]) in [`Registry::select`]. The
+//!   lenient selection ([`Registry::select_lenient`], [`Selection`]) gives
+//!   each such rule, and each rule that sqll cannot run with its config, in
+//!   a list ([`NotChecked`]).
 //! - [`Linter`]: the lint and the fix loop of sqlfluff (`lint_fix_parsed`):
 //!   apply the source edits, parse again, and lint again, up to the
 //!   `runaway_limit` of the config.
@@ -28,7 +31,7 @@ use std::fmt;
 pub use config::{LintSettings, RuleConfig, Valid, Validation};
 pub use fix::{apply_edits, Edit, Fix, FixRecord, FixRefusal, SourceEdit};
 pub use linter::{LintedFile, Linter, SourceParser, TemplaterParser, Violation};
-pub use registry::{Registry, RulePack};
+pub use registry::{NotChecked, Registry, RulePack, Selection};
 pub use rule::{CrawlBehaviour, LintPhase, LintResult, Memory, Rule, RuleContext};
 pub use sqlfluff::{SqlfluffRule, CONFIG_VALIDATION, RULES};
 
