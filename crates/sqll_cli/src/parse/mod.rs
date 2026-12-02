@@ -45,10 +45,10 @@ Options:
                            value above 10000 give 10000.
   --timings                Write the time of each phase to stderr (one
                            JSON line, the last line).
-  --strict                 Fail closed: stop with exit code 2 on each
-                           setting or input that sqll does not support yet
-                           (also SQLL_STRICT=1). In this version, the
-                           default is also fail closed.
+  --strict                 The strict mode (also SQLL_STRICT=1). No effect
+                           on this command: a setting or an input that
+                           sqll does not support yet gives exit code 2 in
+                           each mode.
   -h, --help               Show this message and exit.
 ";
 
@@ -216,7 +216,8 @@ fn parse_args(args: &[String]) -> Result<Option<ParseArgs>, Error> {
         print!("{PARSE_USAGE}");
         return Ok(None);
     }
-    // Each mode is fail closed in this version (strict.rs).
+    // The default mode changes nothing in a parse (strict.rs): a bad value
+    // of SQLL_STRICT is an error in each command.
     crate::strict::mode(raw.strict)?;
     if let Some(format) = &raw.format {
         if format != "json" {
