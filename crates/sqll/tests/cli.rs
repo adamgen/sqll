@@ -902,16 +902,42 @@ fn read_files(root: &Path, dir: &Path, out: &mut std::collections::BTreeMap<Stri
     }
 }
 
-fn scenario_command(root: &Path, sc: &serde_json::Value) -> Command {
+/// How a run gives the strict option (R1 T2; docs/decisions/r1-release.md,
+/// item 1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum StrictBy {
+    /// No `--strict`, and no `SQLL_STRICT` in the environment.
+    Nothing,
+    /// `--strict` after the command name.
+    Flag,
+    /// `SQLL_STRICT=1` in the environment.
+    Env,
+}
+
+/// Set the strict option of a command: `args` start with the command name.
+fn strict_command(args: &[&str], by: StrictBy) -> Command {
+    let mut args = args.to_vec();
+    if by == StrictBy::Flag {
+        args.insert(1, "--strict");
+    }
+    let mut cmd = Command::new(SQLL);
+    cmd.args(&args);
+    match by {
+        StrictBy::Env => cmd.env("SQLL_STRICT", "1"),
+        _ => cmd.env_remove("SQLL_STRICT"),
+    };
+    cmd
+}
+
+fn scenario_command(root: &Path, sc: &serde_json::Value, by: StrictBy) -> Command {
     let args: Vec<&str> = sc["args"]
         .as_array()
         .unwrap()
         .iter()
         .map(|a| a.as_str().unwrap())
         .collect();
-    let mut cmd = Command::new(SQLL);
-    cmd.args(&args)
-        .current_dir(root.join(sc["cwd"].as_str().unwrap()))
+    let mut cmd = strict_command(&args, by);
+    cmd.current_dir(root.join(sc["cwd"].as_str().unwrap()))
         .env("HOME", root.join("h"))
         .env_remove("XDG_CONFIG_HOME")
         .env_remove("NO_COLOR")
@@ -1000,9 +1026,9 @@ fn run_tty(mut cmd: Command, answer: &str) -> Output {
     }
 }
 
-fn run_scenario(root: &Path, sc: &serde_json::Value) -> Output {
+fn run_scenario(root: &Path, sc: &serde_json::Value, by: StrictBy) -> Output {
     use std::io::Write;
-    let mut cmd = scenario_command(root, sc);
+    let mut cmd = scenario_command(root, sc, by);
     if let Some(answer) = sc["tty"].as_str() {
         return run_tty(cmd, answer);
     }
@@ -1041,7 +1067,7 @@ fn each_c13_scenario_gives_the_sqlfluff_result() {
         }
         let mut before = std::collections::BTreeMap::new();
         read_files(&root, &root, &mut before);
-        let out = run_scenario(&root, sc);
+        let out = run_scenario(&root, sc, StrictBy::Nothing);
         let mut after = std::collections::BTreeMap::new();
         read_files(&root, &root, &mut after);
         let changed: serde_json::Map<String, serde_json::Value> = after
@@ -1151,4 +1177,314 @@ fn a_file_that_fails_closed_stops_the_fix_after_the_earlier_files() {
     let read = |p: &str| std::fs::read_to_string(dir.join(p)).unwrap();
     assert_eq!(read("x/a.sql"), "select a from t\n");
     assert_eq!(read("y/b.sql"), "select a FROM t -- noqa\n");
+}
+
+// R1 T2: the strict option (docs/decisions/r1-release.md, item 1). In this
+// version, the default mode is also fail closed: `--strict` and
+// `SQLL_STRICT=1` give the output of a run with no option, byte for byte.
+
+const MODES: [StrictBy; 3] = [StrictBy::Nothing, StrictBy::Flag, StrictBy::Env];
+
+/// The result of a run: the exit code, stdout, stderr, and the changed files.
+type RunResult = (i32, String, String, String);
+
+/// Run a C13 scenario in a new folder: its result, with the folder as
+/// `<root>` and each time value as 0.0.
+fn scenario_result(i: usize, sc: &serde_json::Value, by: StrictBy) -> RunResult {
+    let root = c13_root(i);
+    for (rel, content) in sc["files"].as_object().unwrap() {
+        let path = root.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, content.as_str().unwrap()).unwrap();
+    }
+    for folder in [sc["cwd"].as_str().unwrap(), "h"] {
+        std::fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let mut before = std::collections::BTreeMap::new();
+    read_files(&root, &root, &mut before);
+    let out = run_scenario(&root, sc, by);
+    let mut after = std::collections::BTreeMap::new();
+    read_files(&root, &root, &mut after);
+    let changed: std::collections::BTreeMap<String, String> = after
+        .into_iter()
+        .filter(|(k, v)| before.get(k) != Some(v))
+        .map(|(k, v)| (k, mask_timings(&v)))
+        .collect();
+    let r = root.to_str().unwrap();
+    let result = (
+        out.status.code().expect("an exit code"),
+        mask_timings(&String::from_utf8_lossy(&out.stdout).replace(r, "<root>")),
+        String::from_utf8_lossy(&out.stderr).replace(r, "<root>"),
+        format!("{changed:?}"),
+    );
+    let _ = std::fs::remove_dir_all(&root);
+    result
+}
+
+/// Each of the 144 C13 scenarios of lint, fix, rules, and dialects (each
+/// output format, the fail-closed scenarios, and the usage errors) gives
+/// the same exit code, stdout, stderr, and changed files with `--strict`,
+/// with `SQLL_STRICT=1`, and with no option.
+#[test]
+fn the_strict_option_does_not_change_a_c13_scenario() {
+    let rec = cli_record();
+    let scenarios = rec["scenarios"].as_array().unwrap();
+    let mut problems = Vec::new();
+    let mut fail_closed = 0;
+    for (i, sc) in scenarios.iter().enumerate() {
+        let name = sc["name"].as_str().unwrap();
+        let plain = scenario_result(i, sc, StrictBy::Nothing);
+        if sc["sqll"] == "unsupported" {
+            assert_eq!(plain.0, 2, "{name}: a fail-closed scenario: {}", plain.2);
+            fail_closed += 1;
+        }
+        for by in [StrictBy::Flag, StrictBy::Env] {
+            let got = scenario_result(i, sc, by);
+            if got != plain {
+                problems.push(format!("{name}: {by:?}:\n  got  {got:?}\n  want {plain:?}"));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    assert_eq!(scenarios.len(), 144);
+    assert_eq!(fail_closed, 22);
+    eprintln!(
+        "strict: {} of {} C13 scenarios ({fail_closed} fail closed) the same in 3 modes",
+        scenarios.len(),
+        scenarios.len()
+    );
+}
+
+/// Run sqll in a folder with each mode: the result of each mode must be
+/// that of no option (each time value as 0.0). Returns the result of no
+/// option.
+fn same_in_each_mode(dir: &Path, files: &[(&str, &str)], args: &[&str]) -> RunResult {
+    let mut results = Vec::new();
+    for by in MODES {
+        let _ = std::fs::remove_dir_all(dir);
+        std::fs::create_dir_all(dir.join("h")).unwrap();
+        for (name, text) in files {
+            std::fs::write(dir.join(name), text).unwrap();
+        }
+        let out = strict_command(args, by)
+            .current_dir(dir)
+            .env("HOME", dir.join("h"))
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("NO_COLOR")
+            .output()
+            .expect("run sqll");
+        let mut after = Vec::new();
+        for (name, _) in files {
+            after.push(std::fs::read_to_string(dir.join(name)).unwrap());
+        }
+        results.push((
+            code(&out),
+            mask_timings(&String::from_utf8(out.stdout.clone()).unwrap()),
+            stderr(&out),
+            format!("{after:?}"),
+        ));
+    }
+    assert_eq!(results[1], results[0], "{args:?}: --strict");
+    assert_eq!(results[2], results[0], "{args:?}: SQLL_STRICT=1");
+    results.swap_remove(0)
+}
+
+/// The fail-closed points of the start data of R1 (status/R1.md, "Start
+/// data", point 3): each gives exit code 2 and its message, the same in
+/// each mode. Also a lint with a violation, a fix, a parse, and the
+/// dialects, which do not fail closed.
+#[test]
+fn the_strict_option_does_not_change_a_fail_closed_point() {
+    let dir = scratch("strict-fail-closed");
+    let config = (".sqlfluff", "[sqlfluff]\ndialect = ansi\n");
+    let rules = ["--rules", "CP01,CP03,CP04"];
+    let with_rules = |command: &str, file: &str| -> Vec<String> {
+        let mut v = vec![command.to_string()];
+        v.extend(rules.iter().map(|s| s.to_string()));
+        v.push(file.to_string());
+        v
+    };
+    let files: Vec<(&str, &str)> = vec![
+        config,
+        ("a.sql", "SELECT a from b\n"),
+        ("j.sql", "select {{ col }} from b\n"),
+        ("e.sql", ""),
+        ("n.sql", "select a from b -- noqa\n"),
+        ("c.sql", "-- sqlfluff:dialect:ansi\nselect a from b\n"),
+    ];
+    let jinja = "unsupported: templater jinja for an empty file or a file with a Jinja tag";
+    let cases: Vec<(Vec<String>, i32, &str)> = vec![
+        // The default config: rules = all.
+        (vec!["rules".into()], 2, "unsupported: rules AL01, AL02"),
+        (
+            vec!["lint".into(), "a.sql".into()],
+            2,
+            "unsupported: rules AL01, AL02",
+        ),
+        (
+            vec!["fix".into(), "a.sql".into()],
+            2,
+            "unsupported: rules AL01, AL02",
+        ),
+        // A Jinja tag and an empty file with the templater jinja.
+        (with_rules("lint", "j.sql"), 2, jinja),
+        (with_rules("fix", "j.sql"), 2, jinja),
+        (with_rules("lint", "e.sql"), 2, jinja),
+        (vec!["parse".into(), "j.sql".into()], 2, jinja),
+        // A noqa comment and an in-file config line.
+        (
+            with_rules("lint", "n.sql"),
+            2,
+            "unsupported: a noqa comment at line 1",
+        ),
+        (
+            with_rules("fix", "n.sql"),
+            2,
+            "unsupported: a noqa comment at line 1",
+        ),
+        (
+            with_rules("lint", "c.sql"),
+            2,
+            "unsupported: an in-file config line",
+        ),
+        // The templaters that sqll does not have.
+        (
+            [
+                with_rules("lint", "a.sql"),
+                vec!["--templater".into(), "placeholder".into()],
+            ]
+            .concat(),
+            2,
+            "unsupported: setting core:templater = 'placeholder'",
+        ),
+        (
+            [
+                with_rules("lint", "a.sql"),
+                vec!["--templater".into(), "python".into()],
+            ]
+            .concat(),
+            2,
+            "unsupported: setting core:templater = 'python'",
+        ),
+        // One file that fails closed stops the lint of all files.
+        (
+            [with_rules("lint", "a.sql"), vec!["n.sql".into()]].concat(),
+            2,
+            "unsupported: a noqa comment",
+        ),
+        // No fail-closed point: the same output in each mode.
+        (with_rules("lint", "a.sql"), 1, "== [a.sql] FAIL"),
+        (
+            [
+                with_rules("lint", "a.sql"),
+                vec!["-f".into(), "json".into()],
+            ]
+            .concat(),
+            1,
+            "\"code\": \"CP01\"",
+        ),
+        (with_rules("fix", "a.sql"), 0, "== [a.sql] FIXED"),
+        (
+            vec!["parse".into(), "a.sql".into()],
+            0,
+            "\"filepath\": \"a.sql\"",
+        ),
+        (vec!["dialects".into()], 0, "ansi"),
+    ];
+    for (args, want_code, want_text) in &cases {
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        let (got_code, stdout, stderr, _) = same_in_each_mode(&dir, &files, &args);
+        assert_eq!(got_code, *want_code, "{args:?}: {stdout}{stderr}");
+        let text = format!("{stdout}{stderr}");
+        assert!(text.contains(want_text), "{args:?}: {text}");
+        if *want_code == 2 {
+            assert!(stderr.starts_with("Error: "), "{args:?}: {stderr}");
+        }
+    }
+    // A setting that changes only the speed (processes = 2) stays an error.
+    let processes = [
+        (
+            ".sqlfluff",
+            "[sqlfluff]\ndialect = ansi\nprocesses = 2\nrules = CP01\n",
+        ),
+        ("a.sql", "select a from b\n"),
+        ("b.sql", "select a from b\n"),
+    ];
+    let (got_code, _, stderr, _) = same_in_each_mode(&dir, &processes, &["lint", "a.sql", "b.sql"]);
+    assert_eq!(got_code, 2, "{stderr}");
+    assert!(stderr.contains("unsupported: 2 processes"), "{stderr}");
+}
+
+/// SQLL_STRICT is 1, 0, or empty. Each other value stops each command with
+/// exit code 2, also with `--strict`. A flag takes no value, and the help of
+/// each command has the option.
+#[test]
+fn the_strict_variable_has_only_the_values_1_and_0() {
+    let dir = scratch("strict-values");
+    std::fs::write(
+        dir.join(".sqlfluff"),
+        "[sqlfluff]\ndialect = ansi\nrules = CP01\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("a.sql"), "select a from b\n").unwrap();
+    let commands: [&[&str]; 5] = [
+        &["parse", "a.sql"],
+        &["lint", "a.sql"],
+        &["fix", "a.sql"],
+        &["rules"],
+        &["dialects"],
+    ];
+    let run = |args: &[&str], value: Option<&str>| {
+        let mut cmd = Command::new(SQLL);
+        cmd.args(args)
+            .current_dir(&dir)
+            .env("HOME", &dir)
+            .env_remove("XDG_CONFIG_HOME");
+        match value {
+            Some(v) => cmd.env("SQLL_STRICT", v),
+            None => cmd.env_remove("SQLL_STRICT"),
+        };
+        cmd.output().expect("run sqll")
+    };
+    for args in commands {
+        let command = args[0];
+        // The fix of "fix" changes a.sql: write it again before each run.
+        let fresh = |args: &[&str], value: Option<&str>| {
+            std::fs::write(dir.join("a.sql"), "select a from b\n").unwrap();
+            run(args, value)
+        };
+        let plain = fresh(args, None);
+        for value in ["", "0", "1"] {
+            let out = fresh(args, Some(value));
+            assert_eq!(code(&out), code(&plain), "{command} {value:?}");
+            assert_eq!(out.stdout, plain.stdout, "{command} {value:?}");
+            assert_eq!(out.stderr, plain.stderr, "{command} {value:?}");
+        }
+        let mut strict = args.to_vec();
+        strict.insert(1, "--strict");
+        for value in ["yes", "true", "2", " 1", "01"] {
+            for a in [args, &strict[..]] {
+                let out = fresh(a, Some(value));
+                assert_eq!(code(&out), 2, "{a:?} {value:?}");
+                assert!(out.stdout.is_empty(), "{a:?} {value:?}");
+                assert_eq!(
+                    stderr(&out),
+                    format!("Error: SQLL_STRICT must be 1 or 0, not '{value}'.\n"),
+                    "{a:?}"
+                );
+            }
+        }
+        let out = fresh(&[command, "--strict=1"], None);
+        assert_eq!(code(&out), 2, "{command}");
+        assert!(
+            stderr(&out).contains("Option '--strict' does not take a value."),
+            "{command}: {}",
+            stderr(&out)
+        );
+        let out = run(&[command, "--help"], Some("yes"));
+        assert_eq!(code(&out), 0, "{command}");
+        let help = String::from_utf8(out.stdout).unwrap();
+        assert!(help.contains("\n  --strict "), "{command}: {help}");
+        assert!(help.contains("SQLL_STRICT=1"), "{command}: {help}");
+    }
 }

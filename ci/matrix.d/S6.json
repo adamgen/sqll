@@ -1,0 +1,8 @@
+[
+ {"suite": "s6_placeholder", "tool": "sqlfluff", "shards": 1},
+ {"suite": "s6_placeholder", "tool": "sqruff", "shards": 1},
+ {"suite": "s6_placeholder", "tool": "sqll", "shards": 1},
+ {"suite": "s6_python", "tool": "sqlfluff", "shards": 1},
+ {"suite": "s6_python", "tool": "sqruff", "shards": 1},
+ {"suite": "s6_python", "tool": "sqll", "shards": 1}
+]

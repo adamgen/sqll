@@ -707,6 +707,7 @@ def test_the_local_full_benchmark_is_the_full_profile():
     args = cli._parser().parse_args(["bench", "run"])
     assert args.profile == "full"
     assert args.tool is None and args.dialect is None and args.size is None
+    assert args.family is None
     assert args.bench_commands is None and args.shard is None
 
 
@@ -762,11 +763,13 @@ def test_each_upload_fails_if_a_file_is_missing():
         for key, step, _ in verify.ci_steps(CI)
         if str(step.get("uses", "")).startswith(verify.UPLOAD)
     ]
-    assert len(uploads) == 12
+    assert len(uploads) == 14
     for job in (
         "build",
         "s7",
         "s7-report",
+        "s6",
+        "s6-report",
         "bench-smoke",
         "bench-full",
         "bench-merge",
@@ -886,8 +889,10 @@ def test_only_the_unsharded_runs_have_a_ci_diff():
     assert [c.name for c in CHECKS if c.ci_diff] == [
         "run",
         "s7-run",
+        "s6-run",
         "bench-full",
         "bench-full-baseline",
+        "bench-full-g3",
         "corpus-full",
         "corpus-full-baseline",
     ]
@@ -897,6 +902,7 @@ FULL_BENCH = [
     "bench-full",
     "submodule-after-full-bench",
     "bench-full-baseline",
+    "bench-full-g3",
     "corpus-full",
     "submodule-after-full-corpus",
     "corpus-full-baseline",
@@ -931,6 +937,9 @@ def test_the_reports_of_the_checks():
         "s7-summary": "out/s7-tests/summary.json",
         "s7-oracle": "out/s7-tests/oracle.json",
         "s5-parity": "out/s5-parity.json",
+        "s6-run": "out/s6/report.json",
+        "s6-summary": "out/s6/summary.json",
+        "s6-oracle": "out/s6/oracle.json",
         "s4-parity": "out/s4-parity.json",
         "bench-smoke": "out/bench.json",
         "bench-full": "out/bench-full.json",
@@ -954,9 +963,10 @@ def test_quick_has_no_run_or_report_check():
 
 def test_jobs_goes_to_the_runs_only():
     changed = [c for a, c in zip(CHECKS, verify.checks(3), strict=True) if a != c]
-    assert [c.name for c in changed] == ["run", "s7-run"]
+    assert [c.name for c in changed] == ["run", "s7-run", "s6-run"]
     assert " --jobs 3 " in changed[0].command
     assert "sqll-harness s7 run --jobs 3 " in changed[1].command
+    assert "sqll-harness s7 run --scope s6 --jobs 3 " in changed[2].command
 
 
 S7_CHECKS = [
@@ -980,8 +990,58 @@ def test_s7_runs_only_the_checks_of_the_s7_suites(capsys):
         assert name not in _listed(capsys, "--quick")
 
 
+S6_CHECKS = [
+    "setup",
+    "submodule-before",
+    "tools",
+    "ruff-check",
+    "ruff-format",
+    "build-sqll",
+    "s6-run",
+    "s6-summary",
+    "s6-oracle",
+]
+
+
+def test_s6_runs_only_the_checks_of_the_s6_suites(capsys):
+    # S6 (templater parity: sqll passes 100% of the placeholder and Python
+    # format-string templater fixtures that do not need a Python runtime).
+    assert _listed(capsys, "--s6") == S6_CHECKS
+    assert [c.name for c in CHECKS if c.s6] == S6_CHECKS
+    names = _listed(capsys)
+    for name in ("s6-run", "s6-summary", "s6-oracle"):
+        assert name in names
+        assert name not in _listed(capsys, "--quick")
+        assert name not in _listed(capsys, "--s7")
+
+
+def test_the_s6_checks_check_the_recorded_results():
+    by_name = {c.name: c for c in CHECKS}
+    run = by_name["s6-run"].command
+    assert "sqll-harness s7 run --scope s6 " in run
+    assert "--known-failures results/S6/known_failures" in run
+    assert "--check results/S6/report.json" in run
+    summary = by_name["s6-summary"].command
+    assert "sqll-harness s7 summarize --scope s6 " in summary
+    assert "--check results/S6/summary.json" in summary
+    oracle = by_name["s6-oracle"].command
+    assert "scripts/s7-tests/oracle --scope s6 " in oracle
+    assert "--check results/S6/oracle.json" in oracle
+    for name in ("s6-summary", "s6-oracle"):
+        assert by_name[name].needs == (verify.SETUP, verify.S6_REPORT_FILE)
+    assert verify.S6_REPORT == verify.OUT_DIR / "s6" / "report.json"
+
+
 @pytest.mark.parametrize(
-    "args", [["--s7", "--quick"], ["--s7", "--full-bench"], ["--quick", "--full-bench"]]
+    "args",
+    [
+        ["--s7", "--quick"],
+        ["--s7", "--full-bench"],
+        ["--quick", "--full-bench"],
+        ["--s6", "--s7"],
+        ["--s6", "--quick"],
+        ["--s6", "--full-bench"],
+    ],
 )
 def test_the_modes_cannot_be_used_together(args, capsys):
     with pytest.raises(SystemExit) as exc:
@@ -1015,6 +1075,7 @@ def root(tmp_path, monkeypatch):
     monkeypatch.setattr(
         verify, "S7_REPORT", tmp_path / "out" / "s7-tests" / "report.json"
     )
+    monkeypatch.setattr(verify, "S6_REPORT", tmp_path / "out" / "s6" / "report.json")
     monkeypatch.setattr(verify, "MACHINE_LOCK", tmp_path / "machine.lock")
     monkeypatch.setattr(verify.preflight, "check", lambda: 0)
     # verify.main() sets SQLL_TOOLS_DIR if it is not set. The test must not
@@ -1192,6 +1253,29 @@ def test_an_s7_check_needs_the_s7_report(root, capsys):
     assert result["full_verification"] is False
 
 
+def test_an_s6_check_needs_the_s6_report(root, capsys):
+    selected = [
+        verify.Check("s6-run", "false", removes=("out/s6/report.json",)),
+        verify.Check("s6-summary", "true", needs=(verify.S6_REPORT_FILE,)),
+    ]
+    (root / "out" / "s6").mkdir(parents=True)
+    (root / "out" / "s6" / "report.json").write_text("{}")
+    result = verify.run_checks(selected, quick=False, s6=True)
+    assert [c["status"] for c in result["checks"]] == ["fail", "skip"]
+    assert "wrote no out/s6/report.json" in result["checks"][1]["reason"]
+    assert result["mode"] == "s6"
+    assert result["full_verification"] is False
+
+
+def test_s6_writes_its_own_result(root, capsys):
+    assert verify._main([verify.Check("ok", "true")], quick=False, s6=True) == 0
+    result = json.loads((root / "out" / "verify-s6.json").read_text())
+    assert (result["mode"], result["result"]) == ("s6", "pass")
+    assert (root / "out" / "verify-s6" / "ok.log").exists()
+    assert not (root / "out" / "verify.json").exists()
+    assert "S6: only the checks of the S6 suites" in capsys.readouterr().out
+
+
 def test_s7_writes_its_own_result(root, capsys):
     assert verify._main([verify.Check("ok", "true")], quick=False, s7=True) == 0
     result = json.loads((root / "out" / "verify-s7.json").read_text())
@@ -1327,6 +1411,7 @@ def _sqll_binary_problems(data: dict) -> list[str]:
 def test_each_job_that_runs_sqll_gets_the_binary_of_the_build_job():
     assert verify.SQLL_BINARY_JOBS == (
         "test",
+        "s6",
         "bench-smoke",
         "bench-full",
         "corpus-smoke",

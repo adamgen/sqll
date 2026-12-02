@@ -110,13 +110,13 @@ def test_the_suite_reports_add_up_to_the_recorded_report():
     for tool, parity in RECORDED["parity"].items():
         for key in ("nodes", "passed", "failed", "error"):
             assert sum(p["parity"][tool][key] for p in parts) == parity[key]
-    # The recorded results of T19 (status/S7-tests.md, "Recorded results").
+    # The recorded results of T20 (status/S7-tests.md, "Recorded results").
     passed = {t: p["passed"] for t, p in RECORDED["parity"].items()}
-    assert passed == {"sqlfluff": 98, "sqlfluff-rs": 97, "sqruff": 8}
+    assert passed == {"sqlfluff": 107, "sqlfluff-rs": 106, "sqruff": 8}
     assert {t: p["nodes"] for t, p in RECORDED["parity"].items()} == {
-        "sqlfluff": 98,
-        "sqlfluff-rs": 98,
-        "sqruff": 98,
+        "sqlfluff": 107,
+        "sqlfluff-rs": 107,
+        "sqruff": 107,
     }
     # The 16 converted nodes that need Jinja and move to S11.
     jinja = {t: (p["nodes"], p["passed"]) for t, p in RECORDED["s11_jinja"].items()}
@@ -136,9 +136,16 @@ def test_the_report_lists_each_excluded_node_with_its_class():
     counts = RECORDED["counts"]
     assert (counts["in_scope"], counts["converted"], counts["excluded"]) == (
         643,
-        114,
-        108,
+        123,
+        237,
     )
+    # T9 (convert the config tests): the config and config_fixtures groups
+    # have no node that is not converted yet.
+    groups = counts["groups"]
+    for group in ("config", "config_fixtures"):
+        assert groups[group]["not_yet_converted"] == 0, group
+    assert groups["config"]["converted"] + groups["config"]["excluded"] == 137
+    assert groups["config_fixtures"]["excluded"] == 3
 
 
 def _outcomes(nodes, tool, status=PASS):
@@ -163,25 +170,25 @@ def test_build_with_one_suite():
     assert data["suites"] == ["s7_cli"]
     counts = data["counts"]
     assert counts["in_scope"] == SCOPE["counts"]["cli"] == 295
-    assert counts["converted"] == len(nodes) == 8
+    assert counts["converted"] == len(nodes) == 10
     assert counts["excluded"] == 2
     assert counts["groups"]["rules"]["in_scope"] == 0
-    assert data["parity"]["sqruff"]["failed"] == 8
+    assert data["parity"]["sqruff"]["failed"] == 10
     assert data["parity"]["sqruff"]["percent_of_in_scope"] == 0.0
-    assert data["parity"]["sqlfluff"]["percent_of_in_scope"] == 2.71
+    assert data["parity"]["sqlfluff"]["percent_of_in_scope"] == 3.39
 
 
 def test_build_refuses_a_wrong_number_of_results():
     nodes = _cli_nodes()
-    with pytest.raises(ReportError, match="no result 7"):
+    with pytest.raises(ReportError, match="no result 9"):
         report.build(
             CASES,
-            {"sqlfluff": _outcomes(nodes[:7], "sqlfluff")},
+            {"sqlfluff": _outcomes(nodes[:9], "sqlfluff")},
             {"sqlfluff": "4.4.0"},
             ["s7_cli"],
         )
     extra = _outcomes(nodes, "sqlfluff") + [NodeOutcome("x", "sqlfluff", [])]
-    with pytest.raises(ReportError, match="9 results, not 8"):
+    with pytest.raises(ReportError, match="11 results, not 10"):
         report.build(CASES, {"sqlfluff": extra}, {"sqlfluff": "4.4.0"}, ["s7_cli"])
 
 
@@ -225,14 +232,14 @@ def test_select_suites_refuses_a_suite_that_the_report_does_not_have():
 def test_summary_lines_give_the_counts_apart_from_parity():
     lines = command.summary_lines(RECORDED)
     assert lines[1] == (
-        "in scope 643, converted 114, excluded 108, not yet converted 421, "
+        "in scope 643, converted 123, excluded 237, not yet converted 283, "
         "needs Jinja (S11) 16"
     )
     assert lines[2] == (
-        "excluded by class: python-internal 14, needs-python-runtime 2, "
+        "excluded by class: python-internal 143, needs-python-runtime 2, "
         "engine-comparison 92, environment 0"
     )
-    assert lines[3].startswith("sqlfluff: 98 of 98 nodes passed, 0 failed, 0 error")
+    assert lines[3].startswith("sqlfluff: 107 of 107 nodes passed, 0 failed, 0 error")
 
 
 def test_summary_lines_of_a_scope_with_no_exclusion_list():
@@ -268,26 +275,39 @@ def test_each_assert_of_the_case_files_has_a_citation_or_a_row():
 
 def test_an_assert_with_no_citation_needs_a_row():
     nodes = _uncite(DIRECTED, "L108").nodes
-    none = oracle.NotReproduced([], True)
-    errors = oracle.coverage_errors(nodes, SQLFLUFF_ROOT, none)
+    # The rows of the record (T9, convert the config tests: 6 rows).
+    rows = oracle.load_not_reproduced().records
+    assert len(rows) == 6
+    recorded = oracle.NotReproduced(rows, True)
+    errors = oracle.coverage_errors(nodes, SQLFLUFF_ROOT, recorded)
     assert errors == [
         f"{DIRECTED}: assert L108: no check cites it and no record has it"
     ]
+    # With no row, each assert of the record has no citation and no row.
+    errors = oracle.coverage_errors(
+        CASES.nodes, SQLFLUFF_ROOT, oracle.NotReproduced([], True)
+    )
+    assert errors == [
+        f"{r.node}: assert {r.assert_id}: no check cites it and no record has it"
+        for r in rows
+    ]
     row = oracle.Record(DIRECTED, "L108", "a reason")
     assert (
-        oracle.coverage_errors(nodes, SQLFLUFF_ROOT, oracle.NotReproduced([row], True))
+        oracle.coverage_errors(
+            nodes, SQLFLUFF_ROOT, oracle.NotReproduced([*rows, row], True)
+        )
         == []
     )
     # Without the pointer section, no case may use a row (decision 4).
     errors = oracle.coverage_errors(
-        nodes, SQLFLUFF_ROOT, oracle.NotReproduced([row], False)
+        nodes, SQLFLUFF_ROOT, oracle.NotReproduced([*rows, row], False)
     )
     assert any("no pointer section" in e for e in errors), errors
     # A row of an assert that a check cites, and a row of a node that is
     # not converted.
     other = oracle.Record("test/cli/commands_test.py::test___main___help", "L1", "x")
     errors = oracle.coverage_errors(
-        CASES.nodes, SQLFLUFF_ROOT, oracle.NotReproduced([row, other], True)
+        CASES.nodes, SQLFLUFF_ROOT, oracle.NotReproduced([*rows, row, other], True)
     )
     assert f"{DIRECTED}: assert L108: a check cites it and a record has it" in errors
     assert f"a not-reproduced record of {other.node}, not a converted node" in errors

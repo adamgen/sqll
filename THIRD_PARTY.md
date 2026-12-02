@@ -23,7 +23,15 @@ Test data that the harness reads:
   benchmark inputs are made from these SQL files (MIT) at run time
   (`sqll-harness bench inputs`, `harness/bench.md`); the repository has no
   copy. `harness/sqll_harness/bench/` stores only their fixture paths and
-  the sha256, bytes, and lines of each input.
+  the sha256, bytes, and lines of each input. The inputs of the templater
+  benchmarks (`harness/bench.md`, "Templater benchmarks") are also made at
+  run time, from the tsql inputs: the SQL files and the parse trees (the
+  `.yml` files) of `test/fixtures/dialects/tsql/` of sqlfluff 4.4.0
+  (commit `0348222a`, MIT). The parse trees find the literals that become
+  placeholders. `definitions.json` gives the source, the version, and the
+  license (`source`), and for each of these inputs its sha256, bytes, and
+  lines, its base input, and the sha256 of its settings (`templated`). No
+  fixture file changes.
 - `test/fixtures/rules/std_rule_cases/`: rule cases (SQL, config, lint and
   fix results).
 - `test/fixtures/linter/autofix/`: autofix cases (SQL before and after the
@@ -141,8 +149,11 @@ the sqlfluff version and commit, the copyright, and the MIT license.
 `scripts/s7-tests/trace-nodes --templaters` runs these test nodes from the
 submodule and runs the sqlfluff CLI (MIT) on the cases.
 `harness/tests/fixtures/s6/` has a test tree that calls the templaters of
-the installed sqlfluff 4.4.0 package, and its trace. No sqlfluff code is
-copied.
+the installed sqlfluff 4.4.0 package, and its trace. `scripts/s6/record.py`
+writes the output of the case runner and of the trace oracle to
+`results/S6/`: node ids, case names, counts, failure reasons, and the
+inputs and outputs of the traced templater and CLI calls
+(`oracle-trace-sqlfluff.json`). No sqlfluff code is copied.
 
 `scripts/s3/sqlfluffrs_probe.py` (S3 research, task T5) copies the
 submodule into a scratch folder, runs `utils/rustify.py` there, and builds
@@ -211,6 +222,7 @@ Ported code (MIT, attribution in each file header):
 | `harness/sqll_harness/suites/autofix.py` | `test/rules/std_fix_auto_test.py` (`test_cases`, `auto_fix_test`) |
 | `harness/sqll_harness/suites/templater.py` | `test/core/templaters/jinja_test.py` (`get_parsed`, `assert_structure`, `test__templater_full`) |
 | `harness/sqll_harness/code_only.py` | `src/sqlfluff/core/parser/segments/base.py` (`to_tuple`, `structural_simplify`, `is_code`), and the `is_code` and `is_meta` values of the segment classes |
+| `harness/sqll_harness/bench/templaters.py` | `src/sqlfluff/core/templaters/placeholder.py` (`KNOWN_STYLES`, `PlaceholderTemplater.process`), `src/sqlfluff/core/templaters/python.py` (`PythonTemplater.infer_type`) |
 | `harness/sqll_harness/adapters/config_files.py` | `src/sqlfluff/core/config/` (`load_config_up_to_path`, `load_config_at_path`, `_resolve_paths_in_config`, `load_ini_string`), `src/sqlfluff/core/helpers/file.py` (`iter_intermediate_paths`) |
 | `scripts/sqlfluff_oracle.py` | `test/conftest.py` (`fail_on_parse_error_after_fix`) |
 | `scripts/sqlfluff-autofix-oracle` | `test/rules/std_fix_auto_test.py` (`test_cases`) |

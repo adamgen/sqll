@@ -8,7 +8,7 @@
  "pytest_exit_code": 1,
  "root_config": {},
  "parse_runs": {
-  "RustParser": 216,
+  "RustParser": 224,
   "Parser": 0
  },
  "collection_errors": {},
@@ -225,6 +225,1770 @@
    "untraced": [],
    "processes": []
   },
+  "test/cli/commands_test.py::test_cli_get_default_config": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "config",
+     "inputs": {
+      "extra_config_path": "test/fixtures/config/toml/pyproject.toml",
+      "ignore_local_config": true,
+      "kwargs": {
+       "nocolor": null,
+       "verbose": null,
+       "require_dialect": false
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "outputs": {
+      "configs": {
+       "core": {
+        "recursion_limit": null,
+        "max_parse_depth": 600,
+        "max_parse_nodes": 100000,
+        "verbose": 2,
+        "nocolor": true,
+        "dialect": null,
+        "templater": "jinja",
+        "rules": [
+         "LT03",
+         "LT09"
+        ],
+        "exclude_rules": null,
+        "output_line_length": 80,
+        "runaway_limit": 10,
+        "rust_parser_max_iterations": 3000000,
+        "rust_parser_warn_threshold": 2000000,
+        "ignore": [],
+        "warnings": [],
+        "warn_unused_ignores": false,
+        "ignore_templated_areas": true,
+        "encoding": "autodetect",
+        "disable_noqa": false,
+        "disable_noqa_except": null,
+        "sql_file_exts": ".sql,.sql.j2,.dml,.ddl,.pkb",
+        "fix_even_unparsable": false,
+        "large_file_skip_char_limit": 0,
+        "large_file_skip_byte_limit": 20000,
+        "large_file_skip_fail": false,
+        "processes": 1,
+        "max_line_length": 80,
+        "render_variant_limit": 5,
+        "use_rust_parser": true,
+        "use_rust_rules": true,
+        "testing_int": 5,
+        "testing_bar": 7.698,
+        "testing_bool": false,
+        "testing_arr": [
+         "a",
+         "b",
+         "c"
+        ],
+        "testing_inline_table": {
+         "x": 1
+        },
+        "require_dialect": false,
+        "color": false,
+        "rule_allowlist": [
+         "LT03",
+         "LT09"
+        ],
+        "rule_denylist": [],
+        "templater_obj": {
+         "<object>": "sqlfluff.core.templaters.jinja.JinjaTemplater",
+         "name": "jinja"
+        }
+       },
+       "indentation": {
+        "indent_unit": "space",
+        "tab_space_size": 4,
+        "indented_joins": false,
+        "indented_ctes": false,
+        "indented_using_on": true,
+        "indented_on_contents": true,
+        "indented_then": true,
+        "indented_then_contents": true,
+        "implicit_indents": "forbid",
+        "template_blocks_indent": true,
+        "skip_indentation_in": "script_content",
+        "skip_implicit_indents_in": "case_expression",
+        "trailing_comments": "before",
+        "ignore_comment_lines": false
+       },
+       "layout": {
+        "type": {
+         "comma": {
+          "spacing_before": "touch",
+          "line_position": "trailing"
+         },
+         "binary_operator": {
+          "spacing_within": "touch",
+          "line_position": "leading"
+         },
+         "column_path_operator": {
+          "spacing_within": "touch",
+          "line_position": "leading"
+         },
+         "pipe_operator": {
+          "line_position": "leading:attached:strict"
+         },
+         "statement_terminator": {
+          "spacing_before": "touch",
+          "line_position": "trailing"
+         },
+         "end_of_file": {
+          "spacing_before": "touch"
+         },
+         "set_operator": {
+          "line_position": "alone:strict"
+         },
+         "start_bracket": {
+          "spacing_after": "touch"
+         },
+         "end_bracket": {
+          "spacing_before": "touch"
+         },
+         "start_square_bracket": {
+          "spacing_after": "touch"
+         },
+         "end_square_bracket": {
+          "spacing_before": "touch"
+         },
+         "start_angle_bracket": {
+          "spacing_after": "touch"
+         },
+         "end_angle_bracket": {
+          "spacing_before": "touch"
+         },
+         "casting_operator": {
+          "spacing_before": "touch",
+          "spacing_after": "touch:inline"
+         },
+         "try_casting_operator": {
+          "spacing_before": "touch",
+          "spacing_after": "touch:inline"
+         },
+         "slice": {
+          "spacing_before": "touch",
+          "spacing_after": "touch"
+         },
+         "dot": {
+          "spacing_before": "touch",
+          "spacing_after": "touch"
+         },
+         "comparison_operator": {
+          "spacing_within": "touch",
+          "line_position": "leading"
+         },
+         "assignment_operator": {
+          "spacing_within": "touch",
+          "line_position": "leading"
+         },
+         "at_sign": {
+          "spacing_before": "touch",
+          "spacing_after": "touch"
+         },
+         "attribute_indicator": {
+          "spacing_before": "touch",
+          "spacing_after": "touch"
+         },
+         "object_reference": {
+          "spacing_within": "touch:inline"
+         },
+         "numeric_literal": {
+          "spacing_within": "touch:inline"
+         },
+         "sign_indicator": {
+          "spacing_after": "touch:inline"
+         },
+         "tilde": {
+          "spacing_after": "touch:inline"
+         },
+         "function_name": {
+          "spacing_within": "touch:inline"
+         },
+         "function_contents": {
+          "spacing_before": "touch:inline"
+         },
+         "function_parameter_list": {
+          "spacing_before": "touch:inline"
+         },
+         "array_type": {
+          "spacing_within": "touch:inline"
+         },
+         "array_type_suffix": {
+          "spacing_before": "touch"
+         },
+         "typed_array_literal": {
+          "spacing_within": "touch"
+         },
+         "sized_array_type": {
+          "spacing_within": "touch"
+         },
+         "struct_type": {
+          "spacing_within": "touch:inline"
+         },
+         "bracketed_arguments": {
+          "spacing_before": "touch:inline"
+         },
+         "alias_column_list": {
+          "spacing_before": "touch"
+         },
+         "match_condition": {
+          "spacing_within": "touch:inline"
+         },
+         "semantic_view": {
+          "spacing_within": "touch:inline"
+         },
+         "typed_struct_literal": {
+          "spacing_within": "touch"
+         },
+         "semi_structured_expression": {
+          "spacing_within": "touch:inline",
+          "spacing_before": "touch:inline"
+         },
+         "array_accessor": {
+          "spacing_before": "touch:inline"
+         },
+         "colon": {
+          "spacing_before": "touch"
+         },
+         "colon_delimiter": {
+          "spacing_before": "touch",
+          "spacing_after": "touch"
+         },
+         "substitution_variable": {
+          "spacing_within": "touch",
+          "spacing_before": "any",
+          "spacing_after": "any"
+         },
+         "path_segment": {
+          "spacing_within": "touch"
+         },
+         "sql_conf_option": {
+          "spacing_within": "touch"
+         },
+         "sqlcmd_operator": {
+          "spacing_before": "touch"
+         },
+         "slash": {
+          "spacing_before": "any",
+          "spacing_after": "any"
+         },
+         "comment": {
+          "spacing_before": "any",
+          "spacing_after": "any"
+         },
+         "pattern_expression": {
+          "spacing_within": "any"
+         },
+         "bind_variable": {
+          "spacing_within": "touch"
+         },
+         "psql_variable": {
+          "spacing_within": "touch"
+         },
+         "placeholder": {
+          "spacing_before": "any",
+          "spacing_after": "any"
+         },
+         "common_table_expression": {
+          "spacing_within": "single:inline"
+         },
+         "select_clause": {
+          "line_position": "alone"
+         },
+         "where_clause": {
+          "line_position": "alone",
+          "keyword_line_position": "leading",
+          "keyword_line_position_exclusions": "pipe_operator_clause"
+         },
+         "from_clause": {
+          "line_position": "alone"
+         },
+         "join_clause": {
+          "line_position": "alone"
+         },
+         "groupby_clause": {
+          "line_position": "alone",
+          "keyword_line_position": "leading"
+         },
+         "orderby_clause": {
+          "line_position": "leading",
+          "keyword_line_position": "leading",
+          "keyword_line_position_exclusions": "\nwindow_specification,\naggregate_order_by,\nwithingroup_clause,\npipe_operator_clause"
+         },
+         "having_clause": {
+          "line_position": "alone",
+          "keyword_line_position": "leading"
+         },
+         "limit_clause": {
+          "line_position": "alone"
+         },
+         "template_loop": {
+          "spacing_before": "any",
+          "spacing_after": "any"
+         }
+        }
+       },
+       "templater": {
+        "unwrap_wrapped_queries": true,
+        "jinja": {
+         "apply_dbt_builtins": true
+        }
+       },
+       "rules": {
+        "allow_scalar": true,
+        "single_table_references": "consistent",
+        "unquoted_identifiers_policy": "all",
+        "capitalisation.keywords": {
+         "capitalisation_policy": "upper",
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "capitalisation.identifiers": {
+         "extended_capitalisation_policy": "consistent",
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "capitalisation.functions": {
+         "extended_capitalisation_policy": "consistent",
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "capitalisation.literals": {
+         "capitalisation_policy": "consistent",
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "capitalisation.types": {
+         "extended_capitalisation_policy": "consistent",
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "ambiguous.join": {
+         "fully_qualify_join_types": "inner"
+        },
+        "ambiguous.column_references": {
+         "group_by_and_order_by_style": "consistent"
+        },
+        "aliasing.table": {
+         "aliasing": "explicit"
+        },
+        "aliasing.column": {
+         "aliasing": "explicit"
+        },
+        "aliasing.unused": {
+         "alias_case_check": "dialect"
+        },
+        "aliasing.length": {
+         "min_alias_length": null,
+         "max_alias_length": null
+        },
+        "aliasing.forbid": {
+         "force_enable": false
+        },
+        "convention.not_equal": {
+         "preferred_not_equal_style": "consistent"
+        },
+        "convention.select_trailing_comma": {
+         "select_clause_trailing_comma": "forbid"
+        },
+        "convention.count_rows": {
+         "prefer_count_1": false,
+         "prefer_count_0": false
+        },
+        "convention.terminator": {
+         "multiline_newline": false,
+         "require_final_semicolon": false
+        },
+        "convention.blocked_words": {
+         "blocked_words": null,
+         "blocked_regex": null,
+         "match_source": false
+        },
+        "convention.quoted_literals": {
+         "preferred_quoted_literal_style": "consistent",
+         "force_enable": false
+        },
+        "convention.casting_style": {
+         "preferred_type_casting_style": "consistent"
+        },
+        "convention.last_select_star": {
+         "force_enable": false
+        },
+        "postgres.excessive_locks": {
+         "force_enable": false
+        },
+        "postgres.not_valid_foreign_key": {
+         "force_enable": false
+        },
+        "tsql.prefer_as_alias": {
+         "force_enable": false
+        },
+        "references.from": {
+         "force_enable": false
+        },
+        "references.qualification": {
+         "ignore_words": null,
+         "ignore_words_regex": null,
+         "subqueries_ignore_external_references": false
+        },
+        "references.consistent": {
+         "force_enable": false
+        },
+        "references.keywords": {
+         "unquoted_identifiers_policy": "aliases",
+         "quoted_identifiers_policy": null,
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "references.special_chars": {
+         "unquoted_identifiers_policy": "all",
+         "quoted_identifiers_policy": "all",
+         "allow_space_in_identifier": false,
+         "additional_allowed_characters": null,
+         "ignore_words": null,
+         "ignore_words_regex": null
+        },
+        "references.quoting": {
+         "prefer_quoted_identifiers": false,
+         "prefer_quoted_keywords": false,
+         "prefer_quoted_keyword_style": "double_quotes",
+         "ignore_words": null,
+         "ignore_words_regex": null,
+         "case_sensitive": true
+        },
+        "references.window_alias": {
+         "force_enable": false
+        },
+        "layout.long_lines": {
+         "ignore_comment_lines": false,
+         "ignore_comment_clauses": false
+        },
+        "layout.newlines": {
+         "maximum_empty_lines_between_statements": 2,
+         "maximum_empty_lines_inside_statements": 1,
+         "maximum_empty_lines_between_batches": 1,
+         "minimum_empty_lines_between_statements": 0
+        },
+        "layout.select_targets": {
+         "wildcard_policy": "single",
+         "single_target_policy": "same_line"
+        },
+        "structure.subquery": {
+         "forbid_subquery_in": "join"
+        },
+        "structure.join_condition_order": {
+         "preferred_first_table_in_join_clause": "earlier"
+        }
+       },
+       "bar": {
+        "foo": "foobar"
+       },
+       "fnarr": {
+        "fnarr": {
+         "foo": "foobar"
+        }
+       }
+      },
+      "overrides": {
+       "require_dialect": false
+      },
+      "extra_config_path": "test/fixtures/config/toml/pyproject.toml",
+      "ignore_local_config": true
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "--config",
+       "test/fixtures/config/toml/pyproject.toml",
+       "--ignore-local-config",
+       "-"
+      ],
+      "stdin": "",
+      "exit_code": 2,
+      "stdout": "==== sqlfluff ====\nsqlfluff:                4.4.0 python:                3.13.18\nimplementation:        cpython verbosity:                   2\ntemplater:               jinja\nrules:                         LT03, LT09\n== Raw Config:\nbar:                                    \n    foo:                foobar              \ncore:                                   \n    color:              False               \n    disable_noqa:       False               \n    encoding:           autodetect          \n    fix_even_unparsable:False               \n    ignore:             []                  \n    ignore_templated_areas:True                \n    large_file_skip_byte_limit:20000               \n    large_file_skip_char_limit:0                   \n    large_file_skip_fail:False               \n    max_line_length:    80                  \n    max_parse_depth:    600                 \n    max_parse_nodes:    100000              \n    nocolor:            True                \n    output_line_length: 80                  \n    processes:          1                   \n    render_variant_limit:5                   \n    require_dialect:    False               \n    rules:              ['LT03', 'LT09']    \n    runaway_limit:      10                  \n    rust_parser_max_iterations:3000000             \n    rust_parser_warn_threshold:2000000             \n    sql_file_exts:      .sql,.sql.j2,.dml,.ddl,.pkb\n    templater:          jinja               \n    testing_arr:        ['a', 'b', 'c']     \n    testing_bar:        7.698               \n    testing_bool:       False               \n    testing_int:        5                   \n    use_rust_parser:    True                \n    use_rust_rules:     True                \n    verbose:            2                   \n    warn_unused_ignores:False               \n    warnings:           []                  \n    testing_inline_table:                    \n        x:                  1                   \nfnarr:                                  \n    fnarr:                                  \n        foo:                foobar              \nindentation:                            \n    ignore_comment_lines:False               \n    implicit_indents:   forbid              \n    indent_unit:        space               \n    indented_ctes:      False               \n    indented_joins:     False               \n    indented_on_contents:True                \n    indented_then:      True                \n    indented_then_contents:True                \n    indented_using_on:  True                \n    skip_implicit_indents_in:case_expression     \n    skip_indentation_in:script_content      \n    tab_space_size:     4                   \n    template_blocks_indent:True                \n    trailing_comments:  before              \nlayout:                                 \n    type:                                   \n        alias_column_list:                      \n            spacing_before:     touch               \n        array_accessor:                         \n            spacing_before:     touch:inline        \n        array_type:                             \n            spacing_within:     touch:inline        \n        array_type_suffix:                      \n            spacing_before:     touch               \n        assignment_operator:                    \n            line_position:      leading             \n            spacing_within:     touch               \n        at_sign:                                \n            spacing_after:      touch               \n            spacing_before:     touch               \n        attribute_indicator:                    \n            spacing_after:      touch               \n            spacing_before:     touch               \n        binary_operator:                        \n            line_position:      leading             \n            spacing_within:     touch               \n        bind_variable:                          \n            spacing_within:     touch               \n        bracketed_arguments:                    \n            spacing_before:     touch:inline        \n        casting_operator:                       \n            spacing_after:      touch:inline        \n            spacing_before:     touch               \n        colon:                                  \n            spacing_before:     touch               \n        colon_delimiter:                        \n            spacing_after:      touch               \n            spacing_before:     touch               \n        column_path_operator:                    \n            line_position:      leading             \n            spacing_within:     touch               \n        comma:                                  \n            line_position:      trailing            \n            spacing_before:     touch               \n        comment:                                \n            spacing_after:      any                 \n            spacing_before:     any                 \n        common_table_expression:                    \n            spacing_within:     single:inline       \n        comparison_operator:                    \n            line_position:      leading             \n            spacing_within:     touch               \n        dot:                                    \n            spacing_after:      touch               \n            spacing_before:     touch               \n        end_angle_bracket:                      \n            spacing_before:     touch               \n        end_bracket:                            \n            spacing_before:     touch               \n        end_of_file:                            \n            spacing_before:     touch               \n        end_square_bracket:                     \n            spacing_before:     touch               \n        from_clause:                            \n            line_position:      alone               \n        function_contents:                      \n            spacing_before:     touch:inline        \n        function_name:                          \n            spacing_within:     touch:inline        \n        function_parameter_list:                    \n            spacing_before:     touch:inline        \n        groupby_clause:                         \n            keyword_line_position:leading             \n            line_position:      alone               \n        having_clause:                          \n            keyword_line_position:leading             \n            line_position:      alone               \n        join_clause:                            \n            line_position:      alone               \n        limit_clause:                           \n            line_position:      alone               \n        match_condition:                        \n            spacing_within:     touch:inline        \n        numeric_literal:                        \n            spacing_within:     touch:inline        \n        object_reference:                       \n            spacing_within:     touch:inline        \n        orderby_clause:                         \n            keyword_line_position:leading             \n            keyword_line_position_exclusions:\nwindow_specification,\naggregate_order_by,\nwithingroup_clause,\npipe_operator_clause\n            line_position:      leading             \n        path_segment:                           \n            spacing_within:     touch               \n        pattern_expression:                     \n            spacing_within:     any                 \n        pipe_operator:                          \n            line_position:      leading:attached:strict\n        placeholder:                            \n            spacing_after:      any                 \n            spacing_before:     any                 \n        psql_variable:                          \n            spacing_within:     touch               \n        select_clause:                          \n            line_position:      alone               \n        semantic_view:                          \n            spacing_within:     touch:inline        \n        semi_structured_expression:                    \n            spacing_before:     touch:inline        \n            spacing_within:     touch:inline        \n        set_operator:                           \n            line_position:      alone:strict        \n        sign_indicator:                         \n            spacing_after:      touch:inline        \n        sized_array_type:                       \n            spacing_within:     touch               \n        slash:                                  \n            spacing_after:      any                 \n            spacing_before:     any                 \n        slice:                                  \n            spacing_after:      touch               \n            spacing_before:     touch               \n        sql_conf_option:                        \n            spacing_within:     touch               \n        sqlcmd_operator:                        \n            spacing_before:     touch               \n        start_angle_bracket:                    \n            spacing_after:      touch               \n        start_bracket:                          \n            spacing_after:      touch               \n        start_square_bracket:                    \n            spacing_after:      touch               \n        statement_terminator:                    \n            line_position:      trailing            \n            spacing_before:     touch               \n        struct_type:                            \n            spacing_within:     touch:inline        \n        substitution_variable:                    \n            spacing_after:      any                 \n            spacing_before:     any                 \n            spacing_within:     touch               \n        template_loop:                          \n            spacing_after:      any                 \n            spacing_before:     any                 \n        tilde:                                  \n            spacing_after:      touch:inline        \n        try_casting_operator:                    \n            spacing_after:      touch:inline        \n            spacing_before:     touch               \n        typed_array_literal:                    \n            spacing_within:     touch               \n        typed_struct_literal:                    \n            spacing_within:     touch               \n        where_clause:                           \n            keyword_line_position:leading             \n            keyword_line_position_exclusions:pipe_operator_clause\n            line_position:      alone               \nrules:                                  \n    allow_scalar:       True                \n    single_table_references:consistent          \n    unquoted_identifiers_policy:all                 \n    aliasing.column:                        \n        aliasing:           explicit            \n    aliasing.forbid:                        \n        force_enable:       False               \n    aliasing.length:                        \n    aliasing.table:                         \n        aliasing:           explicit            \n    aliasing.unused:                        \n        alias_case_check:   dialect             \n    ambiguous.column_references:                    \n        group_by_and_order_by_style:consistent          \n    ambiguous.join:                         \n        fully_qualify_join_types:inner               \n    capitalisation.functions:                    \n        extended_capitalisation_policy:consistent          \n    capitalisation.identifiers:                    \n        extended_capitalisation_policy:consistent          \n    capitalisation.keywords:                    \n        capitalisation_policy:upper               \n    capitalisation.literals:                    \n        capitalisation_policy:consistent          \n    capitalisation.types:                    \n        extended_capitalisation_policy:consistent          \n    convention.blocked_words:                    \n        match_source:       False               \n    convention.casting_style:                    \n        preferred_type_casting_style:consistent          \n    convention.count_rows:                    \n        prefer_count_0:     False               \n        prefer_count_1:     False               \n    convention.last_select_star:                    \n        force_enable:       False               \n    convention.not_equal:                    \n        preferred_not_equal_style:consistent          \n    convention.quoted_literals:                    \n        force_enable:       False               \n        preferred_quoted_literal_style:consistent          \n    convention.select_trailing_comma:                    \n        select_clause_trailing_comma:forbid              \n    convention.terminator:                    \n        multiline_newline:  False               \n        require_final_semicolon:False               \n    layout.long_lines:                      \n        ignore_comment_clauses:False               \n        ignore_comment_lines:False               \n    layout.newlines:                        \n        maximum_empty_lines_between_batches:1                   \n        maximum_empty_lines_between_statements:2                   \n        maximum_empty_lines_inside_statements:1                   \n        minimum_empty_lines_between_statements:0                   \n    layout.select_targets:                    \n        single_target_policy:same_line           \n        wildcard_policy:    single              \n    postgres.excessive_locks:                    \n        force_enable:       False               \n    postgres.not_valid_foreign_key:                    \n        force_enable:       False               \n    references.consistent:                    \n        force_enable:       False               \n    references.from:                        \n        force_enable:       False               \n    references.keywords:                    \n        unquoted_identifiers_policy:aliases             \n    references.qualification:                    \n        subqueries_ignore_external_references:False               \n    references.quoting:                     \n        case_sensitive:     True                \n        prefer_quoted_identifiers:False               \n        prefer_quoted_keyword_style:double_quotes       \n        prefer_quoted_keywords:False               \n    references.special_chars:                    \n        allow_space_in_identifier:False               \n        quoted_identifiers_policy:all                 \n        unquoted_identifiers_policy:all                 \n    references.window_alias:                    \n        force_enable:       False               \n    structure.join_condition_order:                    \n        preferred_first_table_in_join_clause:earlier             \n    structure.subquery:                     \n        forbid_subquery_in: join                \n    tsql.prefer_as_alias:                    \n        force_enable:       False               \ntemplater:                              \n    unwrap_wrapped_queries:True                \n    jinja:                                  \n        apply_dbt_builtins: True                \n\n==== readout ====\n\n== [stdin] TEMPLATING\n",
+      "stderr": "\nUser Error: No dialect was specified. You must configure a dialect or specify one on the command line using --dialect after the command. Available dialects:\nansi, athena, bigquery, clickhouse, databricks, db2, doris, duckdb, exasol, flink, greenplum, hive, impala, mariadb, materialize, mysql, oracle, postgres, redshift, snowflake, soql, sparksql, sqlite, starrocks, teradata, trino, tsql, vertica\n",
+      "configs": [
+       {
+        "configs": {
+         "core": {
+          "recursion_limit": null,
+          "max_parse_depth": 600,
+          "max_parse_nodes": 100000,
+          "verbose": 2,
+          "nocolor": true,
+          "dialect": null,
+          "templater": "jinja",
+          "rules": [
+           "LT03",
+           "LT09"
+          ],
+          "exclude_rules": null,
+          "output_line_length": 80,
+          "runaway_limit": 10,
+          "rust_parser_max_iterations": 3000000,
+          "rust_parser_warn_threshold": 2000000,
+          "ignore": [],
+          "warnings": [],
+          "warn_unused_ignores": false,
+          "ignore_templated_areas": true,
+          "encoding": "autodetect",
+          "disable_noqa": false,
+          "disable_noqa_except": null,
+          "sql_file_exts": ".sql,.sql.j2,.dml,.ddl,.pkb",
+          "fix_even_unparsable": false,
+          "large_file_skip_char_limit": 0,
+          "large_file_skip_byte_limit": 20000,
+          "large_file_skip_fail": false,
+          "processes": 1,
+          "max_line_length": 80,
+          "render_variant_limit": 5,
+          "use_rust_parser": true,
+          "use_rust_rules": true,
+          "testing_int": 5,
+          "testing_bar": 7.698,
+          "testing_bool": false,
+          "testing_arr": [
+           "a",
+           "b",
+           "c"
+          ],
+          "testing_inline_table": {
+           "x": 1
+          },
+          "require_dialect": false,
+          "color": false,
+          "rule_allowlist": [
+           "LT03",
+           "LT09"
+          ],
+          "rule_denylist": [],
+          "templater_obj": {
+           "<object>": "sqlfluff.core.templaters.jinja.JinjaTemplater",
+           "name": "jinja"
+          }
+         },
+         "indentation": {
+          "indent_unit": "space",
+          "tab_space_size": 4,
+          "indented_joins": false,
+          "indented_ctes": false,
+          "indented_using_on": true,
+          "indented_on_contents": true,
+          "indented_then": true,
+          "indented_then_contents": true,
+          "implicit_indents": "forbid",
+          "template_blocks_indent": true,
+          "skip_indentation_in": "script_content",
+          "skip_implicit_indents_in": "case_expression",
+          "trailing_comments": "before",
+          "ignore_comment_lines": false
+         },
+         "layout": {
+          "type": {
+           "comma": {
+            "spacing_before": "touch",
+            "line_position": "trailing"
+           },
+           "binary_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "column_path_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "pipe_operator": {
+            "line_position": "leading:attached:strict"
+           },
+           "statement_terminator": {
+            "spacing_before": "touch",
+            "line_position": "trailing"
+           },
+           "end_of_file": {
+            "spacing_before": "touch"
+           },
+           "set_operator": {
+            "line_position": "alone:strict"
+           },
+           "start_bracket": {
+            "spacing_after": "touch"
+           },
+           "end_bracket": {
+            "spacing_before": "touch"
+           },
+           "start_square_bracket": {
+            "spacing_after": "touch"
+           },
+           "end_square_bracket": {
+            "spacing_before": "touch"
+           },
+           "start_angle_bracket": {
+            "spacing_after": "touch"
+           },
+           "end_angle_bracket": {
+            "spacing_before": "touch"
+           },
+           "casting_operator": {
+            "spacing_before": "touch",
+            "spacing_after": "touch:inline"
+           },
+           "try_casting_operator": {
+            "spacing_before": "touch",
+            "spacing_after": "touch:inline"
+           },
+           "slice": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "dot": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "comparison_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "assignment_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "at_sign": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "attribute_indicator": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "object_reference": {
+            "spacing_within": "touch:inline"
+           },
+           "numeric_literal": {
+            "spacing_within": "touch:inline"
+           },
+           "sign_indicator": {
+            "spacing_after": "touch:inline"
+           },
+           "tilde": {
+            "spacing_after": "touch:inline"
+           },
+           "function_name": {
+            "spacing_within": "touch:inline"
+           },
+           "function_contents": {
+            "spacing_before": "touch:inline"
+           },
+           "function_parameter_list": {
+            "spacing_before": "touch:inline"
+           },
+           "array_type": {
+            "spacing_within": "touch:inline"
+           },
+           "array_type_suffix": {
+            "spacing_before": "touch"
+           },
+           "typed_array_literal": {
+            "spacing_within": "touch"
+           },
+           "sized_array_type": {
+            "spacing_within": "touch"
+           },
+           "struct_type": {
+            "spacing_within": "touch:inline"
+           },
+           "bracketed_arguments": {
+            "spacing_before": "touch:inline"
+           },
+           "alias_column_list": {
+            "spacing_before": "touch"
+           },
+           "match_condition": {
+            "spacing_within": "touch:inline"
+           },
+           "semantic_view": {
+            "spacing_within": "touch:inline"
+           },
+           "typed_struct_literal": {
+            "spacing_within": "touch"
+           },
+           "semi_structured_expression": {
+            "spacing_within": "touch:inline",
+            "spacing_before": "touch:inline"
+           },
+           "array_accessor": {
+            "spacing_before": "touch:inline"
+           },
+           "colon": {
+            "spacing_before": "touch"
+           },
+           "colon_delimiter": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "substitution_variable": {
+            "spacing_within": "touch",
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "path_segment": {
+            "spacing_within": "touch"
+           },
+           "sql_conf_option": {
+            "spacing_within": "touch"
+           },
+           "sqlcmd_operator": {
+            "spacing_before": "touch"
+           },
+           "slash": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "comment": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "pattern_expression": {
+            "spacing_within": "any"
+           },
+           "bind_variable": {
+            "spacing_within": "touch"
+           },
+           "psql_variable": {
+            "spacing_within": "touch"
+           },
+           "placeholder": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "common_table_expression": {
+            "spacing_within": "single:inline"
+           },
+           "select_clause": {
+            "line_position": "alone"
+           },
+           "where_clause": {
+            "line_position": "alone",
+            "keyword_line_position": "leading",
+            "keyword_line_position_exclusions": "pipe_operator_clause"
+           },
+           "from_clause": {
+            "line_position": "alone"
+           },
+           "join_clause": {
+            "line_position": "alone"
+           },
+           "groupby_clause": {
+            "line_position": "alone",
+            "keyword_line_position": "leading"
+           },
+           "orderby_clause": {
+            "line_position": "leading",
+            "keyword_line_position": "leading",
+            "keyword_line_position_exclusions": "\nwindow_specification,\naggregate_order_by,\nwithingroup_clause,\npipe_operator_clause"
+           },
+           "having_clause": {
+            "line_position": "alone",
+            "keyword_line_position": "leading"
+           },
+           "limit_clause": {
+            "line_position": "alone"
+           },
+           "template_loop": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           }
+          }
+         },
+         "templater": {
+          "unwrap_wrapped_queries": true,
+          "jinja": {
+           "apply_dbt_builtins": true
+          }
+         },
+         "rules": {
+          "allow_scalar": true,
+          "single_table_references": "consistent",
+          "unquoted_identifiers_policy": "all",
+          "capitalisation.keywords": {
+           "capitalisation_policy": "upper",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.identifiers": {
+           "extended_capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.functions": {
+           "extended_capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.literals": {
+           "capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.types": {
+           "extended_capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "ambiguous.join": {
+           "fully_qualify_join_types": "inner"
+          },
+          "ambiguous.column_references": {
+           "group_by_and_order_by_style": "consistent"
+          },
+          "aliasing.table": {
+           "aliasing": "explicit"
+          },
+          "aliasing.column": {
+           "aliasing": "explicit"
+          },
+          "aliasing.unused": {
+           "alias_case_check": "dialect"
+          },
+          "aliasing.length": {
+           "min_alias_length": null,
+           "max_alias_length": null
+          },
+          "aliasing.forbid": {
+           "force_enable": false
+          },
+          "convention.not_equal": {
+           "preferred_not_equal_style": "consistent"
+          },
+          "convention.select_trailing_comma": {
+           "select_clause_trailing_comma": "forbid"
+          },
+          "convention.count_rows": {
+           "prefer_count_1": false,
+           "prefer_count_0": false
+          },
+          "convention.terminator": {
+           "multiline_newline": false,
+           "require_final_semicolon": false
+          },
+          "convention.blocked_words": {
+           "blocked_words": null,
+           "blocked_regex": null,
+           "match_source": false
+          },
+          "convention.quoted_literals": {
+           "preferred_quoted_literal_style": "consistent",
+           "force_enable": false
+          },
+          "convention.casting_style": {
+           "preferred_type_casting_style": "consistent"
+          },
+          "convention.last_select_star": {
+           "force_enable": false
+          },
+          "postgres.excessive_locks": {
+           "force_enable": false
+          },
+          "postgres.not_valid_foreign_key": {
+           "force_enable": false
+          },
+          "tsql.prefer_as_alias": {
+           "force_enable": false
+          },
+          "references.from": {
+           "force_enable": false
+          },
+          "references.qualification": {
+           "ignore_words": null,
+           "ignore_words_regex": null,
+           "subqueries_ignore_external_references": false
+          },
+          "references.consistent": {
+           "force_enable": false
+          },
+          "references.keywords": {
+           "unquoted_identifiers_policy": "aliases",
+           "quoted_identifiers_policy": null,
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "references.special_chars": {
+           "unquoted_identifiers_policy": "all",
+           "quoted_identifiers_policy": "all",
+           "allow_space_in_identifier": false,
+           "additional_allowed_characters": null,
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "references.quoting": {
+           "prefer_quoted_identifiers": false,
+           "prefer_quoted_keywords": false,
+           "prefer_quoted_keyword_style": "double_quotes",
+           "ignore_words": null,
+           "ignore_words_regex": null,
+           "case_sensitive": true
+          },
+          "references.window_alias": {
+           "force_enable": false
+          },
+          "layout.long_lines": {
+           "ignore_comment_lines": false,
+           "ignore_comment_clauses": false
+          },
+          "layout.newlines": {
+           "maximum_empty_lines_between_statements": 2,
+           "maximum_empty_lines_inside_statements": 1,
+           "maximum_empty_lines_between_batches": 1,
+           "minimum_empty_lines_between_statements": 0
+          },
+          "layout.select_targets": {
+           "wildcard_policy": "single",
+           "single_target_policy": "same_line"
+          },
+          "structure.subquery": {
+           "forbid_subquery_in": "join"
+          },
+          "structure.join_condition_order": {
+           "preferred_first_table_in_join_clause": "earlier"
+          }
+         },
+         "bar": {
+          "foo": "foobar"
+         },
+         "fnarr": {
+          "fnarr": {
+           "foo": "foobar"
+          }
+         }
+        },
+        "overrides": {
+         "require_dialect": false
+        },
+        "extra_config_path": "test/fixtures/config/toml/pyproject.toml",
+        "ignore_local_config": true
+       },
+       {
+        "configs": {
+         "core": {
+          "recursion_limit": null,
+          "max_parse_depth": 600,
+          "max_parse_nodes": 100000,
+          "verbose": 2,
+          "nocolor": true,
+          "dialect": null,
+          "templater": "jinja",
+          "rules": [
+           "LT03",
+           "LT09"
+          ],
+          "exclude_rules": null,
+          "output_line_length": 80,
+          "runaway_limit": 10,
+          "rust_parser_max_iterations": 3000000,
+          "rust_parser_warn_threshold": 2000000,
+          "ignore": [],
+          "warnings": [],
+          "warn_unused_ignores": false,
+          "ignore_templated_areas": true,
+          "encoding": "autodetect",
+          "disable_noqa": false,
+          "disable_noqa_except": null,
+          "sql_file_exts": ".sql,.sql.j2,.dml,.ddl,.pkb",
+          "fix_even_unparsable": false,
+          "large_file_skip_char_limit": 0,
+          "large_file_skip_byte_limit": 20000,
+          "large_file_skip_fail": false,
+          "processes": 1,
+          "max_line_length": 80,
+          "render_variant_limit": 5,
+          "use_rust_parser": true,
+          "use_rust_rules": true,
+          "testing_int": 5,
+          "testing_bar": 7.698,
+          "testing_bool": false,
+          "testing_arr": [
+           "a",
+           "b",
+           "c"
+          ],
+          "testing_inline_table": {
+           "x": 1
+          },
+          "require_dialect": false,
+          "color": false,
+          "rule_allowlist": [
+           "LT03",
+           "LT09"
+          ],
+          "rule_denylist": [],
+          "templater_obj": {
+           "<object>": "sqlfluff.core.templaters.jinja.JinjaTemplater",
+           "name": "jinja"
+          }
+         },
+         "indentation": {
+          "indent_unit": "space",
+          "tab_space_size": 4,
+          "indented_joins": false,
+          "indented_ctes": false,
+          "indented_using_on": true,
+          "indented_on_contents": true,
+          "indented_then": true,
+          "indented_then_contents": true,
+          "implicit_indents": "forbid",
+          "template_blocks_indent": true,
+          "skip_indentation_in": "script_content",
+          "skip_implicit_indents_in": "case_expression",
+          "trailing_comments": "before",
+          "ignore_comment_lines": false
+         },
+         "layout": {
+          "type": {
+           "comma": {
+            "spacing_before": "touch",
+            "line_position": "trailing"
+           },
+           "binary_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "column_path_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "pipe_operator": {
+            "line_position": "leading:attached:strict"
+           },
+           "statement_terminator": {
+            "spacing_before": "touch",
+            "line_position": "trailing"
+           },
+           "end_of_file": {
+            "spacing_before": "touch"
+           },
+           "set_operator": {
+            "line_position": "alone:strict"
+           },
+           "start_bracket": {
+            "spacing_after": "touch"
+           },
+           "end_bracket": {
+            "spacing_before": "touch"
+           },
+           "start_square_bracket": {
+            "spacing_after": "touch"
+           },
+           "end_square_bracket": {
+            "spacing_before": "touch"
+           },
+           "start_angle_bracket": {
+            "spacing_after": "touch"
+           },
+           "end_angle_bracket": {
+            "spacing_before": "touch"
+           },
+           "casting_operator": {
+            "spacing_before": "touch",
+            "spacing_after": "touch:inline"
+           },
+           "try_casting_operator": {
+            "spacing_before": "touch",
+            "spacing_after": "touch:inline"
+           },
+           "slice": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "dot": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "comparison_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "assignment_operator": {
+            "spacing_within": "touch",
+            "line_position": "leading"
+           },
+           "at_sign": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "attribute_indicator": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "object_reference": {
+            "spacing_within": "touch:inline"
+           },
+           "numeric_literal": {
+            "spacing_within": "touch:inline"
+           },
+           "sign_indicator": {
+            "spacing_after": "touch:inline"
+           },
+           "tilde": {
+            "spacing_after": "touch:inline"
+           },
+           "function_name": {
+            "spacing_within": "touch:inline"
+           },
+           "function_contents": {
+            "spacing_before": "touch:inline"
+           },
+           "function_parameter_list": {
+            "spacing_before": "touch:inline"
+           },
+           "array_type": {
+            "spacing_within": "touch:inline"
+           },
+           "array_type_suffix": {
+            "spacing_before": "touch"
+           },
+           "typed_array_literal": {
+            "spacing_within": "touch"
+           },
+           "sized_array_type": {
+            "spacing_within": "touch"
+           },
+           "struct_type": {
+            "spacing_within": "touch:inline"
+           },
+           "bracketed_arguments": {
+            "spacing_before": "touch:inline"
+           },
+           "alias_column_list": {
+            "spacing_before": "touch"
+           },
+           "match_condition": {
+            "spacing_within": "touch:inline"
+           },
+           "semantic_view": {
+            "spacing_within": "touch:inline"
+           },
+           "typed_struct_literal": {
+            "spacing_within": "touch"
+           },
+           "semi_structured_expression": {
+            "spacing_within": "touch:inline",
+            "spacing_before": "touch:inline"
+           },
+           "array_accessor": {
+            "spacing_before": "touch:inline"
+           },
+           "colon": {
+            "spacing_before": "touch"
+           },
+           "colon_delimiter": {
+            "spacing_before": "touch",
+            "spacing_after": "touch"
+           },
+           "substitution_variable": {
+            "spacing_within": "touch",
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "path_segment": {
+            "spacing_within": "touch"
+           },
+           "sql_conf_option": {
+            "spacing_within": "touch"
+           },
+           "sqlcmd_operator": {
+            "spacing_before": "touch"
+           },
+           "slash": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "comment": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "pattern_expression": {
+            "spacing_within": "any"
+           },
+           "bind_variable": {
+            "spacing_within": "touch"
+           },
+           "psql_variable": {
+            "spacing_within": "touch"
+           },
+           "placeholder": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           },
+           "common_table_expression": {
+            "spacing_within": "single:inline"
+           },
+           "select_clause": {
+            "line_position": "alone"
+           },
+           "where_clause": {
+            "line_position": "alone",
+            "keyword_line_position": "leading",
+            "keyword_line_position_exclusions": "pipe_operator_clause"
+           },
+           "from_clause": {
+            "line_position": "alone"
+           },
+           "join_clause": {
+            "line_position": "alone"
+           },
+           "groupby_clause": {
+            "line_position": "alone",
+            "keyword_line_position": "leading"
+           },
+           "orderby_clause": {
+            "line_position": "leading",
+            "keyword_line_position": "leading",
+            "keyword_line_position_exclusions": "\nwindow_specification,\naggregate_order_by,\nwithingroup_clause,\npipe_operator_clause"
+           },
+           "having_clause": {
+            "line_position": "alone",
+            "keyword_line_position": "leading"
+           },
+           "limit_clause": {
+            "line_position": "alone"
+           },
+           "template_loop": {
+            "spacing_before": "any",
+            "spacing_after": "any"
+           }
+          }
+         },
+         "templater": {
+          "unwrap_wrapped_queries": true,
+          "jinja": {
+           "apply_dbt_builtins": true
+          }
+         },
+         "rules": {
+          "allow_scalar": true,
+          "single_table_references": "consistent",
+          "unquoted_identifiers_policy": "all",
+          "capitalisation.keywords": {
+           "capitalisation_policy": "upper",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.identifiers": {
+           "extended_capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.functions": {
+           "extended_capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.literals": {
+           "capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "capitalisation.types": {
+           "extended_capitalisation_policy": "consistent",
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "ambiguous.join": {
+           "fully_qualify_join_types": "inner"
+          },
+          "ambiguous.column_references": {
+           "group_by_and_order_by_style": "consistent"
+          },
+          "aliasing.table": {
+           "aliasing": "explicit"
+          },
+          "aliasing.column": {
+           "aliasing": "explicit"
+          },
+          "aliasing.unused": {
+           "alias_case_check": "dialect"
+          },
+          "aliasing.length": {
+           "min_alias_length": null,
+           "max_alias_length": null
+          },
+          "aliasing.forbid": {
+           "force_enable": false
+          },
+          "convention.not_equal": {
+           "preferred_not_equal_style": "consistent"
+          },
+          "convention.select_trailing_comma": {
+           "select_clause_trailing_comma": "forbid"
+          },
+          "convention.count_rows": {
+           "prefer_count_1": false,
+           "prefer_count_0": false
+          },
+          "convention.terminator": {
+           "multiline_newline": false,
+           "require_final_semicolon": false
+          },
+          "convention.blocked_words": {
+           "blocked_words": null,
+           "blocked_regex": null,
+           "match_source": false
+          },
+          "convention.quoted_literals": {
+           "preferred_quoted_literal_style": "consistent",
+           "force_enable": false
+          },
+          "convention.casting_style": {
+           "preferred_type_casting_style": "consistent"
+          },
+          "convention.last_select_star": {
+           "force_enable": false
+          },
+          "postgres.excessive_locks": {
+           "force_enable": false
+          },
+          "postgres.not_valid_foreign_key": {
+           "force_enable": false
+          },
+          "tsql.prefer_as_alias": {
+           "force_enable": false
+          },
+          "references.from": {
+           "force_enable": false
+          },
+          "references.qualification": {
+           "ignore_words": null,
+           "ignore_words_regex": null,
+           "subqueries_ignore_external_references": false
+          },
+          "references.consistent": {
+           "force_enable": false
+          },
+          "references.keywords": {
+           "unquoted_identifiers_policy": "aliases",
+           "quoted_identifiers_policy": null,
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "references.special_chars": {
+           "unquoted_identifiers_policy": "all",
+           "quoted_identifiers_policy": "all",
+           "allow_space_in_identifier": false,
+           "additional_allowed_characters": null,
+           "ignore_words": null,
+           "ignore_words_regex": null
+          },
+          "references.quoting": {
+           "prefer_quoted_identifiers": false,
+           "prefer_quoted_keywords": false,
+           "prefer_quoted_keyword_style": "double_quotes",
+           "ignore_words": null,
+           "ignore_words_regex": null,
+           "case_sensitive": true
+          },
+          "references.window_alias": {
+           "force_enable": false
+          },
+          "layout.long_lines": {
+           "ignore_comment_lines": false,
+           "ignore_comment_clauses": false
+          },
+          "layout.newlines": {
+           "maximum_empty_lines_between_statements": 2,
+           "maximum_empty_lines_inside_statements": 1,
+           "maximum_empty_lines_between_batches": 1,
+           "minimum_empty_lines_between_statements": 0
+          },
+          "layout.select_targets": {
+           "wildcard_policy": "single",
+           "single_target_policy": "same_line"
+          },
+          "structure.subquery": {
+           "forbid_subquery_in": "join"
+          },
+          "structure.join_condition_order": {
+           "preferred_first_table_in_join_clause": "earlier"
+          }
+         },
+         "bar": {
+          "foo": "foobar"
+         },
+         "fnarr": {
+          "fnarr": {
+           "foo": "foobar"
+          }
+         }
+        },
+        "overrides": {
+         "require_dialect": false
+        },
+        "extra_config_path": "test/fixtures/config/toml/pyproject.toml",
+        "ignore_local_config": true
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/cli/formatters_test.py::test__cli__fix_no_corrupt_file_contents[CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));-fix_args0-CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "command",
+     "inputs": {
+      "argv": [
+       "fix",
+       "--force",
+       "--dialect",
+       "postgres",
+       "--disable-progress-bar",
+       "--nocolor"
+      ],
+      "stdin": null,
+      "cwd": "{tmp}",
+      "unsupported": [],
+      "tmp": {
+       "files": {
+        "testing.sql": "CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));"
+       },
+       "outer_config": {},
+       "cwd_paths": []
+      }
+     },
+     "outputs": {
+      "exit_code": 1,
+      "files": {
+       "testing.sql": "CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));"
+      }
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__nested_config_tests": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "linter",
+     "inputs": {
+      "method": "lint_path",
+      "paths": [
+       "test/fixtures/config/inheritance_b"
+      ],
+      "options": {},
+      "linter": {
+       "config": {
+        "method": "FluffConfig",
+        "args": {
+         "kwargs": {
+          "overrides": {
+           "exclude_rules": "CP02",
+           "dialect": "ansi"
+          }
+         }
+        }
+       }
+      },
+      "cwd": "{sqlfluff}",
+      "overrides": {
+       "values": {
+        "exclude_rules": "CP02",
+        "dialect": "ansi"
+       },
+       "extra_config_path": null,
+       "ignore_local_config": false,
+       "proof": []
+      }
+     },
+     "outputs": {
+      "records": [
+       {
+        "filepath": "test/fixtures/config/inheritance_b/example.sql",
+        "violations": [
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT01",
+          "description": "Expected only single space before 'SELeCT' keyword. Found '   '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 1,
+            "end_line_pos": 4,
+            "end_file_pos": 3
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 1,
+          "end_line_pos": 4,
+          "end_file_pos": 3
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 4,
+          "code": "CP01",
+          "description": "Keywords must be consistent.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "SELECT",
+            "start_line_no": 1,
+            "start_line_pos": 4,
+            "start_file_pos": 3,
+            "end_line_no": 1,
+            "end_line_pos": 10,
+            "end_file_pos": 9
+           }
+          ],
+          "start_file_pos": 3,
+          "end_line_no": 1,
+          "end_line_pos": 10,
+          "end_file_pos": 9
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 10,
+          "code": "LT01",
+          "description": "Expected only single space before naked identifier. Found '  '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 10,
+            "start_file_pos": 9,
+            "end_line_no": 1,
+            "end_line_pos": 12,
+            "end_file_pos": 11
+           }
+          ],
+          "start_file_pos": 9,
+          "end_line_no": 1,
+          "end_line_pos": 12,
+          "end_file_pos": 11
+         }
+        ],
+        "statistics": {
+         "source_chars": 14,
+         "templated_chars": 14,
+         "segments": 13,
+         "raw_segments": 7
+        }
+       },
+       {
+        "filepath": "test/fixtures/config/inheritance_b/nested/example.sql",
+        "violations": [
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT01",
+          "description": "Expected only single space before 'SELeCT' keyword. Found '   '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 1,
+            "end_line_pos": 4,
+            "end_file_pos": 3
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 1,
+          "end_line_pos": 4,
+          "end_file_pos": 3
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT02",
+          "description": "First line should not be indented.",
+          "name": "layout.indent",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "delete",
+            "edit": "",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 1,
+            "end_line_pos": 4,
+            "end_file_pos": 3
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 1,
+          "end_line_pos": 4,
+          "end_file_pos": 3
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 4,
+          "code": "CP01",
+          "description": "Keywords must be consistent.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "SELECT",
+            "start_line_no": 1,
+            "start_line_pos": 4,
+            "start_file_pos": 3,
+            "end_line_no": 1,
+            "end_line_pos": 10,
+            "end_file_pos": 9
+           }
+          ],
+          "start_file_pos": 3,
+          "end_line_no": 1,
+          "end_line_pos": 10,
+          "end_file_pos": 9
+         },
+         {
+          "start_line_no": 1,
+          "start_line_pos": 10,
+          "code": "LT01",
+          "description": "Expected only single space before naked identifier. Found '  '.",
+          "name": "layout.spacing",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": " ",
+            "start_line_no": 1,
+            "start_line_pos": 10,
+            "start_file_pos": 9,
+            "end_line_no": 1,
+            "end_line_pos": 12,
+            "end_file_pos": 11
+           }
+          ],
+          "start_file_pos": 9,
+          "end_line_no": 1,
+          "end_line_pos": 12,
+          "end_file_pos": 11
+         }
+        ],
+        "statistics": {
+         "source_chars": 14,
+         "templated_chars": 14,
+         "segments": 13,
+         "raw_segments": 7
+        }
+       }
+      ],
+      "exit_code": 1
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[afefhlsakufe-None-True]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "error",
+     "error": "SQLFluffUserError: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder",
+     "inputs": {
+      "function": "FluffConfig",
+      "cli_input": {
+       "files": {
+        ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "-"
+      ],
+      "stdin": "",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+      },
+      "exit_code": 2,
+      "stdout": "Error loading config: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder\n",
+      "stderr": "",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = afefhlsakufe\n"
+      },
+      "errors": [
+       {
+        "function": "FluffConfig.from_root",
+        "error": "SQLFluffUserError: Requested templater 'afefhlsakufe' which is not currently available. Try one of raw, jinja, python, placeholder"
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[-None-True]": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "error",
+     "error": "SQLFluffUserError: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder",
+     "inputs": {
+      "function": "FluffConfig",
+      "cli_input": {
+       "files": {
+        ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "-"
+      ],
+      "stdin": "",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+      },
+      "exit_code": 2,
+      "stdout": "Error loading config: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder\n",
+      "stderr": "",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = \n"
+      },
+      "errors": [
+       {
+        "function": "FluffConfig.from_root",
+        "error": "SQLFluffUserError: Requested templater '' which is not currently available. Try one of raw, jinja, python, placeholder"
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
   "test/core/config/fluffconfig_test.py::test__config__glob_exclude_config_tests": {
    "outcome": "passed",
    "calls": [
@@ -420,6 +2184,175 @@
    "untraced": [],
    "processes": []
   },
+  "test/core/config/fluffconfig_test.py::test__config__rules_set_to_none": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "linter",
+     "inputs": {
+      "method": "lint_path",
+      "paths": [
+       "test/fixtures/config/rules_set_to_none/test.sql"
+      ],
+      "options": {},
+      "linter": {
+       "config": {
+        "method": "from_path",
+        "args": {
+         "path": "test/fixtures/config/rules_set_to_none"
+        }
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "outputs": {
+      "records": [
+       {
+        "filepath": "test/fixtures/config/rules_set_to_none/test.sql",
+        "violations": [
+         {
+          "start_line_no": 1,
+          "start_line_pos": 1,
+          "code": "LT13",
+          "description": "Files must not begin with newlines or whitespace.",
+          "name": "layout.start_of_file",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "delete",
+            "edit": "",
+            "start_line_no": 1,
+            "start_line_pos": 1,
+            "start_file_pos": 0,
+            "end_line_no": 2,
+            "end_line_pos": 1,
+            "end_file_pos": 1
+           }
+          ],
+          "start_file_pos": 0,
+          "end_line_no": 13,
+          "end_line_pos": 1,
+          "end_file_pos": 266
+         },
+         {
+          "start_line_no": 12,
+          "start_line_pos": 8,
+          "code": "AM04",
+          "description": "Query produces an unknown number of result columns.",
+          "name": "ambiguous.column_count",
+          "warning": false,
+          "fixes": [],
+          "start_file_pos": 255,
+          "end_line_no": 12,
+          "end_line_pos": 9,
+          "end_file_pos": 256
+         },
+         {
+          "start_line_no": 12,
+          "start_line_pos": 10,
+          "code": "CP01",
+          "description": "Keywords must be consistent.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "FROM",
+            "start_line_no": 12,
+            "start_line_pos": 10,
+            "start_file_pos": 257,
+            "end_line_no": 12,
+            "end_line_pos": 14,
+            "end_file_pos": 261
+           }
+          ],
+          "start_file_pos": 257,
+          "end_line_no": 12,
+          "end_line_pos": 14,
+          "end_file_pos": 261
+         }
+        ],
+        "statistics": {
+         "source_chars": 266,
+         "templated_chars": 266,
+         "segments": 44,
+         "raw_segments": 32
+        }
+       }
+      ],
+      "exit_code": 1
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__rules_group_with_exclude": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "linter",
+     "inputs": {
+      "method": "lint_path",
+      "paths": [
+       "test/fixtures/config/rules_group_with_exclude/test.sql"
+      ],
+      "options": {},
+      "linter": {
+       "config": {
+        "method": "from_path",
+        "args": {
+         "path": "test/fixtures/config/rules_group_with_exclude"
+        }
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "outputs": {
+      "records": [
+       {
+        "filepath": "test/fixtures/config/rules_group_with_exclude/test.sql",
+        "violations": [
+         {
+          "start_line_no": 15,
+          "start_line_pos": 1,
+          "code": "CP01",
+          "description": "Keywords must be consistent.",
+          "name": "capitalisation.keywords",
+          "warning": false,
+          "fixes": [
+           {
+            "type": "replace",
+            "edit": "FROM",
+            "start_line_no": 15,
+            "start_line_pos": 1,
+            "start_file_pos": 255,
+            "end_line_no": 15,
+            "end_line_pos": 5,
+            "end_file_pos": 259
+           }
+          ],
+          "start_file_pos": 255,
+          "end_line_no": 15,
+          "end_line_pos": 5,
+          "end_file_pos": 259
+         }
+        ],
+        "statistics": {
+         "source_chars": 264,
+         "templated_chars": 264,
+         "segments": 54,
+         "raw_segments": 39
+        }
+       }
+      ],
+      "exit_code": 1
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
   "test/core/config/fluffconfig_test.py::test__config_missing_dialect": {
    "outcome": "passed",
    "calls": [
@@ -492,6 +2425,142 @@
         "error": "SQLFluffUserError: Config file '{tmp}/.sqlfluff' set an outdated config value rules:L003:lint_templated_tokens."
        }
       ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__invalid_prefer_quoted_keyword_style": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "error",
+     "error": "SQLFluffUserError: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']",
+     "inputs": {
+      "function": "RuleSet.get_rulepack",
+      "config_file": {
+       "text": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+      },
+      "config_proof": [],
+      "cli_input": {
+       "files": {
+        ".sqlfluff": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+       }
+      },
+      "cwd": "{sqlfluff}"
+     },
+     "cli": {
+      "argv": [
+       "lint",
+       "-"
+      ],
+      "stdin": "",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "\nUser Error: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']\n",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = sqlite\n\n[sqlfluff:rules:references.quoting]\nprefer_quoted_keyword_style = square_brackets\n"
+      },
+      "errors": [
+       {
+        "function": "RuleSet.get_rulepack",
+        "error": "SQLFluffUserError: Invalid option 'square_brackets' for prefer_quoted_keyword_style configuration. Must be one of ['double_quotes', 'backticks']"
+       }
+      ]
+     }
+    }
+   ],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__api__immutable_config": {
+   "outcome": "passed",
+   "calls": [
+    {
+     "kind": "api",
+     "inputs": {
+      "function": "parse",
+      "sql": "-- sqlfluff:dialect: postgres\nSELECT * FROM table1\n",
+      "dialect": null,
+      "config": {
+       "method": "from_path",
+       "args": {
+        "path": "test/fixtures/api/config_path_test/extra_configs/.sqlfluff"
+       }
+      },
+      "config_path": null,
+      "cwd": "{sqlfluff}",
+      "config_file": {
+       "text": "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+      },
+      "config_proof": []
+     },
+     "outputs": {
+      "file": [
+       {
+        "inline_comment": "-- sqlfluff:dialect: postgres"
+       },
+       {
+        "newline": "\n"
+       },
+       {
+        "statement": {
+         "select_statement": {
+          "select_clause": {
+           "keyword": "SELECT",
+           "whitespace": " ",
+           "select_clause_element": {
+            "wildcard_expression": {
+             "wildcard_identifier": {
+              "star": "*"
+             }
+            }
+           }
+          },
+          "whitespace": " ",
+          "from_clause": {
+           "keyword": "FROM",
+           "whitespace": " ",
+           "from_expression": {
+            "from_expression_element": {
+             "table_expression": {
+              "table_reference": {
+               "naked_identifier": "table1"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       {
+        "newline": "\n"
+       }
+      ]
+     },
+     "cli": {
+      "argv": [
+       "parse",
+       "-f",
+       "json",
+       "-"
+      ],
+      "stdin": "-- sqlfluff:dialect: postgres\nSELECT * FROM table1\n",
+      "files": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+      },
+      "exit_code": 0,
+      "stdout": "[{\"filepath\": \"stdin\", \"segments\": {\"file\": [{\"inline_comment\": \"-- sqlfluff:dialect: postgres\"}, {\"newline\": \"\\n\"}, {\"statement\": {\"select_statement\": {\"select_clause\": {\"keyword\": \"SELECT\", \"whitespace\": \" \", \"select_clause_element\": {\"wildcard_expression\": {\"wildcard_identifier\": {\"star\": \"*\"}}}}, \"whitespace\": \" \", \"from_clause\": {\"keyword\": \"FROM\", \"whitespace\": \" \", \"from_expression\": {\"from_expression_element\": {\"table_expression\": {\"table_reference\": {\"naked_identifier\": \"table1\"}}}}}}}}, {\"newline\": \"\\n\"}]}}]\n",
+      "stderr": "",
+      "files_after": {
+       ".sqlfluff": "[sqlfluff]\ndialect = ansi\n\n[sqlfluff:templater:jinja:context]\ntable_name = bar\n"
+      },
+      "errors": []
      }
     }
    ],
@@ -23847,6 +25916,800 @@
    "mocks": [
     "Linter.get_rulepack"
    ]
+  },
+  "test/core/config/fluffconfig_test.py::test__config__from_strings": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[raw-RawTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[jinja-JinjaTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[python-PythonTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__templater_selection[placeholder-PlaceholderTemplater-False]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__get_section": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__get": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__from_kwargs": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__from_string": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__deprecated_max_line_length_is_applied": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:types:comma:line_position:leading\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:foo:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[-- sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__validate_configs_inline_layout[--sqlfluff:layout:type:comma:foo:bar\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__config__warn_unknown_rule": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__process_inline_config": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__process_inline_config__malformed_equals_syntax": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test__process_raw_file_for_config[-- sqlfluff:max_line_length:25\\n-- sqlfluff:rules:LT05,LT06\\n-- sqlfluff:exclude_rules:LT01,LT02\\nSELECT 1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_path_glob_patterns": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_path_exact_files": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_path_no_matches": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_comma_separated": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_no_matches_fallback": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/fluffconfig_test.py::test_resolve_paths_in_config_skips_jinja_context": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_dotted_keys_nested_structure": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_dotted_keys_type_coercion": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_simple_keys_without_dots": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/ini_test.py::test__config__ini_dotted_keys_all_sections": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_file_dir": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_from_string": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_file_f": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_file_missing_extra": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_with_config_dir": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_extra_config_dir": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_extra_config_tilde": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_nested": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_parent": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_placeholder_cfg": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-True-True-~/.config/sqlfluff-paths_checked0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[linux-False-False-~/.config/my/special/path/sqlfluff-paths_checked1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-False-False-~/Library/Application Support/sqlfluff-paths_checked2]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__get_user_config_dir_path[darwin-True-False-~/.config/my/special/path/sqlfluff-paths_checked3]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "os.listdir",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__load_user_appdir_config": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": [],
+   "mocks": [
+    "sqlfluff.core.config.loader.load_config_at_path",
+    "posixpath.exists"
+   ]
+  },
+  "test/core/config/loader_test.py::test__config__toml_list_config": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_nested_template_context[jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_nested_template_context[python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_nested_template_context[dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_ini_context_equivalence[python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12-2026-09-12-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[12:34:56-12:34:56-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56-2026-09-12 12:34:56-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-jinja]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-python]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__toml_context_temporal_values[2026-09-12T12:34:56Z-2026-09-12 12:34:56+00:00-dbt]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml_invalid_syntax": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml_utf8_bom_hint": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__load_toml_non_table_rules": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__format_toml_parse_error_regex_location": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/loader_test.py::test__config__format_toml_parse_error_line_only_location": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_direct": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_precedence_same_file": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_max_line_length_migration": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_max_line_length_precedence": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_new_key_display": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[.sqlfluff-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[setup.cfg-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/pyproject.toml-`core:max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/custom.toml-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[/some/path/Pyproject.TOML-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_removed_warning_is_source_aware[<config string>-`max_line_length`]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_semicolon_newline_translation": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[false-forbid]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[true-allow]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[False-forbid1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_configs_allow_implicit_indents_translation[True-allow1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict0-Found value 'foo' instead of a valid layout section]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict1-Only sections of the form `sqlfluff:layout:type:...` are valid]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict2-Expected a section]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict3-Found the following invalid keys: {'bar'}]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_layouts[config_dict4-Found the an unexpected section rather than value]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict0-set an invalid value for `implicit_indents`: 'invalid']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict1-set an invalid value for `implicit_indents`: 'true']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict2-set an invalid value for `implicit_indents`: 'REQUIRE']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict3-set an invalid value for `implicit_indents`: '']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_invalid[config_dict4-set an invalid value for `implicit_indents`: 123]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict2]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict3]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_indentation_valid[config_dict4]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict0-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict1-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict2-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_valid[config_dict3-25]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict0-set an invalid value for `max_parse_depth`: 'invalid']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict1-set an invalid value for `max_parse_depth`: True]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_depth_invalid[config_dict2-set an invalid value for `max_parse_depth`: -1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict0-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict1-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict2-0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_valid[config_dict3-2500]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict0-set an invalid value for `max_parse_nodes`: 'invalid']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict1-set an invalid value for `max_parse_nodes`: True]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_max_parse_nodes_invalid[config_dict2-set an invalid value for `max_parse_nodes`: -1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict2]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_valid[config_dict3]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict0-render_variant_limit-set an invalid value for `render_variant_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict1-render_variant_limit-set an invalid value for `render_variant_limit`: True]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict2-render_variant_limit-set an invalid value for `render_variant_limit`: 0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict3-runaway_limit-set an invalid value for `runaway_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_int_config_invalid[config_dict4-runaway_limit-set an invalid value for `runaway_limit`: -1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict0-set an invalid value for `render_variant_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/config/validate_test.py::test__validate_config_dict_rejects_bad_int_limits[config_dict1-set an invalid value for `runaway_limit`: 'lots']": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures/config/inheritance_a/nested/blah.sql-test/fixtures-result0]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/helpers/file_test.py::test__config__iter_config_paths[test/fixtures-test/fixtures/config/inheritance_a-result1]": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
+  },
+  "test/core/linter/discovery_test.py::test__linter__path_from_paths__dot": {
+   "outcome": "passed",
+   "calls": [],
+   "untraced": [],
+   "processes": []
   },
   "test/rules/cp01_rust_dispatch_test.py::test__cp01_dispatch__engages_rust_only_when_enabled": {
    "outcome": "passed",

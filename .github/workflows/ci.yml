@@ -20,8 +20,8 @@ env:
 
 jobs:
   # If a pull request changes only documents (ci/changes.py), the test,
-  # report, dialect-oracle, s7, s7-report, bench-smoke, and corpus-smoke jobs
-  # do not run.
+  # report, dialect-oracle, s7, s7-report, s6, s6-report, bench-smoke, and
+  # corpus-smoke jobs do not run.
   # The image and lint jobs always run. A push always runs all jobs. The heavy jobs run
   # unless full is 'false', so an empty output gives a full run.
   changes:
@@ -52,6 +52,7 @@ jobs:
       image: ${{ steps.tag.outputs.image }}
       matrix: ${{ steps.tag.outputs.matrix }}
       s7_matrix: ${{ steps.tag.outputs.s7_matrix }}
+      s6_matrix: ${{ steps.tag.outputs.s6_matrix }}
       bench_matrix: ${{ steps.tag.outputs.bench_matrix }}
       corpus_matrix: ${{ steps.tag.outputs.corpus_matrix }}
     steps:
@@ -62,6 +63,7 @@ jobs:
           echo "image=$IMAGE_REPO:$(python3 ci/image_tag.py)" >> "$GITHUB_OUTPUT"
           echo "matrix=$(python3 ci/matrix.py)" >> "$GITHUB_OUTPUT"
           echo "s7_matrix=$(python3 ci/matrix.py --s7)" >> "$GITHUB_OUTPUT"
+          echo "s6_matrix=$(python3 ci/matrix.py --s6)" >> "$GITHUB_OUTPUT"
           echo "bench_matrix=$(python3 ci/bench_matrix.py)" >> "$GITHUB_OUTPUT"
           echo "corpus_matrix=$(python3 ci/corpus_matrix.py)" >> "$GITHUB_OUTPUT"
 
@@ -142,9 +144,14 @@ jobs:
           # .py file; the other S4 scripts have no extension
           # (harness/tests/test_s4_ci.py checks that each is here).
           S4_SCRIPTS: scripts/s4 scripts/s4/parity
+          # The scripts of S6 (templater parity: sqll passes 100% of the
+          # placeholder and Python format-string templater fixtures that do
+          # not need a Python runtime). Each S6 script is a .py file
+          # (harness/tests/test_s6_ci.py checks it).
+          S6_SCRIPTS: scripts/s6
         run: |
-          uv run --frozen --project harness ruff check harness ci $ORACLES scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S4_SCRIPTS
-          uv run --frozen --project harness ruff format --check harness ci $ORACLES scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S4_SCRIPTS
+          uv run --frozen --project harness ruff check harness ci $ORACLES scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S6_SCRIPTS $S4_SCRIPTS
+          uv run --frozen --project harness ruff format --check harness ci $ORACLES scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S6_SCRIPTS $S4_SCRIPTS
 
       - name: Unit tests
         env:
@@ -715,6 +722,136 @@ jobs:
           echo "An S7 job did not succeed: ${{ needs.s7.result }}"
           exit 1
 
+  # The S6 suites (S6: templater parity: sqll passes 100% of the placeholder
+  # and Python format-string templater fixtures that do not need a Python
+  # runtime; docs/decisions/s6-templaters.md, "CI"): one job for each suite
+  # and tool of ci/matrix.d (ci/matrix.py --s6), on the runner of the S7
+  # suites with the scope file of S6. Each job checks its results against
+  # the known failures and the recorded report of results/S6/. The jobs of
+  # sqll use the binary of the build job.
+  s6:
+    needs: [changes, image, build]
+    if: needs.changes.outputs.full != 'false'
+    name: s6 (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.image.outputs.s6_matrix) }}
+    container:
+      image: ${{ needs.image.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The runner user owns the workspace, not the container user.
+      - run: git config --global --add safe.directory '*'
+
+      - if: matrix.tool == 'sqll'
+        uses: actions/download-artifact@v7
+        with:
+          name: sqll-build
+          path: out/sqll
+
+      # An artifact does not keep the file modes.
+      - name: Make the sqll binary executable
+        if: matrix.tool == 'sqll'
+        run: chmod +x out/sqll/bin/sqll
+
+      # The command also runs scripts/check-submodule after the cases.
+      - name: Run the S6 suite
+        run: >-
+          uv run --frozen --project harness sqll-harness s7 run --scope s6
+          --suite ${{ matrix.suite }} --tool ${{ matrix.tool }}
+          --known-failures results/S6/known_failures
+          --check results/S6/report.json
+          --out out/s6-shards/${{ matrix.name }}.json
+
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: s6-shard-${{ matrix.name }}
+          path: out/s6-shards/${{ matrix.name }}.json
+          if-no-files-found: error
+
+  # Merge the reports of the s6 jobs, check the known failures and the
+  # recorded summary again, and prove the S6 cases with the trace of each
+  # original sqlfluff test (scripts/s7-tests/oracle --scope s6).
+  s6-report:
+    needs: [changes, image, s6]
+    if: >-
+      always() && needs.changes.outputs.full != 'false' &&
+      needs.image.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ${{ needs.image.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # The runner user owns the workspace, not the container user.
+      - run: git config --global --add safe.directory '*'
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: s6-shard-*
+          path: out/s6-shards
+          merge-multiple: true
+
+      - name: Merge the S6 reports
+        run: >-
+          uv run --frozen --project harness sqll-harness s7 merge --scope s6
+          --expect ci/matrix.d --known-failures results/S6/known_failures
+          out/s6-shards/*.json --out out/s6/report.json
+
+      # The recorded summary must be the summary of this run. To record new
+      # results, run scripts/s6/record.py.
+      - name: Check the recorded S6 summary
+        run: >-
+          uv run --frozen --project harness sqll-harness s7 summarize --scope s6
+          out/s6/report.json --out out/s6/summary.json
+          --check results/S6/summary.json
+
+      # Each S6 case must agree with the trace of its original pytest node,
+      # with sqlfluff. The script also runs scripts/check-submodule.
+      - name: Compare the S6 cases with the sqlfluff tests
+        run: >-
+          uv run --frozen --project harness scripts/s7-tests/oracle --scope s6
+          --report out/s6/report.json --out out/s6/oracle.json
+          --check results/S6/oracle.json
+
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: s6-report
+          path: |
+            out/s6/report.json
+            out/s6/summary.json
+            out/s6/oracle.json
+            out/s6/oracle-trace-sqlfluff.json
+          if-no-files-found: error
+
+      - name: Check the S6 jobs
+        if: needs.s6.result != 'success'
+        run: |
+          echo "An S6 job did not succeed: ${{ needs.s6.result }}"
+          exit 1
+
   # The S2 smoke benchmark (harness/bench.md): start and small, all tools,
   # 1 timed run. sqll is the binary of the build job. Locally: scripts/verify.
   bench-smoke:
@@ -754,11 +891,21 @@ jobs:
 
       # The stable data of the smoke run (sqlfluff ref, tool versions and
       # settings, inputs, and the status of each result) must be that of the
-      # recorded baseline. No timing is compared (harness/bench.md).
+      # recorded baselines: the dialect benchmarks (S2) and the templater
+      # benchmarks (S6 T10). No timing is compared (harness/bench.md).
       - name: Check the smoke report against the baseline
         run: >-
           uv run --frozen --project harness sqll-harness bench check
           out/bench.json --baseline results/s2/baseline.json
+          --baseline results/S6/bench-baseline.json
+
+      # G3 on the templater benchmarks where sqll is supported: faster than
+      # sqlfluff, and not slower than sqruff with no recorded reason
+      # (harness/bench.md, "Templater benchmarks").
+      - name: Check G3 on the templater benchmarks
+        run: >-
+          uv run --frozen --project harness sqll-harness bench g3
+          out/bench.json
 
       - name: Check that the sqlfluff submodule is clean
         run: scripts/check-submodule "after the benchmarks"
@@ -855,12 +1002,18 @@ jobs:
 
       # The stable data of the full run (sqlfluff ref, tool versions and
       # settings, inputs, and the status of each result) must be that of the
-      # recorded baseline, with each result of it (--full). No timing is
+      # recorded baselines, with each result of them (--full). No timing is
       # compared (harness/bench.md).
       - name: Check the merged report against the baseline
         run: >-
           uv run --frozen --project harness sqll-harness bench check
-          out/bench.json --baseline results/s2/baseline.json --full
+          out/bench.json --baseline results/s2/baseline.json
+          --baseline results/S6/bench-baseline.json --full
+
+      - name: Check G3 on the templater benchmarks
+        run: >-
+          uv run --frozen --project harness sqll-harness bench g3
+          out/bench.json
 
       - if: always()
         uses: actions/upload-artifact@v7

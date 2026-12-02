@@ -15,7 +15,9 @@
 # ci/matrix.d/<track>.json, and results/<track>/. The hot files of the Core
 # track are status/S3b.md, ci/matrix.d/core.json, and results/S3b/.
 # Exception: the S3 track is closed, and its fragment ci/matrix.d/S3.json
-# (the CI jobs of sqll) is a core path.
+# (the CI jobs of sqll) is a core path. Exception: the hot files of the
+# track release are status/R1.md, ci/matrix.d/release.json, and
+# results/R1/ (the name of its stone, R1).
 #
 # The ownership check uses the tracks.yml of the base of a pull request.
 # If the pull request changes this file, the check also uses the new file,
@@ -150,6 +152,32 @@ tracks:
       - corpus/**
       - harness/sqll_harness/corpus/**
       - harness/tests/test_s9_*.py
+
+  # R1 (first usable release: a released, installable sqll binary that the
+  # human owner can run on real SQL projects now, and a release process for
+  # each later version). It has the highest priority and does not wait for
+  # S5 (rule parity). The CLI code (crates/sqll_cli/src/**, track S7-sqll),
+  # sqll_lint and the harness adapters (core), and the runners of S6, S7-tests,
+  # and S9 stay with their tracks: this track changes them in cross-track
+  # pull requests (docs/decisions/r1-release.md).
+  release:
+    stones: [R1]
+    branches: [claude/release, claude/release-*]
+    paths:
+      - status/R1.md
+      - results/R1/**
+      - ci/matrix.d/release.json
+      - docs/decisions/r1-*.md
+      - docs/release.md
+      - scripts/release/**
+      - harness/tests/test_r1_*.py
+      # The sample projects of the release checks.
+      - release/**
+      - .github/workflows/release.yml
+      - .github/ISSUE_TEMPLATE/**
+      - install.sh
+      - README.md
+      - CHANGELOG.md
 
   # The later tracks. A track starts when each stone that its stone needs
   # is approved (STONES.md). The tracks S4 (parser parity), S5 (rule

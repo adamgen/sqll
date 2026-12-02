@@ -16,6 +16,10 @@
 //! setting, an option, or an input that sqll does not support yet gives
 //! "unsupported: <item>" and exit code 2 (fail closed), never a silent
 //! skip.
+//!
+//! The strict option ([`strict`]): `--strict` or `SQLL_STRICT=1` on each
+//! command of this crate. In this version, the default mode is also fail
+//! closed, so the output is the same in the two modes.
 
 pub mod args;
 pub mod color;
@@ -23,6 +27,7 @@ pub mod info;
 pub mod lint;
 pub mod parse;
 pub mod pyfmt;
+pub mod strict;
 pub mod text;
 pub mod tty;
 

@@ -200,7 +200,11 @@ def test_ci_matrix_fragments_are_of_tracks():
 
 
 def _s1_entries():
-    return [e for e in matrix.load(MATRIX_DIR) if e["suite"] not in matrix.S7_SUITES]
+    return [
+        e
+        for e in matrix.load(MATRIX_DIR)
+        if e["suite"] not in matrix.S7_SUITES + matrix.S6_SUITES
+    ]
 
 
 def _s7_entries():
@@ -231,6 +235,43 @@ def test_the_ci_matrix_knows_the_s7_suites():
     assert not set(matrix.S7_SUITES) & set(SUITES)
 
 
+def test_the_ci_matrix_knows_the_s6_suites():
+    # S6 (templater parity: sqll passes 100% of the placeholder and Python
+    # format-string templater fixtures that do not need a Python runtime).
+    # ci/matrix.py runs before the harness is installed, so it has its own copy.
+    from sqll_harness.s6 import scope as s6_scope
+
+    assert matrix.S6_SUITES == tuple(s6_scope.SUITES)
+    assert not set(matrix.S6_SUITES) & (set(SUITES) | set(matrix.S7_SUITES))
+
+
+def test_the_s6_matrix_is_apart_from_the_other_matrices(tmp_path, capsys):
+    folder = tmp_path / "matrix.d"
+    _fragment(folder, "a.json", [{"suite": "s", "tool": "a", "shards": 2}])
+    _fragment(folder, "b.json", [{"suite": "s7_cli", "tool": "a", "shards": 1}])
+    _fragment(folder, "c.json", [{"suite": "s6_python", "tool": "a", "shards": 1}])
+    for argv, want in (
+        ([], ["s-a-1-of-2", "s-a-2-of-2"]),
+        (["--s7"], ["s7_cli-a-1-of-1"]),
+        (["--s6"], ["s6_python-a-1-of-1"]),
+        ([str(folder), "--s6"], ["s6_python-a-1-of-1"]),
+    ):
+        args = argv if str(folder) in argv else [*argv, str(folder)]
+        assert matrix.main(args) == 0
+        names = [e["name"] for e in json.loads(capsys.readouterr().out)["include"]]
+        assert names == want, argv
+    assert merge.load_expected(folder) == [("s", "a", 2)]
+    assert merge.load_expected(folder, s7=True) == [("s7_cli", "a", 1)]
+    assert merge.load_expected(folder, s6=True) == [("s6_python", "a", 1)]
+    with pytest.raises(merge.MergeError, match="together"):
+        merge.load_expected(folder, s7=True, s6=True)
+    with pytest.raises(ValueError, match="together"):
+        matrix.expand(matrix.load(folder), s7=True, s6=True)
+    # An S6 entry has 1 shard.
+    with pytest.raises(ValueError, match="an S6 suite must have 1 shard"):
+        matrix.expand([{"suite": "s6_python", "tool": "sqll", "shards": 2}], s6=True)
+
+
 def test_the_s7_matrix_is_apart_from_the_test_matrix(tmp_path, capsys):
     folder = tmp_path / "matrix.d"
     _fragment(folder, "a.json", [{"suite": "s", "tool": "a", "shards": 2}])
@@ -256,7 +297,16 @@ def test_the_s7_matrix_is_apart_from_the_test_matrix(tmp_path, capsys):
 
 
 @pytest.mark.parametrize(
-    "argv", [["--s8"], ["--s7", "--s7"], ["a", "b"], ["--s7", "a", "b"], ["a", "-x"]]
+    "argv",
+    [
+        ["--s8"],
+        ["--s7", "--s7"],
+        ["--s7", "--s6"],
+        ["--s6", "--s6"],
+        ["a", "b"],
+        ["--s7", "a", "b"],
+        ["a", "-x"],
+    ],
 )
 def test_the_matrix_refuses_bad_arguments(argv, capsys):
     # A wrong command must not print a matrix.
@@ -544,8 +594,8 @@ def test_main_writes_the_output(tmp_path, monkeypatch, capsys):
     assert "not known (git failed)" in text
     assert "Result: full run" in text
     assert (
-        "the dialect oracles, the S7 jobs, the smoke benchmark, and the corpus"
-        " smoke run." in text
+        "the dialect oracles, the S7 jobs, the S6 jobs, the smoke benchmark, and"
+        " the corpus smoke run." in text
     )
 
 

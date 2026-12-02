@@ -12,7 +12,9 @@ CPUs); PR #12 has the commands and the output.
 | `<parse\|lint\|fix>/<dialect>/<small\|medium\|large>` | the command on the built input |
 
 `<dialect>`: each of the 28 dialect folders of the pinned fixtures (280
-benchmarks for each tool). Reason: STONES.md asks for 3 sizes of each
+benchmarks for each tool). The templater benchmarks (117 for each tool)
+have a templater group in place of the dialect: see "Templater
+benchmarks". Reason: STONES.md asks for 3 sizes of each
 command for each dialect; start time does not depend on the input size.
 `start` includes the config and dialect load, because a user feels it
 (G3.1).
@@ -212,6 +214,17 @@ built sqll (`scripts/build-sqll`: cargo gets the crates); then the run
 had no network (`CARGO_NET_OFFLINE=true`, the same cargo registry). The
 run of S3 T20 used the same image and method on a fresh clone of main.
 
+The templater benchmarks have their own baseline,
+`results/S6/bench-baseline.json` ("Templater benchmarks"). A check gives
+each baseline (`--baseline` repeats). Each baseline is a full run of all
+tools on one family of the definitions: the dialects, or the templater
+groups. The baselines must have the same sqlfluff ref and tool records, and
+no group in 2 of them. `scripts/bench --profile full --family dialects` and
+`scripts/bench --profile full --family templaters` are the runs of the 2
+families. A run with no `--family` and no `--dialect` has the 2 families in
+one report, so it is not a baseline. A new tool version needs a new run of
+each baseline.
+
 ## Add a tool
 
 The definitions have no tool entry; they store the reference data of the
@@ -219,7 +232,8 @@ pinned sqlfluff. A tool is a benchmark adapter (`BenchAdapter`: config
 file, command lines, env, and the readers of its tree and lint output) and
 a registry entry (`sqll_harness/bench/registry.py`). The validity checks
 are the same for each tool. Proof: through the registry, a test-double tool
-runs all 280 benchmarks, valid, and the definitions do not change.
+runs all 280 dialect benchmarks and the 117 templater benchmarks
+("Templater benchmarks"), valid, and the definitions do not change.
 
 sqll (S3 T13, `bench/sqll.py`) joined with no change to the definitions.
 It has the commands of the sqlfluff adapter (S3b C14). `lint` and `fix`
@@ -229,18 +243,21 @@ The settings select all rules (`rules = all`) and sqll has 3 until S5, so
 `lint` and `fix` are `unsupported: rule ...` with no run
 (`unsupported_command`); the baseline statuses do not change. Thus G3.4
 and G3.5 for lint and fix, and the G3.5 total, are for later stones. sqll
-has the settings of all tools. A fake sqll binary runs all 280 benchmarks
-through the registry (`tests/test_sqll_bench.py`).
+has the settings of all tools. A fake sqll binary runs all 280 dialect
+benchmarks through the registry, and each of the 117 templater benchmarks
+is `unsupported` with no run (`tests/test_sqll_bench.py`).
 
 ## CI and slowdowns
 
 - Pull request (not documents only): the smoke profile (`start` and
   `small`, the validity run and 1 timed run; a valid result needs stats).
-  Its stable data ("Noise control") must be equal to the baseline
-  ("Baseline").
+  Its stable data ("Noise control") must be equal to the baselines
+  ("Baseline"). Then the G3 check of the templater benchmarks
+  ("Templater benchmarks").
 - Push to main and `workflow_dispatch`: the full profile, sharded by
-  dialect. The merged report goes to an artifact. Its stable data must be
-  equal to the baseline, with each result of it.
+  dialect and templater group. The merged report goes to an artifact. Its
+  stable data must be equal to the baselines, with each result of them.
+  Then the G3 check of the templater benchmarks.
 - `scripts/verify` runs the smoke profile; the drift test covers the new
   CI steps. `scripts/verify --full-bench` also runs the full profile (one
   report, no shards) and its baseline check.
@@ -347,3 +364,112 @@ main, a null change; 4 CPUs): 17 min. The 2 builds take 3 min each, and
 the session takes 9 min. The result: 0 of 112 benchmarks slower, HEAD
 faster than sqruff on 108 of 108 pairs and than sqlfluff on 112 of 112
 pairs. sqruff has no `soql` dialect, so 4 benchmarks have no sqruff pair.
+
+## Templater benchmarks
+
+T10 (goal of the task: each templater benchmark measures sqlfluff, sqruff,
+and sqll on the same input; sqll is faster than sqlfluff on each and not
+slower than sqruff on any, and a slower benchmark has its reason) of S6
+(templater parity: sqll passes 100% of the placeholder and Python
+format-string templater fixtures that do not need a Python runtime).
+Code: `sqll_harness/bench/templaters.py` and `gate.py`.
+
+**Groups.** `tsql+placeholder-<param_style>` for each of the 12
+`param_style` values of sqlfluff 4.4.0 (`KNOWN_STYLES`: `colon`,
+`colon_optional_quotes`, `colon_nospaces`, `numeric_colon`, `pyformat`,
+`dollar`, `dollar_surround`, `flyway_var`, `question_mark`,
+`numeric_dollar`, `percent`, `ampersand`; sqruff 0.41.0 has each of them,
+`test_sqruff_has_each_style`), and `tsql+python`. A group has `parse`,
+`lint`, and `fix` of `small`, `medium`, and `large` (9 benchmarks), and no
+`start`. The group is in the `dialect` field of a benchmark: the shards,
+the scope, and `--dialect` use it as a dialect. The definitions keep the
+117 templater benchmarks in `templater_benchmarks`, not in `benchmarks`
+(the 280 dialect benchmarks), and their 39 inputs in `templated`, not in
+`inputs` (the 85 inputs of the dialect benchmarks). Thus a script that
+reads `benchmarks` or `inputs` gets the dialects only, for example the
+tree checks of the `build` job (`scripts/s3/tree_guard.py`,
+`scripts/s3b/tree_check.py`: the 84 parse inputs). `reference` has an
+entry for each input of the 2 families. `sqll-harness bench run` with no
+`--dialect` and no `--family` runs each dialect and each group, and
+`--family dialects` or `--family templaters` runs the groups of one family
+("Baseline"); `plan()` with no dialect gives the dialects only, so the
+speed checks of a change (`scripts/speed-check`, "Speed check of a
+change") do not change.
+
+**Inputs.** Source: the S2 inputs of tsql, made at run time from the tsql
+fixtures (`test/fixtures/dialects/tsql/`, the `.sql` files and their
+`.yml` parse trees) of sqlfluff 4.4.0 (commit `0348222a`, MIT). The
+definitions give the source, the version, and the license (`source`, and
+`sqlfluff_ref` for the commit), as THIRD_PARTY.md does. No fixture file
+changes. Reasons for tsql: of the 28 dialects, only tsql, teradata, and
+impala have inputs with no text that a `param_style` regex matches, and
+of these 3, sqruff is valid on the most S2 benchmarks of tsql (9 of 10:
+all but `fix/tsql/large`, a panic; teradata 8, impala 6). Each literal
+leaf of the fixture tree (`numeric_literal`, `integer_literal`, `quoted_literal`)
+becomes a placeholder if:
+
+- its text is the same after each value conversion of the tools: a
+  number of digits (with one optional decimal part), or a quoted text of
+  printable ASCII with no `'"#;%{}\`, no space at the start or end; and
+  `str(ast.literal_eval(text))` is the text, or `literal_eval` refuses it;
+- the character before and after it is white space, one of `(),;=<>+-*/`,
+  or the start or end of the file.
+
+Placeholder `i` (from 1) is `:p<i>`, `%(p<i>)s`, `$p<i>`, `?`, `$<i>`, and
+so on (`FORMS`); in the python group it is `{p<i>}` (`'{p<i>}'` in a
+quoted literal), and each other brace is doubled. The settings give each
+placeholder the text that it replaced. Thus the templated text is the
+tsql input, byte for byte: the builder checks this with the replacement
+of sqlfluff (the `KNOWN_STYLES` regex, or `str.format` with the values of
+`literal_eval`), and stops if a regex finds other text. Placeholders:
+10 (`small`), 36 (`medium`), 99 (`large`). The definitions store, for each
+templater input, its record (`bytes`, `lines`, `sha256`), its base input,
+the placeholder count, and the sha256 of its settings (`templated`);
+`bench inputs` writes the settings next to the input
+(`<input>.settings.json`). A changed settings file gives `error`.
+
+**Settings and validity.** Each tool gets the settings of "Settings", with
+`core.templater` and the templater section of the input (sqruff: its
+`[sqruff:templater:...]` sections). The `parse` check compares the leaves
+of the tree with the templated text, not the source. The `lint` and `fix`
+checks are those of "Validity", with the sqlfluff reference of the
+templater input (`bench reference`). `test_bench_templaters.py` checks
+that each tool gets the same input and settings.
+
+**sqll.** Until sqll has a templater, it fails closed on the settings. The
+adapter runs `sqll parse` on `SELECT 1` with the settings of the benchmark
+(a probe, not timed). If sqll fails closed, each command is `unsupported:
+templater <name> (<S6 tasks>): <item of sqll>`, with no run and no time.
+The S6 tasks that remove it: T6 (sqll passes the 26 placeholder cases)
+for the placeholder groups, and T8 (sqll passes the 24 black-box python
+nodes that give a templated file) for the python group; `lint` and `fix`
+also name T13 (lint and fix use the templater of the config). When sqll
+has the templater, the benchmarks run with no harness change; the status
+change fails the baseline check until a new templater baseline is
+recorded. `lint` and `fix` also need each rule of the settings ("Add a
+tool").
+
+**G3 check.** `sqll-harness bench g3 REPORT [--reasons FILE]` (CI:
+`bench-smoke` and `bench-merge`). For each templater benchmark where sqll
+is not `unsupported`: sqll must be `valid`; its median wall time must be
+less than that of sqlfluff (G3.4); and it must not be slower than sqruff
+by more than the noise limit of "Slowdowns" (G3.5), unless
+`results/S6/bench-slower.txt` gives a reason for the benchmark (G3.6). A
+comparison with a tool that is not `valid` is skipped. The limit of a
+comparison where a result has fewer than 3 timed runs (the smoke profile
+has 1) is at least 1.18: sqll fails if its time is more than 2.18 times
+that of sqruff. This is the largest ratio that 2 smoke runs of the same
+tools gave ("Slowdowns"); the full run on main uses the limit of
+"Slowdowns" with no change. Reason: a check in CI must not fail from the
+noise of 1 run on a shared runner ("Noise control"). It fails if the
+report has no templater result of sqll, if the file has a reason for a
+benchmark that is not a templater benchmark, or if the file has a reason
+for a benchmark of the report that sqll does not run with a `valid`
+result (it has no sqll time, so the reason is false). A reason for a
+benchmark where sqll is not slower in the report gives a note. Exit code
+1 on a failure, 2 if a file cannot be read or the reasons file is not
+valid.
+
+**Baseline.** `results/S6/bench-baseline.json`: a controlled run of the
+117 templater benchmarks of the 4 tools (`status/S6.md` has the facts of
+the run and the tables).

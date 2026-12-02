@@ -33,13 +33,20 @@ the CLI run gives the same error first, and a simple-API parse with a config
 to "parse -f json -", if the parse tree of the CLI run is the tree of the
 call. Each other config call is an error.
 
-A node of the class python-internal must pass and have no traced CLI or
-simple-API call; a Linter or test helper call is allowed only in a mock or
-spy node (decision 3), and with the tool sqlfluff the node can skip with no
-Rust parser (T8). The oracle fails closed (an error, not a status) on a
-process that it cannot trace, on an untraced call, on a call or a node
-outside the requested nodes, on a node that the report has and the trace
-does not, and on an input that it cannot map to a case.
+T20 (trace oracle and case runner, extension 5) maps a sqlfluff command that a
+node runs without CliRunner.invoke (Command.main) to the CLI case of its argv,
+with its exit code and the files of its temporary folder (no stdout or
+stderr), and a get_config call that returns to "lint [options] -", if each
+get_config call of the CLI run of the trace gives the same config. Each other
+command or get_config call is an error.
+
+A node of the class python-internal must pass and have no traced CLI,
+simple-API, command, or get_config call; a Linter or test helper call is
+allowed only in a mock or spy node (decision 3), and with the tool sqlfluff
+the node can skip with no Rust parser (T8). The oracle fails closed (an
+error, not a status) on a process that it cannot trace, on an untraced call,
+on a call or a node outside the requested nodes, on a node that the report
+has and the trace does not, and on an input that it cannot map to a case.
 """
 
 import json
@@ -318,7 +325,7 @@ def _cli_outputs(out: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _cli(call: dict[str, Any]) -> list[Mapped]:
+def _cli(call: dict[str, Any], what: str = "CLI call", outputs=_cli_outputs):
     """A CLI call. In the sqlfluff root it is a cwd: sqlfluff case. With a
     temporary folder of the node (in an argument or as the working folder)
     it is a cwd: tmp case with the files of the folder."""
@@ -359,7 +366,39 @@ def _cli(call: dict[str, Any]) -> list[Mapped]:
             raise OracleError(f"a CLI call in the folder {cwd} with a temporary folder")
         mapped["cwd"] = "tmp"
         mapped["files"] = dict(tmp["files"])
-    return [_mapped("CLI call", call, mapped, _cli_outputs)]
+    return [_mapped(what, call, mapped, outputs)]
+
+
+def _command_outputs(out: dict[str, Any]) -> dict[str, Any]:
+    """The outputs of a command call (T20): the exit code of its SystemExit,
+    the files of its temporary folder, and an exception. The command wrote
+    to the streams of the node, which the trace does not read: the case has
+    no stdout and no stderr (a check of them is an error)."""
+    if out.get("returned"):
+        raise OracleError(
+            "the command returned with no SystemExit; the map knows only a"
+            " command that exits, as the binary does"
+        )
+    return {
+        "exit_code": out["exit_code"],
+        "stdout": None,
+        "stderr": None,
+        "records": None,
+        "files": out.get("files"),
+        "exception": out.get("exception"),
+    }
+
+
+def _command(call: dict[str, Any]) -> list[Mapped]:
+    """A sqlfluff command that a node runs without CliRunner.invoke (T20:
+    Command.main, for example lint([...]) or fix([...])) as the CLI case of
+    its argv, with the rules of a CLI call (_cli). The trace marks each input
+    that the case cannot give (unsupported): no args, other arguments of
+    Command.main, the argument "-" (the stdin of the node), the environment
+    variable NO_COLOR, and a unittest.mock patch of the node."""
+    if call["inputs"].get("stdin") is not None:
+        raise OracleError("a command call with a stdin")
+    return _cli(call, "command call", _command_outputs)
 
 
 CWD_OUTPUTS = ("exit_code", "stdout", "stderr", "files", "exception")
@@ -931,6 +970,137 @@ def _error(call: dict[str, Any]) -> list[Mapped | OracleError]:
     return [Mapped("error call", mapped, outputs)]
 
 
+# The lint options of the arguments of a get_config call (T20;
+# scripts/s7-tests/trace-nodes has the same table): a flag for a bool value,
+# an option with a text value, "-v" for each level of verbose.
+GET_CONFIG_FLAGS = {"nocolor": {True: "--nocolor", False: "--color"}}
+GET_CONFIG_TEXTS = {
+    "dialect": "--dialect",
+    "templater": "--templater",
+    "rules": "--rules",
+    "exclude_rules": "--exclude-rules",
+}
+
+
+def get_config_argv(inputs: dict[str, Any]) -> list[str]:
+    """The argv of the case of a get_config call: "lint [options] -". Each
+    CLI command loads its config with get_config and require_dialect=False.
+    OracleError for an argument that no option gives."""
+    options: list[str] = []
+    extra = inputs["extra_config_path"]
+    if extra is not None:
+        if not isinstance(extra, str) or extra.startswith(TMP_MARK):
+            raise OracleError(f"get_config extra_config_path={extra!r}")
+        options += ["--config", extra]
+    ignore = inputs["ignore_local_config"]
+    if ignore is True:
+        options.append("--ignore-local-config")
+    elif ignore is not False:
+        raise OracleError(f"get_config ignore_local_config={ignore!r}")
+    kwargs = inputs["kwargs"]
+    if kwargs.get("require_dialect", True) is not False:
+        raise OracleError(
+            "get_config with require_dialect=True: each CLI command loads its"
+            " config with require_dialect=False"
+        )
+    for key, value in kwargs.items():
+        if key == "require_dialect" or value is None:
+            continue
+        if key in GET_CONFIG_FLAGS and type(value) is bool:
+            options.append(GET_CONFIG_FLAGS[key][value])
+        elif key == "verbose" and type(value) is int and value > 0:
+            options.append("-" + "v" * value)
+        elif key in GET_CONFIG_TEXTS and isinstance(value, str) and value:
+            options += [GET_CONFIG_TEXTS[key], value]
+        else:
+            raise OracleError(
+                f"the get_config argument {key}={value!r}: no lint option of the"
+                " map gives it"
+            )
+    return ["lint", *options, "-"]
+
+
+def _config_text(config: Any) -> str:
+    """A config as a text with its keys in order. 2 configs are the same only
+    if their texts are the same: thus True is not 1, and 1 is not 1.0 (in
+    Python they are equal)."""
+    return json.dumps(config, sort_keys=True)
+
+
+def _config_differences(got: dict[str, Any], want: dict[str, Any]) -> list[str]:
+    """The keys (joined with ":") whose values are different (_config_text).
+    The list can be empty for 2 configs that are not the same (2 keys with
+    ":" that give the same joined key)."""
+
+    def leaves(value: Any, prefix: str = "") -> dict[str, str]:
+        if isinstance(value, dict) and value:
+            out: dict[str, str] = {}
+            for key, item in value.items():
+                out.update(leaves(item, f"{prefix}{key}:"))
+            return out
+        return {prefix.rstrip(":"): _config_text(value)}
+
+    left, right = leaves(got), leaves(want)
+    return sorted(k for k in set(left) | set(right) if left.get(k) != right.get(k))
+
+
+def _config(call: dict[str, Any]) -> list[Mapped]:
+    """A get_config call of a node (T20) as the CLI case "lint [options] -"
+    with an empty stdin in the sqlfluff root (get_config_argv). The trace ran
+    that case in process (cli) and recorded the config of each get_config
+    call of the run; the map holds only if the call returned, the run has a
+    get_config call, and each config of the run is the config that the call
+    returned (the values, the overrides, extra_config_path, and
+    ignore_local_config). The outputs of the case are those of that run."""
+    inputs = call["inputs"]
+    if "raised" in call:
+        raise OracleError(
+            f"the get_config call raised {call['raised']}; the map knows only a"
+            " call that returns"
+        )
+    if inputs["cwd"] != ROOT_MARK:
+        raise OracleError(f"a get_config call in the folder {inputs['cwd']}")
+    argv = get_config_argv(inputs)
+    if "outputs" not in call:
+        reason = call.get("outputs_error", "the trace has no config of the call")
+        raise OracleError(f"the trace could not read the config of the call: {reason}")
+    proof = call.get("cli")
+    if proof is None:
+        reason = inputs.get("no_cli_input", "the trace has no CLI run")
+        raise OracleError(f"the get_config call: {reason}")
+    if "error" in proof:
+        raise OracleError(f"the CLI run of the get_config call: {proof['error']}")
+    if proof["argv"] != argv or proof["stdin"] != "":
+        raise OracleError(
+            f"the trace ran {proof['argv']} with the stdin {proof['stdin']!r}, not"
+            f" the case {argv} of the map with an empty stdin"
+        )
+    if proof.get("exception"):
+        raise OracleError(
+            f"the CLI run of the get_config call raised {proof['exception']}"
+        )
+    configs = proof.get("configs") or []
+    if not configs:
+        raise OracleError("the CLI run of the get_config call has no get_config call")
+    for i, config in enumerate(configs):
+        if _config_text(config) != _config_text(call["outputs"]):
+            different = _config_differences(config, call["outputs"])
+            raise OracleError(
+                f"get_config call {i} of the CLI run gives another config than the"
+                f" call of the node: the keys {different[:10]} are different"
+            )
+    mapped = {"run": "cli", "argv": argv, "stdin": "", "cwd": "sqlfluff", "files": {}}
+    outputs = {
+        "exit_code": proof["exit_code"],
+        "stdout": proof["stdout"],
+        "stderr": proof["stderr"],
+        "records": None,
+        "files": None,
+        "exception": None,
+    }
+    return [Mapped("get_config call", mapped, outputs)]
+
+
 # The reads of the result of a fix run with other violations than a lint run
 # that the map allows (T22): fix_string, which gives the fixed SQL of the fix
 # case. Each other read (for example violations, check_tuples, or
@@ -1000,6 +1170,10 @@ def map_call(call: dict[str, Any]) -> list[Mapped | OracleError]:
         return _helper(call)
     if kind == "error":
         return _error(call)
+    if kind == "command":
+        return _command(call)
+    if kind == "config":
+        return _config(call)
     raise OracleError(f"a traced call of the unknown kind {kind!r}")
 
 
@@ -1256,6 +1430,12 @@ def check_node(
     return result
 
 
+# The kinds of the traced calls that run the CLI or the simple API: a
+# python-internal node must have none (T20 adds the command and get_config
+# calls of a node).
+CLI_KINDS = ("cli", "api", "command", "config")
+
+
 def check_internal(
     node_id: str, data: dict[str, Any] | None, tool: str = "sqlfluff"
 ) -> dict[str, Any]:
@@ -1274,13 +1454,13 @@ def check_internal(
     calls: dict[str, int] = {}
     for call in data["calls"]:
         calls[call["kind"]] = calls.get(call["kind"], 0) + 1
-    for kind in ("cli", "api"):
+    for kind in CLI_KINDS:
         if calls.get(kind):
             errors.append(
                 f"class {INTERNAL}, but the trace has {calls[kind]} {kind} calls"
             )
     mocks = data.get("mocks", [])
-    for kind in sorted(set(calls) - {"cli", "api", "error"}):
+    for kind in sorted(set(calls) - {*CLI_KINDS, "error"}):
         if not mocks:
             errors.append(
                 f"class {INTERNAL}, but the trace has {calls[kind]} {kind} calls"

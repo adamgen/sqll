@@ -207,11 +207,23 @@ class Adapter(ABC):
         """
 
 
+# The strict mode of sqll (R1 T2; docs/decisions/r1-release.md, item 1):
+# sqll fails closed on each rule, file, or setting that it does not support
+# yet. isolated_env is the one place where the harness sets it, for each run
+# of sqll: the S1 suites, the benchmarks, the S9 corpus runs, the S5 speed
+# script, and the S6 and S7 case runners. Thus a run of sqll by the harness
+# never gets the default (lenient) mode, and a skip is never a pass.
+# sqlfluff and sqruff do not read the variable.
+# harness/tests/test_r1_strict.py checks each of these runs.
+STRICT_ENV = {"SQLL_STRICT": "1"}
+
+
 def isolated_env(home: Path) -> dict[str, str]:
     """Return an environment that does not leak user config into a tool.
 
     The tool must not write bytecode files: a jinja library_path imports
     Python modules from the fixture folders in the sqlfluff submodule.
+    sqll gets its strict mode (STRICT_ENV).
     """
     env = {
         k: v
@@ -221,6 +233,7 @@ def isolated_env(home: Path) -> dict[str, str]:
     env["HOME"] = str(home)
     env["XDG_CONFIG_HOME"] = str(home)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env.update(STRICT_ENV)
     return env
 
 

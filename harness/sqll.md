@@ -17,7 +17,7 @@ license text, the version, and the dispatch.
 | `sqll --version` | `sqll, version <crate version>+tables.<sha256 of crates/sqll_dialects/generated.json>` |
 | `sqll --license` | The sqll license (MIT) and the notices of the code in the binary (THIRD_PARTY.md, "sqll") |
 | `sqll version [--build]` | The version, or the build record (JSON): version, `tables_sha256`, `source_sha256`, `source_files` |
-| `sqll parse [-d D] [-t T] [--config F] [--ignore-local-config] [-f json] [-c] [-m] [--max-parse-depth N] [--timings] PATH` | The record of `sqlfluff parse -f json` |
+| `sqll parse [-d D] [-t T] [--config F] [--ignore-local-config] [-f json] [-c] [-m] [--max-parse-depth N] [--timings] [--strict] PATH` | The record of `sqlfluff parse -f json` |
 | `sqll lint [OPTIONS] [PATHS]...` | `sqlfluff lint`: formats `human`, `json`, `yaml`, `github-annotation`, `github-annotation-native`, `none` ("Lint and fix" below) |
 | `sqll fix [OPTIONS] [PATHS]...` | `sqlfluff fix`: in place, `--check`, `-f`, `-x`, stdin |
 | `sqll rules` | `sqlfluff rules`; a selected rule that sqll does not have fails closed |
@@ -165,9 +165,9 @@ Options: `-d`, `-t`, `-r/--rules`, `-e/--exclude-rules`, `--config`,
 `--ignore-local-config`, `--encoding`, `-i/--ignore`, `--disable-noqa`,
 `--disable-noqa-except`, `-n/--nocolor`, `--color`, `-q`, `-p` (1 only),
 `--disable-progress-bar` (no effect), `--warn-unused-ignores`,
-`--disregard-sqlfluffignores`; lint: `-f`, `--write-output`,
-`--annotation-level`, `--nofail`; fix: `-f/--force`, `--check`,
-`-x/--fixed-suffix`.
+`--disregard-sqlfluffignores`, `--strict` (a sqll option; "Strict mode"
+below); lint: `-f`, `--write-output`, `--annotation-level`, `--nofail`;
+fix: `-f/--force`, `--check`, `-x/--fixed-suffix`.
 
 Fail closed (`unsupported`, exit code 2), never a silent skip:
 
@@ -217,6 +217,42 @@ for 3 and 3000 files (`results/S3b/C13-memory.json`). The `json` and
 `yaml` formats keep the output text of each file until the end, as
 sqlfluff keeps the records: 214 MiB for 3000 files with 131 MB of output
 (`stdout_bytes` of the record).
+
+## Strict mode
+
+R1 T2 (goal of the task: the strict option exists, the strict mode gives
+the output of main byte for byte, and each harness run of sqll uses it; the
+harness results and `known_failures/sqll.txt` do not change) of R1 (first
+usable release: a released, installable sqll binary that the human owner
+can run on real SQL projects now, and a release process for each later
+version). Design record: `docs/decisions/r1-release.md`, item 1.
+
+- `--strict` on `parse`, `lint`, `fix`, `rules`, and `dialects`, or the
+  environment variable `SQLL_STRICT=1`, gives the strict mode: the
+  fail-closed behavior of "Lint and fix" above. `SQLL_STRICT` not set,
+  empty, or `0` gives the default mode. Each other value gives exit code 2
+  and `Error: SQLL_STRICT must be 1 or 0, not '<value>'.` (also with
+  `--strict`). `dialects` has no fail-closed point: the option has no
+  effect there.
+- Now the default mode is also fail closed: each command gives the same
+  stdout, stderr, exit code, and changed files in the two modes (tests
+  `the_strict_option_does_not_change_a_c13_scenario`,
+  `the_strict_option_does_not_change_a_fail_closed_point`, and
+  `the_strict_variable_has_only_the_values_1_and_0` of
+  `crates/sqll/tests/cli.rs`). The lenient default mode (R1 T3 and T4) will
+  skip a rule or a file with a message.
+- The harness sets `SQLL_STRICT=1` in one place: `isolated_env` of
+  `sqll_harness/adapters/base.py` (`STRICT_ENV`). Each run of sqll by the
+  harness gets its environment from it: the adapter (the S1 suites), the
+  tool check, the benchmarks (also the S5 speed script and the speed
+  check), the S9 corpus runner, and the case runner of S6 and S7. Thus a
+  skip of the lenient mode can never be a pass of the harness.
+  `harness/tests/test_r1_strict.py` runs each of these runners with a guard
+  binary that records the mode of each run, and lists each process start of
+  the harness and of the scripts of the runners with its environment.
+  sqlfluff and sqruff do not read the variable. The speed scripts give the
+  container no strict option: a base binary from before the option gets the
+  same environment, and ignores the variable.
 
 ## Adapter
 

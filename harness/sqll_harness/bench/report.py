@@ -17,7 +17,7 @@ from itertools import combinations
 from pathlib import Path
 
 from ..paths import OUT_DIR, REPO_ROOT
-from .definitions import COMMANDS
+from .definitions import COMMANDS, INPUT_FIELDS
 from .inputs import SIZES, START
 from .timer import (
     DIGITS,
@@ -59,7 +59,7 @@ TIMER = ("clock", "rusage", "overhead")
 OVERHEAD = ("argv", "samples", "stats")
 SCOPE = ("tools", "dialects", "commands", "sizes", "shard")
 TOOL = ("version", "settings")
-INPUT = ("bytes", "lines", "sha256")
+INPUT = INPUT_FIELDS
 RESULT = (
     "id",
     "command",

@@ -8,6 +8,13 @@ write_config writes the settings as the sqlfluff adapter does
 setting that sqll cannot do stops the run with exit code 2 ("unsupported:
 ..."), so a run never ignores a setting.
 
+A templater benchmark (S6 T10) runs only if sqll has its templater: a probe
+run of "sqll parse" with the settings of the benchmark on "SELECT 1" must
+not fail closed. Else each command is unsupported with the item of sqll and
+the S6 tasks that remove it (templaters.sqll_tasks), with no run.
+Thus the comparison starts with no harness change when sqll has the
+templater.
+
 lint and fix run only if sqll has each rule that the settings select (the
 rules of "sqll rules", S3b C14). The S2 settings select all rules ("rules =
 all"), and sqll does not have them all, so lint and fix are unsupported
@@ -28,12 +35,14 @@ this.
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
 from ..adapters.base import EmptyHome, Unsupported, isolated_env
 from ..adapters.sqlfluff import CONFIG_NAME, sqlfluff_toml
-from ..adapters.sqll import SqllAdapter, base_binary_path
+from ..adapters.sqll import UNSUPPORTED_PREFIX, SqllAdapter, base_binary_path
+from . import templaters
 from .adapter import FIX, LINT, PARSE, BenchAdapter
 from .inputs import START
 from .tools import SqlfluffBench, parse_record
@@ -114,13 +123,56 @@ class SqllBench(BenchAdapter):
     def __init__(self, binary: Path | None = None) -> None:
         super().__init__()
         self.s1 = SqllAdapter(binary)
+        self._templater_items: dict[str, str | None] = {}
 
     def version(self) -> str:
         return self.s1.version()
 
+    def unsupported_templater(self, command: str, config: dict[str, Any]) -> str | None:
+        """Return the item if sqll fails closed on the templater settings of
+        config (a probe run of "sqll parse" on "SELECT 1"), else None. The
+        item has the S6 tasks that remove it for this command. The raw
+        templater needs no probe."""
+        name = str(config.get("core", {}).get("templater", "raw"))
+        if name == "raw":
+            return None
+        key = json.dumps(config, sort_keys=True)
+        if key not in self._templater_items:
+            self._templater_items[key] = self._probe(config)
+        item = self._templater_items[key]
+        if item is None:
+            return None
+        tasks = templaters.sqll_tasks(name, command)
+        return f"templater {name} ({tasks}): {item}" if tasks else item
+
+    def _probe(self, config: dict[str, Any]) -> str | None:
+        with tempfile.TemporaryDirectory(prefix="sqll-bench-probe-") as tmp:
+            folder = Path(tmp)
+            try:
+                config_file = self.write_config(config, folder / "config")
+            except Unsupported as exc:
+                return exc.item
+            (folder / "probe.sql").write_text("SELECT 1\n", encoding="utf8")
+            proc = subprocess.run(
+                self.argv(PARSE, config_file, "probe.sql"),
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                env=self.env(),
+                timeout=60,
+                check=False,
+            )
+        for line in proc.stderr.splitlines():
+            if proc.returncode == 2 and line.startswith(UNSUPPORTED_PREFIX):
+                return line[len(UNSUPPORTED_PREFIX) :].strip()
+        return None
+
     def unsupported_command(self, command: str, config: dict[str, Any]) -> str | None:
         if command not in self.commands:
             return command
+        item = self.unsupported_templater(command, config)
+        if item is not None:
+            return item
         if command in (LINT, FIX):
             have, every = self.s1.rules()
             rules = selected_rules(config, every)

@@ -1,0 +1,41 @@
+# S7 black-box cases (docs/decisions/s7-tests-design.md, "Case format").
+# A derived work of the sqlfluff tests: copyright (c) 2018-2026 Alan
+# Cruickshank, MIT License.
+# T20 (trace oracle and case runner, extension 5; goal: the trace oracle maps
+# and proves the CLI calls of the CLI nodes that do not use CliRunner.invoke,
+# and fails closed on each other call) of S7 (CLI and config parity: the
+# sqlfluff CLI, config, and Python rule tests as black-box cases; sqll passes
+# 100% of the converted cases; cases that need the Jinja templater move to
+# the Jinja templater stone), proof node of the command map: the test runs
+# fix([...]) (Command.main, not CliRunner.invoke) in its temporary folder,
+# with no path (the command fixes the files of the working folder). The trace
+# records the exit code (SystemExit) and the files of the folder after the
+# call. The command writes to the streams of the node, which the trace does
+# not read: the case has no stdout or stderr check. The SQL does not parse
+# (no comma before "rule"), so fix does not change the file, and the exit
+# code is 1. The files check gives the content of testing.sql after the run
+# (the source assert compares it without its first and last white space; the
+# check is the exact text, thus a little stronger), and fails on each other
+# changed or new file.
+source:
+  project: sqlfluff
+  version: 4.4.0
+  commit: 0348222a3bcdb0226563f7349c5a39beb0641955
+  file: test/cli/formatters_test.py
+license: MIT
+nodes:
+  - node: "test/cli/formatters_test.py::test__cli__fix_no_corrupt_file_contents[CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));-fix_args0-CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));]"
+    asserts:
+      L173:raises: ["fix:exit_code"]
+      L179: ["fix:files[testing.sql]"]
+    cases:
+      - name: fix
+        run: cli
+        argv: [fix, --force, --dialect, postgres, --disable-progress-bar, --nocolor]
+        cwd: tmp
+        files:
+          testing.sql: "CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));"
+        checks:
+          exit_code: 1
+          files:
+            testing.sql: "CREATE TABLE IF NOT EXISTS vuln.software_name_dictionary(id SERIAL PRIMARY KEYrule VARCHAR(30));"

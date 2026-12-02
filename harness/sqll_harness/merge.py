@@ -11,6 +11,7 @@ from pathlib import Path
 from . import known_failures, report
 from .cases import CaseResult
 from .known_failures import Outcome
+from .s6.scope import SUITES as S6_SUITES
 from .s7_tests.suites import SUITES as S7_SUITES
 from .suites import SUITES, runs_for
 
@@ -35,15 +36,21 @@ def load(path: Path) -> dict:
         raise MergeError(f"{path}: cannot read the report: {exc}") from None
 
 
-def load_expected(path: Path, s7: bool = False) -> list[tuple[str, str, int]]:
+def load_expected(
+    path: Path, s7: bool = False, s6: bool = False
+) -> list[tuple[str, str, int]]:
     """Read a JSON list of {"suite", "tool", "shards"} objects.
 
     If path is a folder (ci/matrix.d), read each *.json file in it, in the
     order of the file names, as ci/matrix.py does. A suite and tool in two
-    entries is an error. Return the entries of the S1 suites, or with s7 the
-    entries of the S7 suites (sqll_harness.s7_tests.suites): the CI jobs of
-    the S7 suites run "sqll-harness s7 run", and "sqll-harness s7 merge"
-    merges their reports (ci/matrix.py --s7)."""
+    entries is an error. Return the entries of the S1 suites, with s7 the
+    entries of the S7 suites (sqll_harness.s7_tests.suites), or with s6 the
+    entries of the S6 suites (sqll_harness.s6.scope; S6: templater parity):
+    the CI jobs of the S7 and S6 suites run "sqll-harness s7 run", and
+    "sqll-harness s7 merge" merges their reports (ci/matrix.py --s7 and
+    --s6)."""
+    if s7 and s6:
+        raise MergeError("s7 and s6 cannot be used together")
     if path.is_dir():
         files = sorted(path.glob("*.json"))
         if not files:
@@ -56,7 +63,7 @@ def load_expected(path: Path, s7: bool = False) -> list[tuple[str, str, int]]:
             seen.add((suite, tool))
     else:
         out = _read_expected(path)
-    return [e for e in out if (e[0] in S7_SUITES) == s7]
+    return [e for e in out if (e[0] in S7_SUITES) == s7 and (e[0] in S6_SUITES) == s6]
 
 
 def _read_expected(path: Path) -> list[tuple[str, str, int]]:

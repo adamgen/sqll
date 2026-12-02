@@ -199,8 +199,26 @@ def test_a_changed_count_in_a_document_is_found():
     assert doc_counts(dropped) != flat(SCOPE["counts"])
 
 
+def templater_error_nodes() -> list[str]:
+    """The black-box python nodes that give a templater error: a case of
+    the node checks the TMP violation of lint. T15 (the TMP violation of a
+    templater error) of S6 has them; T8 (sqll passes the 24 black-box
+    python nodes that give a templated file) of S6 has the other nodes."""
+    return [
+        node.id
+        for node in load_s6_cases().nodes
+        if node.group == "python"
+        and any(
+            v.get("select") == {"code": "TMP"}
+            for case in node.cases
+            for v in case.checks.get("violations", [])
+        )
+    ]
+
+
 def prose(counts: dict, scope: dict) -> dict[str, list[tuple[str, str]]]:
     """The numbers in the prose of the documents, as (section, phrase)."""
+    errors = len(templater_error_nodes())
     suite = counts["templater_suite"]
     ph, py, rc = (
         counts["placeholder_nodes"],
@@ -243,7 +261,16 @@ def prose(counts: dict, scope: dict) -> dict[str, list[tuple[str, str]]]:
             ("Tasks", f"sqll passes the {ph['black_box']} placeholder cases"),
             ("Tasks", f"Rust unit tests of the {py['internal']} internal nodes"),
             ("Tasks", f"The {py['internal']} internal nodes pass"),
-            ("Tasks", f"sqll passes the {py['black_box']} black-box python cases"),
+            (
+                "Tasks",
+                f"sqll passes the {py['black_box'] - errors} black-box python nodes "
+                "that give a templated file",
+            ),
+            (
+                "Tasks",
+                f"sqll passes the {errors} black-box python nodes that give a "
+                "templater error",
+            ),
             ("Tasks", f"of the {rc['total']} rule fixture cases"),
             ("Parity now", f"All {suite['jinja']} are Jinja cases"),
             ("Known failures", f"Each of the {suite['total']} templater suite cases"),
@@ -368,16 +395,22 @@ def test_a_record_with_no_license_is_found():
 
 
 def test_harness_known_failures_of_the_templater_suite():
-    """The harness reads known_failures/sqll.txt now, not scope.json."""
+    """The harness reads known_failures/sqll.txt: the reason of the sqll
+    failure now, then the reason of this stone (T5 of S6)."""
     from sqll_harness import known_failures
 
     known = known_failures.load(REPO_ROOT / "known_failures", "sqll")
     reason = "unsupported: templater jinja"
     for case in SCOPE["templater_suite"]:
         assert known[case["id"]].startswith(reason), case["id"]
+        assert known[case["id"]].endswith(f"; {inventory.JINJA_REASON}"), case["id"]
     status = " ".join(section(STATUS_FILE.read_text("utf8"), "Known failures").split())
-    assert "The list that the harness reads now is `known_failures/sqll.txt`" in status
+    assert (
+        "The list that the harness reads for these cases is `known_failures/sqll.txt`"
+        in status
+    )
     assert f"starts with `{reason}`" in status
+    assert f"ends with `; {inventory.JINJA_REASON}`" in status
 
 
 def test_templater_suite_is_jinja_and_s11():
@@ -534,9 +567,9 @@ def test_s6_owns_its_paths():
 
 # Paths that a task changes (the design record, "Port", "Black-box form",
 # and "Speed"; the status file, column "Description"). Each task of the
-# tasks table has an entry, in the order of the tasks table. The paths of T1,
-# T2, and T3 are the paths of their pull requests. The file names of the tasks
-# after T3 are examples; their owners are the data that the test checks.
+# tasks table has an entry, in the order of the tasks table. The paths of T1
+# to T4 are the paths of their pull requests. The file names of the tasks
+# after T4 are examples; their owners are the data that the test checks.
 CASES = "harness/sqll_harness/s6/cases/core/templaters"
 TASK_PATHS = {
     "T1": [
@@ -587,32 +620,109 @@ TASK_PATHS = {
         "harness/tests/test_s6_scope.py",
         "status/S6.md",
     ],
-    "T4": [f"{CASES}/python_test.yml", "harness/tests/test_s6_cases.py"],
-    # CI jobs and the ruff lint step (core), the matrix fragment, the
-    # known-failure lists, and the results of this stone.
+    "T4": [
+        f"{CASES}/python_test.yml",
+        "harness/tests/test_s6_cases.py",
+        "harness/tests/test_s6_scope.py",
+        "status/S6.md",
+    ],
+    # The CI jobs, the matrix, the ruff lint step, the local verify, the
+    # merge of the S1 harness, and the S1 known failures (core); the
+    # commands s7 merge, summarize, and known-failures with --scope s6
+    # (track S7-tests); the matrix fragment, the known-failure lists, the
+    # results, the record script, and the tests of this stone.
     "T5": [
         ".github/workflows/ci.yml",
+        "ci/matrix.py",
+        "ci/changes.py",
+        "harness/sqll_harness/merge.py",
+        "harness/sqll_harness/verify.py",
+        "harness/tests/test_ci.py",
+        "harness/tests/test_verify.py",
+        "harness/README.md",
+        "known_failures/sqll.txt",
+        "scripts/verify",
+        "THIRD_PARTY.md",
+        "harness/sqll_harness/s7_tests/command.py",
+        "harness/sqll_harness/s7_tests/summary.py",
         "ci/matrix.d/S6.json",
+        "results/S6/known_failures/sqlfluff.txt",
+        "results/S6/known_failures/sqruff.txt",
         "results/S6/known_failures/sqll.txt",
+        "results/S6/report.json",
         "results/S6/summary.json",
+        "results/S6/oracle.json",
+        "results/S6/oracle-trace-sqlfluff.json",
+        "scripts/s6/record.py",
+        "docs/decisions/s6-templaters.md",
+        "harness/tests/test_s6_ci.py",
+        "harness/tests/test_s6_scope.py",
+        "status/S6.md",
     ],
-    # The benchmarks are paths of the track core (the design record, "Speed").
+    # The benchmarks are paths of the track core (the design record,
+    # "Speed"): the benchmark harness, its documents, its tests, the CI
+    # workflow, and the license record. The baseline, the reason list, the
+    # tables of the status file, and their test are paths of this stone.
     "T10": [
-        "harness/sqll_harness/bench/definitions.json",
-        "harness/sqll_harness/bench/inputs.py",
+        ".github/workflows/ci.yml",
+        "THIRD_PARTY.md",
+        "harness/README.md",
         "harness/bench.md",
+        "harness/sqll_harness/bench/adapter.py",
+        "harness/sqll_harness/bench/baseline.py",
+        "harness/sqll_harness/bench/definitions.json",
+        "harness/sqll_harness/bench/definitions.py",
+        "harness/sqll_harness/bench/gate.py",
+        "harness/sqll_harness/bench/inputs.py",
+        "harness/sqll_harness/bench/reference.py",
+        "harness/sqll_harness/bench/report.py",
+        "harness/sqll_harness/bench/run.py",
+        "harness/sqll_harness/bench/sqll.py",
+        "harness/sqll_harness/bench/templaters.py",
+        "harness/sqll_harness/cli.py",
+        "harness/sqll_harness/verify.py",
+        "harness/tests/fixtures/bench/tool.py",
+        "harness/tests/test_bench_adapters.py",
+        "harness/tests/test_bench_baseline.py",
+        "harness/tests/test_bench_inputs.py",
+        "harness/tests/test_bench_run.py",
+        "harness/tests/test_bench_templaters.py",
+        "harness/tests/test_sqll_bench.py",
+        "harness/tests/test_verify.py",
+        "scripts/s6/bench_tables.py",
+        "harness/tests/test_s6_bench.py",
+        "harness/tests/test_s6_ci.py",
+        "harness/tests/test_s6_scope.py",
+        "results/S6/bench-baseline.json",
+        "results/S6/bench-slower.txt",
+        "results/S6/known_failures/sqll.txt",
+        "status/S6.md",
     ],
     # The source positions of `sqll parse -f json -m` (track S7-sqll).
     "T9": ["crates/sqll_cli/src/parse/output.rs"],
+    # The placeholder templater, its port record and its new dependency
+    # (core), the templater setting of the config (core), and the templater
+    # of the parse command (track S7-sqll).
     "T6": [
         "crates/sqll_templater/src/placeholder.rs",
         "crates/sqll_templater/Cargo.toml",
         "crates/ported.json",
         "THIRD_PARTY.md",
+        "crates/sqll_config/src/parse.rs",
+        "crates/sqll_cli/src/parse/config.rs",
     ],
+    # The lint and fix commands with the templater of the config (track
+    # S7-sqll).
+    "T13": ["crates/sqll_cli/src/lint/file.rs"],
     "T7": [
         "crates/sqll_templater/src/python.rs",
         "crates/sqll_templater/tests/python_slicer.rs",
+        "crates/ported.json",
+        "THIRD_PARTY.md",
+    ],
+    # The Python values of a context (literal_eval, str, repr, ascii).
+    "T14": [
+        "crates/sqll_templater/src/python_value.rs",
         "crates/ported.json",
         "THIRD_PARTY.md",
     ],
@@ -620,6 +730,14 @@ TASK_PATHS = {
         "crates/sqll_templater/src/python_format.rs",
         "crates/ported.json",
         "THIRD_PARTY.md",
+    ],
+    # The TMP violation of a templater error: the error of the python
+    # templater, the lint command (track S7-sqll), and the lint error
+    # (core).
+    "T15": [
+        "crates/sqll_templater/src/python.rs",
+        "crates/sqll_cli/src/lint/file.rs",
+        "crates/sqll_lint/src/lib.rs",
     ],
     # The check of the templated text and the source slices of the 13 rule
     # fixture cases.
@@ -679,10 +797,15 @@ def cross_track_gaps(text: str, task_paths=None) -> list[str]:
     return found
 
 
-# The order of the plan (T2 of S6, 2026-11-17): the cases and the CI first,
-# then the benchmarks, the source positions of sqll, the port, the check of
-# the rule fixture cases, and the exit.
-PLAN = ["T1", "T2", "T3", "T4", "T5", "T10", "T9", "T6", "T7", "T8", "T12", "T11"]
+# The order of the plan (2026-11-30): the cases and the CI first, then the
+# benchmarks, the source positions of sqll, the port (each templater before
+# the task that uses it in lint and fix or in a later task), the check of
+# the rule fixture cases, and the exit. T13 (lint and fix use the templater
+# of the config), T14 (the Python values of a context), and T15 (the TMP
+# violation of a templater error) are the new tasks of this plan.
+DONE = ["T1", "T2", "T3", "T4", "T5"]
+OPEN = ["T10", "T9", "T6", "T13", "T7", "T14", "T8", "T15", "T12", "T11"]
+PLAN = DONE + OPEN
 
 
 def test_tasks_table_has_the_order_of_the_plan():
@@ -701,6 +824,45 @@ def test_tasks_table_has_the_order_of_the_plan():
     count = SCOPE["counts"]["rule_cases"]["total"]
     assert f"of the {count} rule fixture cases" in rows["T12"]
     assert "rule fixture cases" not in rows["T9"]
+    # The states: T1 to T5 are done, T10 is in review, the others wait.
+    states = {
+        task: row.strip().strip("|").split("|")[-1].strip()
+        for task, row in rows.items()
+    }
+    for task in DONE:
+        assert re.fullmatch(r"Done \(PR #\d+\)", states[task]), task
+    assert states["T5"] == "Done (PR #122)"
+    assert re.fullmatch(r"In review \(PR #\d+\)", states["T10"])
+    assert {states[t] for t in OPEN[1:]} == {"Not started"}
+    # The python nodes: T8 has the 24 nodes that give a templated file, and
+    # T15 has the 4 nodes that give a templater error.
+    python = SCOPE["counts"]["python_nodes"]["black_box"]
+    assert python == 28 and len(templater_error_nodes()) == 4
+    assert (
+        "sqll passes the 24 black-box python nodes that give a templated file"
+        in (rows["T8"])
+    )
+    assert "the 4 black-box python nodes that give a templater error" in rows["T15"]
+    assert "use the templater of the config" in rows["T13"]
+    assert "The Python values of a context" in rows["T14"]
+    # T6 also changes the config (core) and the parse command (S7-sqll).
+    assert table["T6"] == [
+        (
+            "core",
+            [
+                "crates/ported.json",
+                "THIRD_PARTY.md",
+                "crates/sqll_templater/Cargo.toml",
+                "crates/sqll_config/src/**",
+            ],
+        ),
+        ("S7-sqll", ["crates/sqll_cli/src/**"]),
+    ]
+    for path in (
+        "crates/sqll_config/src/parse.rs",
+        "crates/sqll_cli/src/parse/config.rs",
+    ):
+        assert path in TASK_PATHS["T6"] and (REPO_ROOT / path).is_file()
 
 
 def test_status_gives_the_other_tracks_of_each_task():
@@ -714,7 +876,7 @@ def test_a_missing_other_track_is_found():
     cells[3] = ""
     changed = text.replace(row, " | ".join(cells))
     assert changed != text
-    assert cross_track_gaps(changed) == ["T6: owners ['core'], named []"]
+    assert cross_track_gaps(changed) == ["T6: owners ['S7-sqll', 'core'], named []"]
     wrong = text.replace(
         "`crates/ported.json` and `THIRD_PARTY.md` |", "`status/S6.md` |"
     )
@@ -727,8 +889,8 @@ def test_each_task_has_its_paths():
     assert set(other_tracks(text)) == set(TASK_PATHS)
     no_t10 = {k: v for k, v in TASK_PATHS.items() if k != "T10"}
     assert cross_track_gaps(text, no_t10) == ["T10: no TASK_PATHS entry"]
-    extra = {**TASK_PATHS, "T13": ["status/S6.md"]}
-    assert cross_track_gaps(text, extra) == ["T13: not in the tasks table"]
+    extra = {**TASK_PATHS, "T16": ["status/S6.md"]}
+    assert cross_track_gaps(text, extra) == ["T16: not in the tasks table"]
     # A task that names an other track, with only paths of this stone.
     t2_own = {**TASK_PATHS, "T2": ["harness/sqll_harness/s6/scope.py"]}
     assert cross_track_gaps(text, t2_own) == [
