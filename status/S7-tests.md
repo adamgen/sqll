@@ -2127,6 +2127,28 @@ and no recorded result changes.
   the 3 refused calls, with sqlfluff and with `sqlfluff[rs]`. The test also
   checks that each changed process record gives 1 error, and that the error
   is of the node with the pool.
+- Proof at `6048026` (the commit of the 2 test changes; this machine,
+  machine lock, 2026-12-08, a clean worktree): `scripts/verify --s7`: 8 of 8
+  checks pass, exit code 0 (`s7-run` 46.5 s, `s7-oracle` 20.3 s; a run at
+  `f1d6fc7` before the test changes: 54.4 s and 24.0 s). `sqll-harness s7
+  run` with the known-failure check: sqlfluff 109 of 109 nodes passed,
+  `sqlfluff-rs` 108 of 109 (the known failure
+  `test__cli__command_directed`), sqruff 8 of 109; "The results are the
+  known failures of results/S7-tests/known_failures." Trace oracle: 125 of
+  125 nodes agree with each tool (sqlfluff: 125 pass; `sqlfluff[rs]`: 124
+  pass, 1 fail), 268 asserts, 17 not-reproduced records, 143
+  `python-internal` nodes, exit code 0. `report.json`, `oracle.json`,
+  `summary.json`, and the 2 traces of the run are the recorded files (`cmp`
+  of each of the 5 files). A new compare of each node of the recorded files
+  of main `dc360b7` and of the branch gives the result of "Trace oracle,
+  extension 6 (T21)" again: 2 added nodes (the 2 proof nodes), 0 removed, and
+  0 changed in `report.json`, in `oracle.json` with each tool, and in each
+  trace; 0 changed excluded and `python-internal` nodes. The harness tests of
+  the track and of the protocol documents (`-k "s7_tests or protocol or
+  ownership or names or status"`), with the 2 test changes: 924 passed, 3212
+  deselected in 353 s (2 more than at `5aa100e`: the new test, and the oracle
+  script test with `sqlfluff[rs]`). `scripts/check-submodule`: exit code 0
+  after each run.
 - A third trace of the 281 `cli` nodes that are not converted (see "Plan
   data (T21)"), with a new script: the same counts, and each of the 10 nodes
   of T21 that are not converted maps with each tool, with the form of the
