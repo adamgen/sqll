@@ -199,6 +199,59 @@ fn the_output_is_that_of_python_json_dumps() {
     assert_eq!(String::from_utf8(out.stdout).unwrap(), want);
 }
 
+/// The 6 position keys of a record of "sqlfluff parse -m", as JSON text:
+/// the line, the line position, and the file position of the start, then
+/// of the end.
+fn at(v: [u32; 6]) -> String {
+    format!(
+        "\"start_line_no\": {}, \"start_line_pos\": {}, \"start_file_pos\": {}, \
+         \"end_line_no\": {}, \"end_line_pos\": {}, \"end_file_pos\": {}, ",
+        v[0], v[1], v[2], v[3], v[4], v[5]
+    )
+}
+
+/// With -m, each record has the 6 source position keys of "sqlfluff parse
+/// -m", and a segment with 2 or more children has a list of records (S6
+/// T9). The expected text is the output of "sqlfluff parse -f json -c -m
+/// --templater raw --dialect ansi -" (4.4.0) for the same stdin. Each
+/// position counts code points: "é" has 2 bytes in UTF-8 and "😀" has 4,
+/// and the literal `'é😀'` is from the file position 7 to 11.
+#[test]
+fn the_meta_option_gives_the_source_positions_of_sqlfluff() {
+    let sql = "select '\u{e9}\u{1f600}', b\n";
+    let args = ["parse", "--dialect", "ansi", "--templater", "raw", "-c"];
+    let out = sqll_stdin(&[&args[..], &["-m", "-"]].concat(), sql);
+    assert_eq!(code(&out), 0, "{}", stderr(&out));
+    let line = [1, 1, 0, 1, 15, 14];
+    let b = [1, 14, 13, 1, 15, 14];
+    let want = [
+        r#"[{"filepath": "stdin", "segments": {"#.to_string(),
+        at([1, 1, 0, 2, 1, 15]) + r#""file": {"#,
+        at(line) + r#""statement": {"#,
+        at(line) + r#""select_statement": {"#,
+        at(line) + r#""select_clause": [{"#,
+        at([1, 1, 0, 1, 7, 6]) + r#""keyword": "select"}, {"#,
+        at([1, 8, 7, 1, 12, 11]) + r#""select_clause_element": {"#,
+        at([1, 8, 7, 1, 12, 11]) + r#""quoted_literal": "'\u00e9\ud83d\ude00'"}}, {"#,
+        at([1, 12, 11, 1, 13, 12]) + r#""comma": ","}, {"#,
+        at(b) + r#""select_clause_element": {"#,
+        at(b) + r#""column_reference": {"#,
+        at(b) + r#""naked_identifier": "b"}}}]}}}}}]"#,
+        "\n".to_string(),
+    ]
+    .concat();
+    assert_eq!(String::from_utf8(out.stdout).unwrap(), want);
+    // With no -m, a record has no position key.
+    let out = sqll_stdin(&[&args[..], &["-"]].concat(), sql);
+    assert_eq!(code(&out), 0, "{}", stderr(&out));
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("quoted_literal"), "{text}");
+    assert!(
+        !text.contains("_pos") && !text.contains("_line_no"),
+        "{text}"
+    );
+}
+
 #[test]
 fn exit_code_0_for_a_tree_with_no_error() {
     let out = sqll_stdin(&["parse", "--dialect", "ansi", "-"], "select a from b;\n");
