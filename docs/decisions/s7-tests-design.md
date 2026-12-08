@@ -996,14 +996,20 @@ with the original sqlfluff tests. T3 made it.
   folder, and whose case is in the root with the folder) and 3 refused calls (a Python process in a CLI call that is not
   a pool worker, a pool of the node in a CLI call, and the worker processes
   of a command call). A `cwd: tmp` case of each call that ran in the root is
-  an error with the reason, and a text matcher on the UTF-32 file fails. The
+  an error with the reason, and a text matcher on the UTF-32 file fails. With
+  each oracle tool, the
   oracle script gives exit code 0 on that trace, and exit code 1 for a
   changed input of each map (13 changes), for each changed process record of
   the call with the pool (10 changes: more workers than the pool has, no
   pool, a pool size that is not a count, pools that are not a list, a
   process of another kind, a process with no kind, a process record that is
   not a mapping, 2 resource trackers, and a worker with other Rust settings
-  or with an error of them), and for each refused call. The tree
+  or with an error of them), and for each refused call. A test of
+  `process_kind` (`trace/s7trace.py`) gives the kind of 16 command lines:
+  only a child process of multiprocessing with the start method `spawn` (its
+  code and the argument `--multiprocessing-fork`) is a worker, only the
+  resource tracker of multiprocessing is a tracker, and each other command
+  line is the kind `other`, which the oracle refuses. The tree
   nodes of T18 and T20 for a call in the root with a temporary folder
   (`test_tmp_config_root_other_outputs`, `test_command_root_and_tmp`, and
   `test_command_root_config`) keep their error for a `cwd: tmp` case, and

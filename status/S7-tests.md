@@ -1927,12 +1927,17 @@ oracle", "Limits of the oracle").
   command call in the root with a folder, and a call with a pool and a
   config file in the folder; 3 refused calls: a Python process
   in a CLI call that is not a pool worker, a pool of the node in a CLI call,
-  and the worker processes of a command call), the oracle script on it (exit
-  code 0, and exit code 1 for 13 changed inputs of the maps, for 10 changed
-  process records, and for each refused call), 8 changes of the cases and 10
-  changes of the recorded traces of the 2 proof nodes (exit code 1), and 2
-  changes of the Rust settings of a worker in the recorded `sqlfluff[rs]`
-  trace. `test_s7_tests_cases.py` has 14 refused case files and a case in
+  and the worker processes of a command call), the oracle script on it with
+  each oracle tool (exit code 0, and exit code 1 for 13 changed inputs of the
+  maps, for 10 changed process records, and for each refused call; each
+  changed process record gives 1 error, that of the node with the pool), 8
+  changes of the cases and 10 changes of the recorded traces of the 2 proof
+  nodes (exit code 1), and 2 changes of the Rust settings of a worker in the
+  recorded `sqlfluff[rs]` trace. A test of `process_kind` of
+  `trace/s7trace.py` gives the kind of 16 command lines: only a child process
+  of multiprocessing with the start method `spawn` is a worker, and only the
+  resource tracker is a tracker. `test_s7_tests_cases.py` has 14 refused case
+  files and a case in
   the root with a folder, bytes, and a text matcher (it loads; 3 changes of
   it are refused). `test_s7_tests_runner.py` has 7 new tests (a case in the
   root with a folder, the bytes of a file, a text matcher and bytes in the
@@ -2075,6 +2080,58 @@ file.
   and the trace oracle of the track, the trace scripts, their tests, and the
   records: no tool code, adapter, bench code, or benchmark input changes.
 
+### Review of T21, round 2
+
+A second review of PR #128 by the author on 2026-12-08, at `f1d6fc7` (the
+branch with main `dc360b7`), before the independent review, for T21 (trace
+oracle and case runner, extension 6; goal: the trace oracle maps and proves
+the other calls of the CLI nodes, and fails closed on each other call) of S7
+(CLI and config parity: the sqlfluff CLI, config, and Python rule tests as
+black-box cases; sqll passes 100% of the converted cases; cases that need the
+Jinja templater move to the Jinja templater stone). The review read the full
+diff again and changed the code of T21 to see if a test fails. It found 2
+gaps of the tests and no gap of the code. This round changes only
+`test_s7_tests_oracle.py`, this file, and the design record: no map, no case,
+and no recorded result changes.
+
+- Changed code (mutation checks, machine lock): 18 changes of the code of
+  T21, one at a time, with the tests of `test_s7_tests_oracle.py`,
+  `test_s7_tests_runner.py`, and `test_s7_tests_cases.py`. `oracle.py` (7):
+  more workers than the pools have is no error; no check of the Rust
+  settings of a worker; a call with paths in the root is a case in the
+  folder; a process of another kind is no error; the run in the folder is a
+  proof for a call with a pool and a config file; a `cwd: tmp` case of a
+  call in the root is no error; `tmp_folder` is not an input of the case.
+  `runner.py` (4): a text matcher passes on bytes; the runner does not read
+  the folder of a case in the root; no check of the layer keys without the
+  zero bytes; no `{tmp}` in the outputs of a case in the root.
+  `trace/s7trace.py` (3): each multiprocessing command line is a worker;
+  each other process is a worker; a worker gets no Rust settings.
+  `trace-nodes` (2): the trace records no pool; the trace records a pool of
+  99. `caseformat.py` (2): `base64` bytes that are UTF-8 text load;
+  `tmp_folder` needs no `{tmp}` in argv. Result: a test failed for 17 of
+  the 18 changes. No test failed for 1 change: `process_kind` gave the kind
+  `worker` to the code of a multiprocessing child with no
+  `--multiprocessing-fork` argument (multiprocessing always gives that
+  argument, so no trace changes).
+- Gap 1 (the change with no failed test): the new test
+  `test_the_kind_of_a_new_python_process` gives the kind of 16 command lines
+  (2 workers, 2 resource trackers, and 12 others, for example the code of a
+  multiprocessing child with no `--multiprocessing-fork`, that argument with
+  other code, and the code as an argument of a script). With it, a test
+  fails for each of the 18 changes.
+- Gap 2: `test_the_oracle_script_on_the_maps_of_t21` ran the oracle script on
+  the eighth test tree only with sqlfluff (the trace step test ran with each
+  tool). Now it runs with each oracle tool: exit code 0 on the tree, and
+  exit code 1 for the 13 changed inputs, the 10 changed process records, and
+  the 3 refused calls, with sqlfluff and with `sqlfluff[rs]`. The test also
+  checks that each changed process record gives 1 error, and that the error
+  is of the node with the pool.
+- A third trace of the 281 `cli` nodes that are not converted (see "Plan
+  data (T21)"), with a new script: the same counts, and each of the 10 nodes
+  of T21 that are not converted maps with each tool, with the form of the
+  case of the table of "Trace oracle, extension 6 (T21)".
+
 ### Plan data (T21)
 
 The plan data of T10 to T14 (convert the CLI tests, parts 1 to 5; goal of
@@ -2099,7 +2156,13 @@ sqlfluff-rs. A new trace of the same 281 nodes on 2026-12-08, at `5aa100e`
 (the branch with main `dc360b7`; the track code is that of the first trace),
 gives the same result: the same counts with each tool, the same column and
 the same details for each node with the 2 tools, sqlfluff 281 passed, and
-`sqlfluff[rs]` 275 passed and the same 6 failed.
+`sqlfluff[rs]` 275 passed and the same 6 failed. A third trace of the same
+281 nodes on 2026-12-08, at `f1d6fc7` ("Review of T21, round 2"; a new script
+with `trace-nodes` and `oracle.map_call`, and `oracle.trace_errors` gives no
+error for each trace), gives the counts of the table again with each tool:
+sqlfluff 281 passed, `sqlfluff[rs]` 275 passed and the same 6 failed, the
+same column and the same details for each node with the 2 tools, and the 13
+refused nodes are the 13 `test__cli__command_lint_nocolor` nodes.
 
 | Group | Tool | Nodes | Each call maps | No traced call | Untraced | Refused |
 |---|---|---|---|---|---|---|
@@ -2120,7 +2183,7 @@ the same details for each node with the 2 tools, sqlfluff 281 passed, and
   other node is refused.
 - The trace wrote the 4 ignored files of limit 9 of the design record in the
   submodule (with each tool); they were removed before the next run, and
-  `scripts/check-submodule` gave exit code 0 (also in the trace of
+  `scripts/check-submodule` gave exit code 0 (also in the 2 traces of
   2026-12-08).
 
 ## Recorded results

@@ -2951,9 +2951,10 @@ def test_trace_step_maps_the_calls_of_t17(tmp_path):
     assert linter_error["exit_code"] == 2 and linter_error["errors"] == []
 
 
-def _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes) -> int:
-    """Run scripts/s7-tests/oracle on a trace of the test tree, for the tool
-    sqlfluff, with these case nodes (each one passes in the report)."""
+def _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes, tool="sqlfluff") -> int:
+    """Run scripts/s7-tests/oracle on a trace of the test tree, for one oracle
+    tool (sqlfluff if the test gives no tool), with these case nodes (each one
+    passes in the report)."""
     script = _oracle_script()
     cases = dataclasses.replace(CASES, nodes=nodes)
     monkeypatch.setattr(script.caseformat, "load", lambda: cases)
@@ -2968,14 +2969,12 @@ def _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes) -> int:
     trace_path = tmp_path / "tree-trace.json"
     trace_path.write_text(json.dumps(trace), encoding="utf8")
     report = {
-        "nodes": [
-            {"id": n.id, "results": {"sqlfluff": {"status": "pass"}}} for n in nodes
-        ],
+        "nodes": [{"id": n.id, "results": {tool: {"status": "pass"}}} for n in nodes],
         "excluded": [],
     }
     report_path = tmp_path / "tree-report.json"
     report_path.write_text(json.dumps(report), encoding="utf8")
-    argv = ["--tool", "sqlfluff", "--trace", f"sqlfluff={trace_path}"]
+    argv = ["--tool", tool, "--trace", f"{tool}={trace_path}"]
     argv += ["--report", str(report_path), "--out", str(tmp_path / "oracle.json")]
     return script.main(argv)
 
@@ -5094,101 +5093,171 @@ def _t21_processes(trace, name):
     return trace["nodes"][name + "test_processes"]["calls"][0]
 
 
-# A changed process record of a CLI call gives exit code 1 with a message.
-T21_PROCESS_MUTATIONS = [
-    (
-        "more workers than the pools have",
-        lambda call: call["processes"].extend([{"kind": "worker", "rust": False}] * 2),
-        "worker processes, but the pools of the sqlfluff runner in the call have 2"
-        " processes",
-    ),
-    (
-        "no pool of the sqlfluff runner",
-        lambda call: call.pop("pools"),
-        "worker processes, but the pools of the sqlfluff runner in the call have 0"
-        " processes",
-    ),
-    (
-        "a pool size that is not a count",
-        lambda call: call.update(pools=[True, 2]),
-        "the worker pools [True, 2] of the CLI call",
-    ),
-    (
-        "a process that is not a pool worker",
-        lambda call: call["processes"].append({"kind": "other", "rust": False}),
-        "the CLI call starts 1 Python processes that are not worker processes of a"
-        " pool of the sqlfluff runner",
-    ),
-    (
-        "a process with no kind",
-        lambda call: call["processes"].append({}),
-        "the CLI call starts 1 Python processes that are not worker processes of a"
-        " pool of the sqlfluff runner",
-    ),
-    (
-        "a process record that is not a mapping",
-        lambda call: call["processes"].append("worker"),
-        "the CLI call starts 1 Python processes that are not worker processes of a"
-        " pool of the sqlfluff runner",
-    ),
-    (
-        "pools that are not a list",
-        lambda call: call.update(pools={"a": 2}),
-        "the worker pools {'a': 2} of the CLI call",
-    ),
-    (
-        "2 resource trackers",
-        lambda call: call["processes"].extend([{"kind": "tracker", "rust": False}] * 2),
-        "resource trackers, not 1",
-    ),
-    (
-        "a worker with the Rust settings in a trace of sqlfluff",
-        lambda call: call["processes"][0].update(rust=True),
-        "a worker process of a CLI call has the Rust settings True, not False; the"
-        " trace is not of the tool sqlfluff",
-    ),
-    (
-        "a worker whose Rust settings failed",
-        lambda call: call["processes"][0].update(rust="ImportError: x"),
-        "a worker process of a CLI call has the Rust settings 'ImportError: x', not"
-        " False; the trace is not of the tool sqlfluff",
-    ),
-]
+def test_the_kind_of_a_new_python_process():
+    # T21 (trace oracle and case runner, extension 6): trace/s7trace.py reads
+    # the kind of a new Python process from its command line. Only a child
+    # process of multiprocessing with the start method "spawn" is a worker,
+    # and only the resource tracker of multiprocessing is a tracker. Each
+    # other command line is the kind "other", which the oracle refuses.
+    loader = importlib.machinery.SourceFileLoader(
+        "s7_tests_s7trace", str(SCRIPTS / "trace" / "s7trace.py")
+    )
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    s7trace = importlib.util.module_from_spec(spec)
+    loader.exec_module(s7trace)
+    assert (s7trace.WORKER, s7trace.TRACKER) == (oracle.WORKER, oracle.TRACKER)
+    assert s7trace.OTHER not in (oracle.WORKER, oracle.TRACKER)
+    python = sys.executable
+    spawn = "from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5)"
+    tracker = "from multiprocessing.resource_tracker import main;main(4)"
+    kinds = {
+        s7trace.WORKER: [
+            [python, "-c", spawn, "--multiprocessing-fork"],
+            [python, "-B", "-s", "-c", spawn, "--multiprocessing-fork"],
+        ],
+        s7trace.TRACKER: [[python, "-c", tracker], [python, "-B", "-c", tracker]],
+        s7trace.OTHER: [
+            # The code of a multiprocessing child with no mark of it.
+            [python, "-c", spawn],
+            # The mark with other code, with a script, and with a module.
+            [python, "-c", "pass", "--multiprocessing-fork"],
+            [python, "worker.py", "--multiprocessing-fork"],
+            [python, "-m", "sqlfluff", "--multiprocessing-fork"],
+            # The code is not the start of the command.
+            [python, "-c", f"import os; {spawn}", "--multiprocessing-fork"],
+            [python, "-c", f"import os; {tracker}"],
+            # The code is an argument of a script, not the -c command.
+            [python, "worker.py", spawn, "--multiprocessing-fork"],
+            [python, "-c", "pass"],
+            [python, "-m", "sqlfluff", "lint", "a.sql"],
+            [python, "-c"],
+            [python],
+            [],
+        ],
+    }
+    for kind, lines in kinds.items():
+        for argv in lines:
+            assert s7trace.process_kind(argv) == kind, argv
 
 
+def _t21_process_mutations(tool: str) -> list[tuple]:
+    """Each changed process record of a CLI call with a worker pool, in a
+    trace of the tool, with the message of the oracle script (exit code 1).
+    A worker that the change adds has the Rust settings of the tool, so the
+    message is that of the change only."""
+    rust = tool == oracle.RUST_TOOL
+    worker = {"kind": "worker", "rust": rust}
+    return [
+        (
+            "more workers than the pools have",
+            lambda call: call["processes"].extend([dict(worker), dict(worker)]),
+            "worker processes, but the pools of the sqlfluff runner in the call"
+            " have 2 processes",
+        ),
+        (
+            "no pool of the sqlfluff runner",
+            lambda call: call.pop("pools"),
+            "worker processes, but the pools of the sqlfluff runner in the call"
+            " have 0 processes",
+        ),
+        (
+            "a pool size that is not a count",
+            lambda call: call.update(pools=[True, 2]),
+            "the worker pools [True, 2] of the CLI call",
+        ),
+        (
+            "a process that is not a pool worker",
+            lambda call: call["processes"].append({"kind": "other", "rust": False}),
+            "the CLI call starts 1 Python processes that are not worker processes"
+            " of a pool of the sqlfluff runner",
+        ),
+        (
+            "a process with no kind",
+            lambda call: call["processes"].append({}),
+            "the CLI call starts 1 Python processes that are not worker processes"
+            " of a pool of the sqlfluff runner",
+        ),
+        (
+            "a process record that is not a mapping",
+            lambda call: call["processes"].append("worker"),
+            "the CLI call starts 1 Python processes that are not worker processes"
+            " of a pool of the sqlfluff runner",
+        ),
+        (
+            "pools that are not a list",
+            lambda call: call.update(pools={"a": 2}),
+            "the worker pools {'a': 2} of the CLI call",
+        ),
+        (
+            "2 resource trackers",
+            lambda call: call["processes"].extend(
+                [{"kind": "tracker", "rust": False}] * 2
+            ),
+            "resource trackers, not 1",
+        ),
+        (
+            "a worker with the Rust settings of the other tool",
+            lambda call: call["processes"][0].update(rust=not rust),
+            f"a worker process of a CLI call has the Rust settings {not rust!r},"
+            f" not {rust!r}; the trace is not of the tool {tool}",
+        ),
+        (
+            "a worker whose Rust settings failed",
+            lambda call: call["processes"][0].update(rust="ImportError: x"),
+            "a worker process of a CLI call has the Rust settings 'ImportError:"
+            f" x', not {rust!r}; the trace is not of the tool {tool}",
+        ),
+    ]
+
+
+# The oracle script on the test tree, with each oracle tool: exit code 0 on
+# the tree, and exit code 1 with a message for a changed input of each map,
+# for each changed process record, and for each refused call.
 @needs_oracles
-def test_the_oracle_script_on_the_maps_of_t21(tmp_path, monkeypatch, capsys):
-    root, name, trace = _t21_trace(tmp_path)
+@pytest.mark.parametrize("tool", oracle.TOOLS)
+def test_the_oracle_script_on_the_maps_of_t21(tmp_path, monkeypatch, capsys, tool):
+    root, name, trace = _t21_trace(tmp_path, tool)
     good = _t21_good()
 
     def nodes():
         return [_tree_node(root, name + t, copy.deepcopy(c)) for t, c in good.items()]
 
-    assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes()) == 0
+    def run(trace, nodes):
+        return _run_tree_oracle(monkeypatch, tmp_path, root, trace, nodes, tool)
+
+    assert run(trace, nodes()) == 0
     out = capsys.readouterr()
     assert "error:" not in out.err
-    assert f'"agree": {len(good)}' in out.out
+    assert f'{tool}: {{"nodes": {len(good)}, "agree": {len(good)}' in out.out
     for _, test, index, change, error in T21_EXIT_MUTATIONS:
         changed = nodes()
         node = next(n for n in changed if n.id == name + test)
         change(node.cases[index])
-        assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, changed) == 1
+        assert run(trace, changed) == 1
         lines = capsys.readouterr().err.splitlines()
-        assert f"error: sqlfluff: {name}{test}: {error}" in "\n".join(lines), lines
+        assert f"error: {tool}: {name}{test}: {error}" in "\n".join(lines), lines
     # The process records of the CLI call with the worker pool.
-    for what, change, error in T21_PROCESS_MUTATIONS:
+    mutations = _t21_process_mutations(tool)
+    assert len(mutations) == 10
+    for what, change, error in mutations:
         changed = copy.deepcopy(trace)
         change(_t21_processes(changed, name))
-        assert _run_tree_oracle(monkeypatch, tmp_path, root, changed, nodes()) == 1
-        err = capsys.readouterr().err
-        assert f"error: sqlfluff: {name}test_processes: " in err, (what, err)
-        assert error in err, (what, err)
+        assert run(changed, nodes()) == 1
+        errors = [
+            line
+            for line in capsys.readouterr().err.splitlines()
+            if line.startswith("error: ")
+        ]
+        # The change gives one error, and it is of the node with the pool.
+        assert len(errors) == 1, (what, errors)
+        assert errors[0].startswith(f"error: {tool}: {name}test_processes: "), what
+        assert error in errors[0], (what, errors)
     # Each process that the oracle does not map.
     for test, error in T21_REFUSED.items():
         node = _tree_node(root, name + test, [_cli_case("x", ["lint", "-"], 2)])
-        assert _run_tree_oracle(monkeypatch, tmp_path, root, trace, [node]) == 1
+        assert run(trace, [node]) == 1
         err = capsys.readouterr().err
-        assert f"error: sqlfluff: {name}{test}: " in err and error in err, err
+        assert f"error: {tool}: {name}{test}: " in err and error in err, err
 
 
 S7CONFIG_CHECK = """
