@@ -11,6 +11,14 @@ the Jinja templater stone). Plan, tasks, and parity numbers:
 that need the Jinja templater move to the Jinja templater stone), and
 "this track" is its track.
 
+Changed on 2026-12-08 in T23 (goal of the task: the status file and the
+design record of this track give the true state on main and the plan of
+each remaining task) of S5 (rule parity: sqll passes 100% of the rule
+fixtures, lint and fix; cases that need the Jinja templater move to the
+Jinja templater stone): the 2 speed runs of a pull request that adds a
+rule and the list "Speed gaps" (section 5), and the known needs from
+other tracks (section 7).
+
 This stone needs S3b (core: the shared syntax tree, source map, frozen
 interfaces, and the sqll binary skeleton (CLI, config, output) with the
 sqll adapters of the test harness and the benchmarks; the test harness
@@ -225,6 +233,28 @@ wrong to make it fast) applies to each pull request of this track.
   rule 8; `harness/bench.md`, "Slowdowns"). If the script needs a change
   of the benchmark harness, that change goes through the track that owns
   the shared core.
+- A pull request that adds a rule makes 2 speed runs (decision of this
+  track, 2026-12-08). The script runs only the rules that sqll has at
+  BASE. Thus a run with BASE = the merge base does not run the new rule.
+  1. BASE = the merge base (the default of the script). The rules are
+     those of BASE. This run gives HEAD / BASE: it shows if the change
+     makes the rules of BASE slower.
+  2. `--base HEAD`. BASE is HEAD, so the rules are those of HEAD, with
+     the new rule. This run shows if sqll is valid on each of the 168
+     benchmarks with these rules (the rule codes and the fix change of
+     the sqlfluff reference), and it gives HEAD / sqlfluff and HEAD /
+     sqruff. In this run, HEAD / BASE is only a measure of the noise: the
+     2 binaries have the same source.
+
+  The 2 records are in `results/S5/speed/`, each with its own label. The
+  pull request gives the ratios of each group for the 2 runs, and the
+  reason for each slower benchmark. A pull request that changes the lint
+  and fix path and adds no rule makes one run (BASE = the merge base).
+- The list "Speed gaps" of status/S5.md gives each benchmark where HEAD /
+  sqruff is more than 1 in the newest speed record of this track, with
+  the measured reason. A pull request that makes a speed run adds each
+  such benchmark of its record to the list, and removes each entry that
+  its record closes. At the exit of this stone, the list is empty.
 - The method of `scripts/s5/speed` (T3 (goal of the task: each pull
   request of this track that changes the lint and fix path gives the HEAD
   / BASE, HEAD / sqlfluff, and HEAD / sqruff ratios of the lint and fix
@@ -249,9 +279,12 @@ wrong to make it fast) applies to each pull request of this track.
      (`sqruff rules`) must have each of them, else the script stops (exit
      code 2). Each tool gets the S2 settings with `core.rules` = these
      rules. Known limit: the pinned sqruff has no CV13 and no TQ01. When
-     sqll has one of them at BASE, the script stops, and this track
-     records a decision before the next speed run of a lint and fix
-     change.
+     sqll has one of them at BASE, the script stops. T25 (goal of the
+     task: the speed script gives the 3 ratios also when sqll has a rule
+     that the pinned sqruff does not have, and the method is recorded) of
+     this stone records the decision in this section and changes the
+     script. It comes before the first task that adds one of these rules
+     (status/S5.md, "Order").
   4. The reference: the sqlfluff reference of the S2 definitions has all
      rules. Thus the script makes it again with the rules (sqlfluff lints
      and fixes each input once, with the checks of `harness/bench.md`,
@@ -335,3 +368,36 @@ oracle 2, snowflake 4, sparksql 1, sqlite 5, tsql 1.
 The rule groups (sqlfluff folders): AL aliasing, AM ambiguous, CP
 capitalisation, CV convention, JJ jinja, LT layout, OR oracle, PG
 postgres, RF references, ST structure, TQ tsql.
+
+## 7. The known needs from other tracks
+
+On 2026-12-08, this stone has these known needs from paths of other
+tracks. Each is a fact of main `dc360b7`. Section 4 gives the rule for a
+cause in a path of another track: a pull request with the label
+`cross-track` that the owner track reviews, or an issue for the owner
+track. A pull request that finds a new need adds a row here.
+
+| Need | Item | State on main | Owner track | Goal of the owner track |
+|---|---|---|---|---|
+| 1 | The sections `layout` and `indentation` in the rule config | `RuleConfig` (`crates/sqll_lint/src/config.rs`) gives a rule the keyword values of its rule and the `core` section, and no other section. The reflow configuration of sqlfluff (`ReflowConfig.from_fluff_config`, `utils/reflow/config.py`) reads the section `layout` (the key `type`), the section `indentation`, and `core.max_line_length`. This is a change of the frozen rule interface: [rules.md](../interfaces/rules.md) and the interface test `crates/sqll_interfaces/tests/rules.rs` change in the same pull request | core | The track that does S3b (core: the shared syntax tree, source map, frozen interfaces, and the sqll binary skeleton (CLI, config, output) with the sqll adapters of the test harness and the benchmarks; the test harness and the benchmarks run sqll through its adapters, the interfaces are documented, and after this stone, each change to the core goes through the track that owns the core) and owns the shared core |
+| 2 | `noqa` comments | `sqll_lint` does not read them: a comment with the text `noqa` fails closed (`check_noqa`, `crates/sqll_lint/src/linter.rs`). The source is `src/sqlfluff/core/rules/noqa.py` (356 lines). The pinned fixtures with such a comment: 5 rule cases (LT02-indent 1, LT05 4; none is in the Jinja class or the templater class) and the autofix case `ansi/021_fix_respects_noqa` | core | The track that does S3b (core: the shared syntax tree, source map, frozen interfaces, and the sqll binary skeleton (CLI, config, output) with the sqll adapters of the test harness and the benchmarks; the test harness and the benchmarks run sqll through its adapters, the interfaces are documented, and after this stone, each change to the core goes through the track that owns the core) and owns the shared core |
+| 3 | The fix loop | The loop parses the full fixed source again after each rule that changes it (`crates/sqll_lint/src/linter.rs`). This is the cause of the 36 entries of the list "Speed gaps" (status/S5.md). The loop also has differences from the sqlfluff loop ([rules.md](../interfaces/rules.md), "Differences from sqlfluff"). An autofix case with more than one rule (for example `ansi/008_looping_rules_LT02_LT04_LT05`) can show such a difference; there are no data before sqll has these rules | core | The track that does S3b (core: the shared syntax tree, source map, frozen interfaces, and the sqll binary skeleton (CLI, config, output) with the sqll adapters of the test harness and the benchmarks; the test harness and the benchmarks run sqll through its adapters, the interfaces are documented, and after this stone, each change to the core goes through the track that owns the core) and owns the shared core |
+| 4 | The rule and layout settings of the autofix cases | Each autofix case runs `sqll parse`, then `sqll fix`, with the config file of the case (`harness/sqll_harness/suites/autofix.py`). `sqll parse` fails closed on a rule or layout setting that is not the default (`crates/sqll_config/src/parse.rs`): 3 cases (`ansi/026_LT05_line_length_includes_earlier_fixes`, `snowflake/001_semi_structured`, `tsql/001_alias_aligning`). It fails closed on `core:exclude_rules`: 1 case (`snowflake/002_previously_parse_tree_damaging`). After the parse accepts these settings, `sqll fix` must apply each of them as sqlfluff does (for a layout setting: need 1) | core | The track that does S3b (core: the shared syntax tree, source map, frozen interfaces, and the sqll binary skeleton (CLI, config, output) with the sqll adapters of the test harness and the benchmarks; the test harness and the benchmarks run sqll through its adapters, the interfaces are documented, and after this stone, each change to the core goes through the track that owns the core) and owns the shared core |
+| 5 | The option `--show-lint-violations` of `sqll fix` | Each autofix case makes a second run, `fix --show-lint-violations` ([harness/autofix.md](../../harness/autofix.md)). `sqll fix` does not have this option (`crates/sqll_cli/src/lint/mod.rs`), and the sqll adapter fails closed for this run (`fix_file`, `harness/sqll_harness/adapters/sqll.py`; [harness/sqll.md](../../harness/sqll.md), `output field`). Thus no autofix case can pass before the option exists. The adapter is a path of the track that owns the shared core | S7-sqll | The track that makes sqll pass the converted cases of S7 (CLI and config parity: the sqlfluff CLI, config, and Python rule tests as black-box cases; sqll passes 100% of the converted cases; cases that need the Jinja templater move to the Jinja templater stone) (the sqll part of that stone) |
+| 6 | The dialect sets that rules and helpers read | AM08, RF04, and RF06 read the sets `reserved_keywords`, `unreserved_keywords`, and `future_reserved_keywords` of the dialect (`context.dialect.sets`). The select analysis (`utils/analysis/select.py`) reads the set `value_table_functions`. A rule of sqll gets the dialect (`RuleContext::dialect`). The dialect tables of sqll are the generated tables of sqlfluff 4.4.0 (`crates/sqll_dialects`); their generator (`utils/build_dialects.py` of the pinned sqlfluff) writes only the reserved keywords, in a function that is not public (`get_reserved_keywords`). The tables do not have the other 3 sets. The table generator and the manifest of the tables are paths of the track that owns the shared core | S4 | Parser parity: sqll passes 100% of the dialect parse fixtures with an exact tree match |
+| 7 | The placeholder and python templaters in `sqll lint` and `sqll fix` | The sqll adapter fails closed for a templater that is not raw or the Jinja as raw record (section 1). The 13 rule cases of the templater class need these templaters (section 3) | S6 | Templater parity: sqll passes 100% of the placeholder and Python format-string templater fixtures that do not need a Python runtime |
+
+The tasks of this track that remove each need (status/S5.md gives the
+order and the state of each task):
+
+| Need | Task | Goal of the task |
+|---|---|---|
+| 1 | T6a1 | The reflow configuration and the depth map of the layout rules exist in the rule package, with tests from the pinned sqlfluff, and a rule can read the `layout` and `indentation` sections |
+| 2 | T8 | sqll applies each `noqa` comment as sqlfluff does |
+| 3 (speed) | T24 | `sqll fix` is not slower than sqruff on each fix benchmark with the rules that sqll has, and the result of each fix does not change |
+| 3 (differences), 4, 5 | T19 | sqll passes each autofix case that is not in the Jinja class, and each sqll pass passes in the oracle |
+| 6 (`value_table_functions`) | T5b | The select and query analysis helpers of the Python rules exist in the rule package, with tests from the pinned sqlfluff |
+| 6 (AM08) | T11c | sqll passes each case of the rule files AM07, AM08, and AM09 that is not in the Jinja class or the templater class, and each sqll pass passes in the oracle |
+| 6 (RF04) | T13b | sqll passes each case of the rule files RF03 and RF04 that is not in the Jinja class or the templater class, and each sqll pass passes in the oracle |
+| 6 (RF06) | T13c | sqll passes each case of the rule files RF05, RF06, and RF07, and each sqll pass passes in the oracle |
+| 7 | T20 | sqll passes the 13 rule cases of the placeholder and python templaters |
