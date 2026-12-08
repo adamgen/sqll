@@ -13,17 +13,20 @@
 //! `_format_rule_description`, and `format_dialects`, sqlfluff 4.4.0; MIT,
 //! see THIRD_PARTY.md).
 //!
-//! `sqll rules` shows the rules that the config selects. If the config
-//! selects a rule that sqll does not have (also with the default `rules =
-//! all`), it fails closed: "unsupported: rules ...", exit code 2.
+//! `sqll rules` shows the rules that the config selects and that sqll has.
+//! In the default mode it names each other selected rule on stderr (the
+//! default `rules = all` selects each sqlfluff rule). In the strict mode
+//! (strict.rs), a selected rule that sqll does not have fails closed:
+//! "unsupported: rules ...", exit code 2.
 
 use sqll_config::{Config, ConfigError, Env, LoadOptions, Loader, Table, Value};
 use sqll_lint::{Registry, RULES};
 
 use crate::args::{self, Opt};
 use crate::color::{Color, Painter};
+use crate::strict::{self, Mode};
 use crate::text::cli_table;
-use crate::{strict, Error, EXIT_OK};
+use crate::{Error, EXIT_OK};
 
 /// The dialects of sqlfluff 4.4.0 (`dialect_readout`): the label, the
 /// formatted name, and the dialect it inherits from.
@@ -70,16 +73,16 @@ const OPTS: &[Opt] = &[
 const RULES_USAGE: &str = "\
 Usage: sqll rules [OPTIONS]
 
-  Show the rules that the config selects (the dialect is ansi). A rule
-  that sqll does not have gives \"unsupported\" and exit code 2.
+  Show the rules that the config selects and that sqll has (the dialect
+  is ansi). Each other selected rule is named on stderr.
 
 Options:
   -v, --verbose        Verbosity. No effect on this command.
   -n, --nocolor        No color in the output.
   --color              Color in the output.
   --strict             Fail closed: exit code 2 for a selected rule that
-                       sqll does not have yet (also SQLL_STRICT=1). In
-                       this version, the default is also fail closed.
+                       sqll does not have yet or cannot run with its
+                       config (also SQLL_STRICT=1).
   -h, --help           Show this message and exit.
 ";
 
@@ -218,8 +221,7 @@ pub fn rules_command(args: &[String]) -> Result<u8, Error> {
         print!("{RULES_USAGE}");
         return Ok(EXIT_OK);
     }
-    // Each mode is fail closed in this version (strict.rs).
-    strict::mode(parsed.flag("strict"))?;
+    let mode = strict::mode(parsed.flag("strict"))?;
     if let Some(path) = parsed.paths.first() {
         return Err(Error::new(format!(
             "Got unexpected extra argument ({path})"
@@ -233,14 +235,25 @@ pub fn rules_command(args: &[String]) -> Result<u8, Error> {
         eprintln!("{w}");
     }
     let registry = Registry::new(sqll_rules::rules()).map_err(Error::new)?;
-    // The sqlfluff `get_rulepack`. A selected rule that sqll does not have
-    // fails closed (the default `rules = all` selects each sqlfluff rule).
-    let pack = registry.select(&config).map_err(|e| match e {
+    // The sqlfluff `get_rulepack`. The default `rules = all` selects each
+    // sqlfluff rule. A selected rule that sqll does not have fails closed in
+    // the strict mode, and is named on stderr in the default mode.
+    let rules_error = |e: sqll_lint::LintError| match e {
         sqll_lint::LintError::Unsupported(_) => Error::new(e.to_string()),
         other => {
             Error::stdout(painter.paint(&format!("Error loading rules: {other}"), Some(Color::Red)))
         }
-    })?;
+    };
+    let pack = match mode {
+        Mode::Strict => registry.select(&config).map_err(rules_error)?,
+        Mode::Default => {
+            let s = registry.select_lenient(&config).map_err(rules_error)?;
+            for line in strict::not_checked_lines(s.selected, &s.not_checked) {
+                eprintln!("{line}");
+            }
+            s.pack
+        }
+    };
     let codes: Vec<&str> = pack.rules.iter().map(|(r, _)| r.code()).collect();
     println!("{}", format_rules(&painter, &codes, width));
     Ok(EXIT_OK)
