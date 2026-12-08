@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import tomli_w
+import yaml
 
 from ..adapters import ADAPTERS, Adapter
 from ..adapters.base import EmptyHome, Unsupported, isolated_env
@@ -46,6 +47,7 @@ from .caseformat import (
     file_bytes,
     file_content,
     is_file_matcher,
+    value_path,
 )
 from .suites import TOOLS
 
@@ -99,6 +101,27 @@ class CheckFailed(Exception):
     """The output of a case does not agree with its checks."""
 
 
+# T21: the files that sqlfluff reads in a folder as config or ignore files.
+OUTER_FILES = (*CONFIG_FILES, ".sqlfluffignore")
+
+
+class OuterConfig(RuntimeError):
+    """A folder above the temporary folder of a case in the sqlfluff root has
+    a config or ignore file (T21)."""
+
+
+def outer_config_files(folder: Path) -> list[Path]:
+    """The config and ignore files of the folders above a folder (each
+    parent, to the root of the file system). For a path in a temporary
+    folder and the working folder in the sqlfluff root, sqlfluff reads the
+    config files of each folder from their common folder (the root of the
+    file system) to the path, so such a file changes the run of a case."""
+    found = []
+    for parent in folder.resolve().parents:
+        found += [parent / n for n in OUTER_FILES if (parent / n).is_file()]
+    return found
+
+
 # Check evaluation. Each function returns the list of failed checks.
 
 
@@ -127,7 +150,62 @@ def match_text(where: str, text: str, matcher: dict[str, Any]) -> list[str]:
         else:
             if value != matcher["json"]:
                 out.append(f"{where}.json: the value is {_short(value)}")
+    if "parsed" in matcher:
+        try:
+            parsed_length(text, matcher["parsed"])
+        except CheckFailed as exc:
+            out.append(f"{where}.parsed: {exc}")
+    if "lines" in matcher:
+        count = len(text.split("\n"))
+        if count != matcher["lines"]:
+            out.append(f"{where}.lines: the text has {count} lines")
     return out
+
+
+def parsed_length(text: str, matcher: dict[str, Any]) -> None:
+    """The structural matcher (T21). It does what these Python statements of
+    a source test do, and fails where they raise or the assert fails:
+    value = json.loads(text) (or yaml.safe_load(text)); then, for the path
+    "[*].file", values = [r["file"] for r in value]; with distinct, the set
+    of the values; assert len(...) == length. With no [*] in the path, the
+    length is that of the value at the path (len(value["runs"])). Each step
+    is the Python operation, so a key that is not there, an item that is not
+    a mapping, or an unhashable value of a distinct set fails the check."""
+    if matcher["format"] == "json":
+        try:
+            value = json.loads(text)
+        except ValueError as exc:
+            raise CheckFailed("the text is not JSON") from exc
+    else:
+        try:
+            value = yaml.safe_load(text)
+        except yaml.YAMLError as exc:
+            raise CheckFailed("the text is not YAML") from exc
+    values = [value]
+    each = False
+    for kind, arg in value_path(matcher.get("path", "")):
+        out: list[Any] = []
+        for item in values:
+            try:
+                out += list(item) if kind == "each" else [item[arg]]
+            except (KeyError, IndexError, TypeError) as exc:
+                step = "[*]" if kind == "each" else f"[{arg!r}]"
+                raise CheckFailed(
+                    f"{step} of {_short(item)}: {type(exc).__name__}"
+                ) from exc
+        values = out
+        each = each or kind == "each"
+    try:
+        if not each:
+            length = len(values[0])
+        elif matcher.get("distinct", False):
+            length = len(set(values))
+        else:
+            length = len(values)
+    except TypeError as exc:
+        raise CheckFailed(f"no length: {exc}") from exc
+    if length != matcher["length"]:
+        raise CheckFailed(f"the length is {length}, not {matcher['length']}")
 
 
 def _value_matches(actual: Any, want: Any) -> bool:
@@ -563,6 +641,17 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             path = tmp / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(file_bytes(content))
+        if case.tmp_folder and case.files:
+            # T21: the case runs in the sqlfluff root with files in its
+            # folder, so sqlfluff reads the config files of the folders above
+            # the folder. The trace checks these folders only for the folder
+            # of the node; a file above the folder of the runner is an error.
+            outer = outer_config_files(tmp)
+            if outer:
+                raise OuterConfig(
+                    "a folder above the temporary folder has a config or ignore"
+                    f" file: {', '.join(str(p) for p in outer)}"
+                )
         cwd = tmp if case.cwd == "tmp" else SQLFLUFF_ROOT
         argv = _substitute(case.sqruff if run.name == "sqruff" else case.argv, tmp)
         copy_folder: Path | None = None

@@ -292,13 +292,60 @@ def test_the_recorded_traces_of_the_proof_nodes_of_t21():
         assert mapped.inputs["tmp_folder"] is True and mapped.inputs["files"] == {}
         assert mapped.in_root.startswith(f"the arguments {_SERIALIZE_PATHS} are paths")
     # The description of CP01 in the output file is of the tool: the check of
-    # the file is a text matcher that does not read it.
+    # the file is the structural matcher parsed, which does not read it.
     files = {
         tool: _call(trace, SERIALIZE)["outputs"]["files"]["outfile.json"]
         for tool, trace in TRACES.items()
     }
     assert "CP01: Keywords must be consistently upper case." in files["sqlfluff"]
     assert "CP01: Keywords must be consistent." in files["sqlfluff-rs"]
+
+
+def _serialize_output(change, tool):
+    def mutation(trace):
+        files = _call(trace, SERIALIZE)["outputs"]["files"]
+        files["outfile.json"] = change(files["outfile.json"])
+
+    return _trace(mutation, tool)
+
+
+SERIALIZE_MUTATIONS = [
+    # The mutations of the review of T21 (review finding B1): the source
+    # test asserts len({r["file"] for r in json.loads(payload)}) == 2, so a
+    # third file and a text that is not JSON fail the node.
+    ("a third file", lambda t: t[:-1] + ', {"file": "some/other/path.sql"}]'),
+    ("a text that is not JSON", lambda t: t[: len(t) // 2]),
+    ("one file", lambda t: json.dumps(json.loads(t)[:1])),
+    (
+        "a record with no file",
+        lambda t: json.dumps([*json.loads(t), {"path": "x.sql"}]),
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [m[1] for m in SERIALIZE_MUTATIONS],
+    ids=[m[0] for m in SERIALIZE_MUTATIONS],
+)
+@pytest.mark.parametrize("tool", oracle.TOOLS)
+def test_output_file_mutation_of_the_serialize_node_makes_the_oracle_fail(tool, change):
+    # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+    # maps and proves the other calls of the CLI nodes, and fails closed on
+    # each other call): the check of the output file is the structural
+    # matcher parsed, which is as strong as assert L2257.
+    case = node_of(CASES.nodes, SERIALIZE).cases[0]
+    assert node_of(CASES.nodes, SERIALIZE).asserts["L2257"] == [
+        "lint:files[outfile.json].parsed"
+    ]
+    assert case.checks["files"]["outfile.json"] == {
+        "parsed": {"format": "json", "path": "[*].file", "distinct": True, "length": 2}
+    }
+    result = check(tool, trace=_serialize_output(change, tool))
+    found = errors_with(result, "check 2: the checks on the traced outputs give fail")
+    assert found and all(e.startswith(SERIALIZE) for e in result["errors"]), result[
+        "errors"
+    ]
 
 
 def test_each_trace_is_of_its_tool():

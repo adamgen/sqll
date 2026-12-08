@@ -57,6 +57,118 @@ def test_match_text_fails(matcher, error):
     assert len(out) == 1 and out[0].startswith(error), out
 
 
+# T21 (trace oracle and case runner, extension 6; goal: the trace oracle maps
+# and proves the other calls of the CLI nodes, and fails closed on each other
+# call): the structural matcher "parsed" and the line count "lines". The
+# matcher does what the Python statements of the source test do, for example
+# len({r["file"] for r in json.loads(payload)}) == 2 (assert L2257 of
+# test__cli__command_lint_serialize_multiple_files).
+FILES = {"format": "json", "path": "[*].file", "distinct": True, "length": 2}
+TWO_FILES = json.dumps(
+    [
+        {"file": "a.sql", "line": 1},
+        {"file": "a.sql", "line": 2},
+        {"file": "b.sql", "line": 1},
+    ]
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "matcher"),
+    [
+        (TWO_FILES, FILES),
+        # With no distinct, the number of the values.
+        (TWO_FILES, {**FILES, "distinct": False, "length": 3}),
+        (TWO_FILES, {"format": "json", "path": "[*].file", "length": 3}),
+        # With no path, len(value): the records of a list, the keys of a
+        # mapping.
+        (TWO_FILES, {"format": "json", "length": 3}),
+        ('{"a": 1, "b": 2}', {"format": "json", "length": 2}),
+        # A path with no [*]: the length of the value at the path.
+        (
+            '{"runs": [{"results": [1, 2, 3]}]}',
+            {"format": "json", "path": ".runs[0].results", "length": 3},
+        ),
+        (
+            '{"runs": [{"results": [1, 2, 3]}]}',
+            {"format": "json", "path": "[runs][0][results]", "length": 3},
+        ),
+        # A path with 2 [*].
+        (
+            '[{"l": [{"p": "a"}, {"p": "b"}]}, {"l": [{"p": "a"}]}]',
+            {"format": "json", "path": "[*].l[*].p", "distinct": True, "length": 2},
+        ),
+        # YAML (yaml.safe_load).
+        ("- file: a.sql\n- file: b.sql\n", {"format": "yaml", "length": 2}),
+        (
+            "- file: a.sql\n- file: a.sql\n",
+            {"format": "yaml", "path": "[*].file", "distinct": True, "length": 1},
+        ),
+    ],
+)
+def test_parsed_matcher_passes(text, matcher):
+    assert match_text("f", text, {"parsed": matcher}) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "matcher", "error"),
+    [
+        # The mutations of the review of T21: a third file, and a text that
+        # is not JSON (cut).
+        (
+            json.dumps([*json.loads(TWO_FILES), {"file": "c.sql"}]),
+            FILES,
+            "f.parsed: the length is 3, not 2",
+        ),
+        (TWO_FILES[:-10], FILES, "f.parsed: the text is not JSON"),
+        # One file.
+        (json.dumps([{"file": "a.sql"}]), FILES, "f.parsed: the length is 1, not 2"),
+        # A record with no "file" key (KeyError in Python).
+        (
+            '[{"file": "a.sql"}, {"path": "b.sql"}]',
+            FILES,
+            "f.parsed: ['file'] of {'path': 'b.sql'}: KeyError",
+        ),
+        # A record that is not a mapping (TypeError in Python).
+        (
+            '[{"file": "a.sql"}, "b.sql"]',
+            FILES,
+            "f.parsed: ['file'] of 'b.sql': TypeError",
+        ),
+        # [*] of a value that is not iterable.
+        ("1", FILES, "f.parsed: [*] of 1: TypeError"),
+        # A value of a distinct set that is not hashable.
+        (
+            '[{"file": ["a.sql"]}, {"file": "b.sql"}]',
+            FILES,
+            "f.parsed: no length: unhashable type",
+        ),
+        # len() of a value with no length.
+        ("1", {"format": "json", "length": 1}, "f.parsed: no length"),
+        # An index that is not there.
+        (
+            '{"runs": []}',
+            {"format": "json", "path": ".runs[0]", "length": 0},
+            "f.parsed: [0] of []: IndexError",
+        ),
+        ("a: [b", {"format": "yaml", "length": 1}, "f.parsed: the text is not YAML"),
+    ],
+)
+def test_parsed_matcher_fails(text, matcher, error):
+    out = match_text("f", text, {"parsed": matcher})
+    assert len(out) == 1 and out[0].startswith(error), out
+
+
+def test_lines_matcher():
+    # len(text.split("\n")): a text with no newline has 1 line, and a
+    # newline at the end adds an empty line.
+    assert match_text("f", "", {"lines": 1}) == []
+    assert match_text("f", "a\nb", {"lines": 2}) == []
+    assert match_text("f", "a\nb\n", {"lines": 3}) == []
+    assert match_text("f", "a\nb\n", {"lines": 2}) == ["f.lines: the text has 3 lines"]
+    assert match_text("f", "\n", {"lines": 1}) == ["f.lines: the text has 2 lines"]
+
+
 # Violation checks.
 
 
@@ -396,6 +508,66 @@ def test_cli_case_in_the_sqlfluff_root_with_a_temporary_folder(tmp_path):
     # A case with no temporary folder has no files check: the runner does not
     # read the folder.
     assert not cli_case(argv=["out", "x"]).has_tmp
+
+
+def test_a_config_file_above_the_temporary_folder_is_an_error(tmp_path, monkeypatch):
+    # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+    # maps and proves the other calls of the CLI nodes, and fails closed on
+    # each other call), review finding N1: a case in the sqlfluff root with
+    # files in its temporary folder. sqlfluff reads the config files of each
+    # folder from the root of the file system to a path in the folder, so a
+    # config or ignore file above the folder of the runner is an error.
+    run = fake_run(tmp_path, script=FILE_SCRIPT)
+    temp = tmp_path / "outer" / "temp"
+    temp.mkdir(parents=True)
+    monkeypatch.setattr(runner.tempfile, "tempdir", str(temp))
+    case = cli_case(
+        argv=["show", "{tmp}/a.sql"],
+        tmp_folder=True,
+        files={"a.sql": "s"},
+        checks={"exit_code": 0},
+    )
+    assert runner.run_case(run, case).status == PASS
+    for name in runner.OUTER_FILES:
+        for folder in (tmp_path / "outer", temp):
+            config = folder / name
+            config.write_text("[sqlfluff]\n")
+            out = runner.run_case(run, case)
+            assert out.status == ERROR, (name, out)
+            assert out.reason == (
+                "OuterConfig: a folder above the temporary folder has a config"
+                f" or ignore file: {config}"
+            )
+            config.unlink()
+    assert set(runner.OUTER_FILES) == {
+        ".sqlfluff",
+        "setup.cfg",
+        "tox.ini",
+        "pep8.ini",
+        "pyproject.toml",
+        ".sqlfluffignore",
+    }
+    # A config folder (not a file) is not a config file.
+    (temp / ".sqlfluff").mkdir()
+    assert runner.run_case(run, case).status == PASS
+    (temp / ".sqlfluff").rmdir()
+    (temp / ".sqlfluff").write_text("[sqlfluff]\n")
+    # A case with no files in its folder (for example an output file only)
+    # and a case that runs in its folder do not read the folders above it:
+    # sqlfluff reads the config files from the working folder to the path.
+    case = cli_case(
+        argv=["out", "{tmp}/out.json"],
+        tmp_folder=True,
+        checks={"exit_code": 0, "files": {"out.json": {"lines": 1}}},
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    case = cli_case(
+        argv=["show", "{tmp}/a.sql"],
+        cwd="tmp",
+        files={"a.sql": "s"},
+        checks={"exit_code": 0},
+    )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
 
 
 def test_cli_case_with_a_file_that_is_not_utf8_text(tmp_path):

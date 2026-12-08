@@ -60,7 +60,24 @@ VIOLATION_KEYS = frozenset(
         "fixes",
     }
 )
-MATCHERS = ("equals", "startswith", "contains", "not_contains", "json")
+MATCHERS = (
+    "equals",
+    "startswith",
+    "contains",
+    "not_contains",
+    "json",
+    "parsed",
+    "lines",
+)
+# The structural matcher "parsed" (T21): the text is JSON or YAML, and the
+# length of the value at a path has a number. "lines" is the number of the
+# parts of the text split at each "\n" (len(text.split("\n")) in Python).
+PARSED_FORMATS = ("json", "yaml")
+_PARSED_KEYS = {"format", "path", "distinct", "length"}
+# The parts of a value path of a "parsed" matcher: ".key" and "[key]" are a
+# key of a mapping, "[n]" an index of a list, "[*]" each item of a list.
+EACH = "*"
+_VALUE_PART = re.compile(r"\.([A-Za-z_][A-Za-z_0-9]*)|\[([^\]]+)\]")
 # The key of the content of a file that is not UTF-8 text (T21): the bytes of
 # the file as base64 text.
 BYTES_KEY = "base64"
@@ -131,6 +148,30 @@ def is_file_matcher(value: Any) -> bool:
     """True if a value of checks.files is a text matcher (as for stdout),
     not the content of the file."""
     return isinstance(value, dict) and BYTES_KEY not in value
+
+
+def value_path(path: Any) -> list[tuple[str, Any]]:
+    """The parts of the value path of a "parsed" matcher (T21), in order:
+    ("key", <text>) for ".key" and "[key]", ("index", <n>) for "[n]", and
+    ("each", None) for "[*]". An empty path is the value. ValueError if the
+    text is not a path."""
+    if not isinstance(path, str):
+        raise ValueError("must be a string")
+    parts: list[tuple[str, Any]] = []
+    pos = 0
+    while pos < len(path):
+        match = _VALUE_PART.match(path, pos)
+        if match is None:
+            raise ValueError(f"{path!r} is not a path at {path[pos:]!r}")
+        key, bracket = match.group(1), match.group(2)
+        if bracket == EACH:
+            parts.append(("each", None))
+        elif bracket is not None and re.fullmatch("[0-9]+", bracket):
+            parts.append(("index", int(bracket)))
+        else:
+            parts.append(("key", key if bracket is None else bracket))
+        pos = match.end()
+    return parts
 
 
 def resolve_check(case: "Case", path: str) -> Any:
@@ -301,6 +342,31 @@ def _keys(err: _Errors, at: str, value: Any, allowed: set[str]) -> bool:
     return True
 
 
+def _is_count(value: Any, low: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= low
+
+
+def _check_parsed(err: _Errors, at: str, value: Any) -> None:
+    """The structural matcher (T21): {format, path, distinct, length}."""
+    if not _keys(err, at, value, _PARSED_KEYS):
+        return
+    if value.get("format") not in PARSED_FORMATS:
+        err.add(f"{at}.format", f"must be one of {list(PARSED_FORMATS)}")
+    if not _is_count(value.get("length"), 0):
+        err.add(f"{at}.length", "must be an integer >= 0")
+    parts: list[tuple[str, Any]] = []
+    if "path" in value:
+        try:
+            parts = value_path(value["path"])
+        except ValueError as exc:
+            err.add(f"{at}.path", str(exc))
+    if "distinct" in value and (
+        not isinstance(value["distinct"], bool)
+        or not any(kind == "each" for kind, _ in parts)
+    ):
+        err.add(f"{at}.distinct", f"is a bool, and only with [{EACH}] in the path")
+
+
 def _check_matcher(err: _Errors, at: str, value: Any) -> None:
     if not _keys(err, at, value, set(MATCHERS)):
         return
@@ -312,6 +378,10 @@ def _check_matcher(err: _Errors, at: str, value: Any) -> None:
     for key in ("contains", "not_contains"):
         if key in value and not _is_str_list(value[key]):
             err.add(f"{at}.{key}", "must be a list of strings with one or more items")
+    if "parsed" in value:
+        _check_parsed(err, f"{at}.parsed", value["parsed"])
+    if "lines" in value and not _is_count(value["lines"], 1):
+        err.add(f"{at}.lines", "must be an integer >= 1")
 
 
 def _check_violation_value(err: _Errors, at: str, value: Any) -> None:

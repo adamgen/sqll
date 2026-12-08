@@ -1788,6 +1788,9 @@ oracle", "Limits of the oracle").
     `use_rust_rules`. The source test reads only the number of records,
     paths, or lines. Thus a check of a new or changed file can be a text
     matcher on its content (the matchers of `stdout`), not only the content.
+    A `startswith` or `contains` matcher is weaker than an assert that
+    counts records, values, or lines; the structural matchers `parsed` and
+    `lines` (independent review, round 1, finding B1) give such an assert.
   - (c): for `test__cli__command_invalid_pyproject_toml_user_error`, the call
     in the root gives `User Error: Failed to parse TOML config file
     {tmp}/pyproject.toml: ...` on stderr and an empty stdout; the run in the
@@ -1899,13 +1902,17 @@ oracle", "Limits of the oracle").
     replaced the bytes that are not UTF-8.
 - Proof nodes (2):
   - `commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]`
-    (the map of a call in the root with a folder, and a text matcher; case
-    `lint`: `lint test/fixtures/linter/indentation_errors.sql
+    (the map of a call in the root with a folder, and a matcher of the
+    content of a file; case `lint`: `lint
+    test/fixtures/linter/indentation_errors.sql
     test/fixtures/linter/multiple_sql_errors.sql --format github-annotation
     --disable-progress-bar --write-output {tmp}/outfile.json`, `tmp_folder:
-    true`; exit code 1, and `outfile.json` starts with a record of the first
-    file and has a record of the second file). The format has no time in its
-    output, so the recorded trace is the same in each run. Its 13 asserts:
+    true`; exit code 1, and `outfile.json` is JSON whose records name 2
+    different files: the structural matcher `parsed` with `path:
+    "[*].file"`, `distinct: true`, and `length: 2`, added in "Independent
+    review of T21, round 1"; it replaces a `startswith` and a `contains`
+    matcher). The format has no time in its output, so the recorded trace
+    is the same in each run. Its 13 asserts:
     `L2209:ret_code` (the exit code) and `L2257` (the set of the `file`
     values has 2 paths) have citing checks; the other 11 are in the branches
     of the 7 other formats, which do not run for this parameter: 11 rows of
@@ -2154,6 +2161,62 @@ and no recorded result changes.
   of T21 that are not converted maps with each tool, with the form of the
   case of the table of "Trace oracle, extension 6 (T21)".
 
+### Independent review of T21, round 1
+
+The fixes of the independent review of PR #128 ("Review round 1", 2026-12-08,
+at `5ed6ad3`) for T21 (trace oracle and case runner, extension 6; goal: the
+trace oracle maps and proves the other calls of the CLI nodes, and fails
+closed on each other call) of S7 (CLI and config parity: the sqlfluff CLI,
+config, and Python rule tests as black-box cases; sqll passes 100% of the
+converted cases; cases that need the Jinja templater move to the Jinja
+templater stone).
+
+- B1 (blocking, G4: the tests keep their strength): the check of the output
+  file of the proof node
+  `test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]`
+  was a `startswith` and a `contains` matcher, which is weaker than assert
+  L2257 (`len({r["file"] for r in json.loads(payload)}) == 2`). Fix (option
+  1 of the finding): the case format, the runner, and the oracle have the
+  structural matchers `parsed` (`format` json or yaml, `path`, `distinct`,
+  `length`) and `lines` (see "Case format" of the design record). Each step
+  of `parsed` is the Python operation, so the check fails where the Python
+  statements of the source test raise. The case now has `parsed: {format:
+  json, path: "[*].file", distinct: true, length: 2}`, and L2257 cites only
+  it. The oracle uses the same `match_text` as the runner, so it needs no
+  other change. Tests: 10 pass and 10 fail inputs of `parsed`, the `lines`
+  matcher, `value_path`, 16 refused case files, and
+  `test_output_file_mutation_of_the_serialize_node_makes_the_oracle_fail` (4
+  changes of the traced output file with each oracle tool: a third file, a
+  text that is not JSON, one file, and a record with no `file`). Proof on the
+  recorded traces of the 2 oracle tools: with the old matchers, the third
+  file, the text that is not JSON, and the record with no `file` gave no
+  error; with `parsed`, each of the 4 changes gives "check 2: the checks on
+  the traced outputs give fail, pytest gives passed", and the traces with no
+  change give pass with no error. The 7 other `outfile-*` nodes of T11
+  (convert the CLI tests, part 2; goal: the CLI nodes of output formats are
+  black-box cases) can use `parsed` and `lines`.
+- N1: a `tmp_folder` case with `files` runs in the sqlfluff root with paths
+  in its folder, so sqlfluff reads the config files of each folder from `/`
+  to the path. The runner now fails closed (status error, `OuterConfig`) if
+  a folder above its temporary folder has a config or ignore file
+  (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pep8.ini`, `pyproject.toml`,
+  `.sqlfluffignore`). A `cwd: tmp` case and a `tmp_folder` case with no
+  `files` do not read these folders (`load_config_up_to_path` reads from the
+  common folder of the path and the working folder). Test:
+  `test_a_config_file_above_the_temporary_folder_is_an_error` (each of the 6
+  names in 2 folders above the folder).
+- N2: "Plan data (T21)" now says that the columns "No traced call" and
+  "Untraced" overlap.
+- Proof (this machine, machine lock, 2026-12-08, the worktree with the fixes
+  before the commit): `scripts/verify --s7`: 8 of 8 checks pass, exit code 0
+  (`s7-run` 49.2 s, `s7-oracle` 33.9 s). `report.json`, `summary.json`,
+  `oracle.json`, and the 2 traces of the run are the recorded files (`cmp`
+  of each of the 5 files): no recorded result changes. The harness tests of
+  the track and of the protocol documents (`-k "s7_tests or protocol or
+  ownership or names or status"`): 972 passed, 3212 deselected in 306 s (48
+  more than at `6048026`: the new tests). `scripts/check-submodule`: exit
+  code 0. No tool code, adapter, bench code, or benchmark input changes.
+
 ### Plan data (T21)
 
 The plan data of T10 to T14 (convert the CLI tests, parts 1 to 5; goal of
@@ -2185,6 +2248,11 @@ error for each trace), gives the counts of the table again with each tool:
 sqlfluff 281 passed, `sqlfluff[rs]` 275 passed and the same 6 failed, the
 same column and the same details for each node with the 2 tools, and the 13
 refused nodes are the 13 `test__cli__command_lint_nocolor` nodes.
+
+The columns "No traced call" and "Untraced" overlap (review finding N2): the
+53 nodes of "No traced call" include the 3 nodes of "Untraced". Thus "Each
+call maps", "No traced call", and "Refused" give each node 1 time: 215 + 53 +
+13 = 281.
 
 | Group | Tool | Nodes | Each call maps | No traced call | Untraced | Refused |
 |---|---|---|---|---|---|---|

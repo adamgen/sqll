@@ -195,6 +195,26 @@ nodes:
   source test does not read; `violations` (cli `lint -f json` output, or api
   `lint`); `fixed` (api `fix`). A file with no `files` check must not change,
   and a text matcher fails on a file that is not UTF-8 text.
+- Structural matchers (T21: trace oracle and case runner, extension 6; goal:
+  the trace oracle maps and proves the other calls of the CLI nodes, and
+  fails closed on each other call; added for the review finding B1): a text
+  matcher can also have `parsed` and `lines`, for an assert that counts the
+  records, the values, or the lines of an output. `lines: N` is
+  `len(text.split("\n")) == N`. `parsed` has `format` (`json`:
+  `json.loads`, or `yaml`: `yaml.safe_load`), `length` (an integer >= 0),
+  and optional `path` and `distinct`. The `path` selects values in the
+  parsed value: `.key` and `[key]` are a key of a mapping, `[n]` an index,
+  and `[*]` each item. With no `[*]`, the check is `len(value) == length`
+  for the value at the path; with `[*]`, `length` is the number of the
+  selected values, or, with `distinct: true`, the number of the different
+  values (a Python set). Each step is the Python operation, so the check
+  fails where the Python statements of the source test raise: a key that is
+  not there (`KeyError`), an item that is not a mapping (`TypeError`), an
+  index that is not there, a value with no length, an unhashable value in a
+  distinct set, and a text that is not JSON or YAML. Example (assert L2257
+  of `test__cli__command_lint_serialize_multiple_files`,
+  `len({r["file"] for r in json.loads(payload)}) == 2`): `parsed: {format:
+  json, path: "[*].file", distinct: true, length: 2}`.
 - Parse tree checks (cli; added by T2 of S6, templater parity, see "Scope
   files"): `templated` is the text of the leaves of `parse -f json` output
   in order (the templated text); `source_slices` is `[raw, start_file_pos,
@@ -219,8 +239,12 @@ nodes:
   `tmp_folder: true`). T21: also `tmp_folder` that is not a bool, with
   `cwd: tmp`, or with no `{tmp}` in `argv`; a file content that is not a
   text or `{base64: <text>}`; a `base64` value that is not base64 text, that
-  is UTF-8 text, or that is not the standard text of its bytes; and a text
-  matcher of a file with no matcher or with an unknown key.
+  is UTF-8 text, or that is not the standard text of its bytes; a text
+  matcher of a file with no matcher or with an unknown key; a `parsed`
+  matcher with an unknown key, a `format` that is not `json` or `yaml`, no
+  `length` or a `length` that is not an integer >= 0, a `path` that is not
+  a path, or `distinct` that is not a bool or that has no `[*]` in the
+  path; and `lines` that is not an integer >= 1.
 
 ## Scope files
 
@@ -280,7 +304,16 @@ run the S7 suites.
   `{tmp}`, as the trace oracle does. The runner writes the bytes of each
   file of the case, and reads the files of the folder after the run in the
   form of the case format (T21: before, it read each file as text and
-  replaced the bytes that are not UTF-8).
+  replaced the bytes that are not UTF-8). A `tmp_folder` case with `files`
+  runs in the sqlfluff root with paths in its folder, so sqlfluff reads the
+  config files of each folder from the root of the file system to the path
+  (`load_config_up_to_path`: the common folder of the path and the working
+  folder is `/`). Thus the runner fails closed (status error,
+  `OuterConfig`) if a folder above its temporary folder has a config or
+  ignore file (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pep8.ini`,
+  `pyproject.toml`, `.sqlfluffignore`) (T21, review finding N1). A `cwd:
+  tmp` case and a `tmp_folder` case with no `files` (for example only an
+  output file in the folder) do not read these folders.
   `sqlfluff-rs` gets the layer of its adapter
   (`harness/sqlfluff-rs.md`) as `--config <file>` after the command, for
   `lint`, `fix`, `format`, `parse`, and `render`. A case that gives
@@ -756,7 +789,8 @@ with the original sqlfluff tests. T3 made it.
     cannot read (in the root: `User Error: ...` on stderr; in the folder:
     `Error loading config: ...` on stdout). Proof node:
     `commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]`
-    (exit code 1, and the output file names the 2 SQL files).
+    (exit code 1, and the output file is JSON whose records name 2
+    different SQL files: the `parsed` matcher).
   - File that is not UTF-8 text: the trace and the case give its bytes
     (`{base64: ...}`), in the files before the call and after it. Before
     T21, such a file was an error of the trace. Example:
@@ -1118,7 +1152,9 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      argv, and the files of the call, but the folder is a new folder with
      another name: the trace and the runner write `{tmp}` for it in the
      outputs. The map does not check the folders above the folder of the
-     runner (the trace checks those of the node). The trace reads the
+     runner (the trace checks those of the node); the runner checks them
+     for a `tmp_folder` case with `files` and fails closed on a config or
+     ignore file there (see "Case runner"). The trace reads the
      folder before and after the call, not the submodule: a call that
      writes a file in the submodule root (for example `--write-output
      out.json`) is seen only by `scripts/check-submodule`. The oracle
@@ -1129,7 +1165,8 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      each file of the folder. A text matcher of a new or changed file reads
      only its text, so it can be weaker than the content (limit 3): for
      example `startswith` and `contains` do not prove the number of records
-     of a JSON file. The file mode and the file times are not in the case.
+     of a JSON file; the structural matcher `parsed` does (see "Case
+     format"). The file mode and the file times are not in the case.
    - State of the node that the trace does not see: the trace marks a
      `unittest.mock` patch and `NO_COLOR` only for a command call (T20). A
      `monkeypatch` of the node, or a mock patch in a node with a CLI call,

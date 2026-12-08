@@ -177,18 +177,17 @@ nodes:
   # with a temporary folder: the 2 SQL files are paths in the sqlfluff root,
   # and the output file is in the temporary folder of the node. Thus the
   # case runs in the sqlfluff root with the folder as {tmp} (tmp_folder).
-  # The check of the output file is a text matcher, not the content: the
-  # content has the description of each violation, which is not a part of
-  # the assert (the set of the "file" values has 2 paths). The JSON text
-  # starts with a record of the first file and has a record of the second
-  # file. The other 11 asserts of the test are in the branches of the other
-  # formats (not-reproduced record).
+  # The check of the output file is the structural matcher "parsed", not
+  # the content: the content has the description of each violation, which
+  # is not a part of the assert. The assert L2257 is
+  # len({r["file"] for r in json.loads(payload)}) == 2: the matcher reads
+  # the text as JSON, takes the "file" value of each record, and counts the
+  # different values. The other 11 asserts of the test are in the branches
+  # of the other formats (not-reproduced record).
   - node: test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]
     asserts:
       L2209:ret_code: ["lint:exit_code"]
-      L2257:
-        - "lint:files[outfile.json].startswith"
-        - "lint:files[outfile.json].contains[0]"
+      L2257: ["lint:files[outfile.json].parsed"]
     cases:
       - name: lint
         run: cli
@@ -206,9 +205,11 @@ nodes:
           exit_code: 1
           files:
             outfile.json:
-              startswith: '[{"file": "test/fixtures/linter/indentation_errors.sql", '
-              contains:
-                - '}, {"file": "test/fixtures/linter/multiple_sql_errors.sql", '
+              parsed:
+                format: json
+                path: "[*].file"
+                distinct: true
+                length: 2
   # T20 (trace oracle and case runner, extension 5; goal: the trace oracle
   # maps and proves the CLI calls of the CLI nodes that do not use
   # CliRunner.invoke, and fails closed on each other call), proof node of the

@@ -557,6 +557,119 @@ CASE = "nodes.0.cases.0"
             False,
             "'../a.sql' is not a relative path",
         ),
+        # T21, review finding B1: the structural matchers parsed and lines.
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"length": 2}},
+            False,
+            "stdout.parsed.format: must be one of ['json', 'yaml']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "toml", "length": 2}},
+            False,
+            "stdout.parsed.format: must be one of ['json', 'yaml']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json"}},
+            False,
+            "stdout.parsed.length: must be an integer >= 0",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "length": -1}},
+            False,
+            "stdout.parsed.length: must be an integer >= 0",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "length": True}},
+            False,
+            "stdout.parsed.length: must be an integer >= 0",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "length": 2, "count": 2}},
+            False,
+            "stdout.parsed: unknown keys ['count']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": [2]},
+            False,
+            "stdout.parsed: must be a mapping",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": "file", "length": 2}},
+            False,
+            "stdout.parsed.path: 'file' is not a path at 'file'",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": "[*].file[]", "length": 2}},
+            False,
+            "stdout.parsed.path: '[*].file[]' is not a path at '[]'",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": 1, "length": 2}},
+            False,
+            "stdout.parsed.path: must be a string",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "distinct": True, "length": 2}},
+            False,
+            "stdout.parsed.distinct: is a bool, and only with [*] in the path",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": ".a", "distinct": True, "length": 2}},
+            False,
+            "stdout.parsed.distinct: is a bool, and only with [*] in the path",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": "[*]", "distinct": 1, "length": 2}},
+            False,
+            "stdout.parsed.distinct: is a bool, and only with [*] in the path",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"lines": 0},
+            False,
+            "must be an integer >= 1",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"lines": True},
+            False,
+            "stdout.lines: must be an integer >= 1",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {"lines": "2"}},
+            False,
+            "checks.files[a.sql].lines: must be an integer >= 1",
+        ),
     ],
 )
 def test_case_file_mutation_is_refused(tmp_path, base, path, value, delete, error):
@@ -767,6 +880,8 @@ def test_design_record_gives_each_key_of_the_format():
         | caseformat._VIOLATION_CHECK_KEYS
         | caseformat._EXCLUSION_KEYS
         | set(caseformat.MATCHERS)
+        | caseformat._PARSED_KEYS
+        | set(caseformat.PARSED_FORMATS)
         | set(caseformat.RUNS)
         | set(caseformat.CWDS)
         | set(caseformat.API_FUNCTIONS)
@@ -780,6 +895,41 @@ def test_design_record_gives_each_key_of_the_format():
 def test_scope_counts_of_the_loader():
     assert len(SCOPE["nodes"]) == SCOPE["counts"]["total"] == 643
     assert json.loads(caseformat.SCOPE_FILE.read_text("utf8")) == SCOPE
+
+
+def test_value_path():
+    # T21 (trace oracle and case runner, extension 6), review finding B1: the
+    # path of a parsed matcher.
+    path = caseformat.value_path
+    assert path("") == []
+    assert path("[*].file") == [("each", None), ("key", "file")]
+    assert path(".runs[0].results[*][$schema]") == [
+        ("key", "runs"),
+        ("index", 0),
+        ("key", "results"),
+        ("each", None),
+        ("key", "$schema"),
+    ]
+    for bad in ("file", "[*]file", ".", "[]", ".a.", "[*].1a", 1, None):
+        with pytest.raises(ValueError):
+            path(bad)
+
+
+def test_structural_matchers_load(tmp_path):
+    matcher = {
+        "contains": ["x"],
+        "parsed": {"format": "yaml", "path": "[*].f", "distinct": False, "length": 0},
+        "lines": 1,
+    }
+    assert caseformat.resolve_check(
+        load_set(tmp_path / "base", {CLI_PATH: VALID_CLI}).nodes[0].cases[0],
+        "stdout.contains",
+    ) == ["x"]
+    data = mutate(VALID_CLI, f"{CASE}.checks.stdout", matcher)
+    case = load_set(tmp_path, {CLI_PATH: data}).nodes[0].cases[0]
+    assert case.checks["stdout"] == matcher
+    assert caseformat.resolve_check(case, "stdout.parsed") == matcher["parsed"]
+    assert caseformat.resolve_check(case, "stdout.lines") == 1
 
 
 def test_resolve_check(tmp_path):
