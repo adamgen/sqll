@@ -20,7 +20,7 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
   CLI, config, and Python rule tests as black-box cases; sqll passes 100% of
   the converted cases; cases that need the Jinja templater move to the Jinja
   templater stone) are done. This file gives the state on main: the last of
-  these 16 tasks is done with the merge of PR #127 (the 15 tasks before it
+  these 16 tasks is done with the merge of PR #128 (the 15 tasks before it
   are merged, the last on 2026-12-01, PR #124):
   - T1 (design record, scope inventory, and status files; goal: the scope
     (643 nodes), the design, and the 4 decisions are recorded and tested).
@@ -61,7 +61,7 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
     `CliRunner.invoke`, and fails closed on each other call), PR #124.
   - T21 (trace oracle and case runner, extension 6; goal: the trace oracle
     maps and proves the other calls of the CLI nodes, and fails closed on
-    each other call), PR #127.
+    each other call), PR #128.
 
   The other 6 tasks are not started. The table "S7-tests tasks"
   gives each task with its goal, in the order of the plan.
@@ -155,7 +155,7 @@ The rows of the table are in the order of the plan.
 | T19 | Trace oracle and case runner, extension 4: the config calls of the `config` and `config_fixtures` nodes (FluffConfig loaders and errors) that a CLI command shows | The trace oracle maps and proves each config call of the config nodes that a CLI command shows, and fails closed on each other call | Done (PR #115) |
 | T9 | Convert the config tests: the config fixture tests (users of `test/fixtures/config`) and the other config tests (`test/core/config`); it needs the maps of T19 | The 140 nodes of `config` and `config_fixtures` are black-box cases or excluded with a class | Done (PR #120) |
 | T20 | Trace oracle and case runner, extension 5: the sqlfluff CLI commands that a `cli` node runs without `CliRunner.invoke` (`Command.main`, `get_config`) | The trace oracle maps and proves the CLI calls of the CLI nodes that do not use `CliRunner.invoke`, and fails closed on each other call | Done (PR #124) |
-| T21 | Trace oracle and case runner, extension 6: the other calls of the `cli` nodes that the oracle refused: paths in the sqlfluff root and a temporary folder in one call, a config file in a temporary folder whose run in the folder gives other outputs, an input file that is not UTF-8 text, and the worker processes of a CLI call (new Python processes); at most 2 proof nodes | The trace oracle maps and proves the other calls of the CLI nodes, and fails closed on each other call | Done (PR #127) |
+| T21 | Trace oracle and case runner, extension 6: the other calls of the `cli` nodes that the oracle refused: paths in the sqlfluff root and a temporary folder in one call, a config file in a temporary folder whose run in the folder gives other outputs, an input file that is not UTF-8 text, and the worker processes of a CLI call (new Python processes); at most 2 proof nodes | The trace oracle maps and proves the other calls of the CLI nodes, and fails closed on each other call | Done (PR #128) |
 | T10 | Convert the CLI tests, part 1: commands, arguments, and exit codes | The CLI nodes of commands, arguments, and exit codes are black-box cases | Not started |
 | T11 | Convert the CLI tests, part 2: output formats and serialization | The CLI nodes of output formats are black-box cases | Not started |
 | T12 | Convert the CLI tests, part 3: stdin, render, noqa, and inline config | The CLI nodes of stdin, render, noqa, and inline config are black-box cases | Not started |
