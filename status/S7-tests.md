@@ -1962,6 +1962,119 @@ oracle", "Limits of the oracle").
 - `scripts/check-submodule` gives exit code 0 after each run. No fixture of
   the pinned sqlfluff version changes.
 
+### Review of T21
+
+The review of the full diff of PR #128 by the author on 2026-12-08, before
+the independent review, for T21 (trace oracle and case runner, extension 6;
+goal: the trace oracle maps and proves the other calls of the CLI nodes, and
+fails closed on each other call) of S7 (CLI and config parity: the sqlfluff
+CLI, config, and Python rule tests as black-box cases; sqll passes 100% of
+the converted cases; cases that need the Jinja templater move to the Jinja
+templater stone). The branch has the newest main, `dc360b7` (merge commit
+`e17114a`; the merge had no conflict and changes no path of the track
+S7-tests). The review found no gap of the code and 1 false number of this
+file.
+
+- Correction (this file): the number of the pull request. The first commit
+  of the task (`d7694e2`, 2026-12-02) gave PR #127 before the pull request
+  was open. PR #127 is a pull request of the track release (the track that
+  does R1 (first usable release: a released, installable sqll binary that
+  the human owner can run on real SQL projects now, and a release process
+  for each later version)). The pull request of this task is PR #128.
+- The review compared each new map and each new fail-closed check of
+  `trace-nodes`, `trace/s7trace.py`, `oracle.py`, `caseformat.py`, and
+  `runner.py` with the harness tests. Each has a test that gives exit code 1
+  (the oracle), a refused case file (the loader), or the status `error` (the
+  runner). The review also examined these items:
+  - Process records: a CLI call is never an inner call of another traced
+    call (`trace-nodes` records an inner call only for a Linter call in a
+    test helper call and for a Linter string call in a simple-API call).
+    Thus `oracle._cli` checks the process records of each recorded CLI call.
+    A worker pool in another traced call (a command call or a Linter call)
+    has no call id: its workers are processes of the node, which is an
+    error.
+  - Form of the case: `cwd_paths` are the arguments that are not in the
+    temporary folder, do not start with `-`, and are paths that exist from
+    the working folder. An existing path gives a case in the root, which is
+    the call as it ran. An argument that the trace does not see as a path
+    gives a case in the folder, as before this task; the run of sqlfluff
+    through `sqll-harness s7 run` then fails if the case is not the call.
+  - The same process records in each run: 6 traces of the proof node
+    `test__cli__command_lint_parse[command20]` with each tool gave, in each
+    trace, the pool of 2 workers, 2 worker records (with the Rust settings
+    only with `sqlfluff[rs]`), 1 resource tracker, and no process of the
+    node; with `sqlfluff[rs]`, 2 runs of the Rust parser and 0 of the Python
+    parser.
+  - The 12 nodes: a new trace with each tool gives the table of "Trace
+    oracle, extension 6 (T21)" again: each call of each node maps, with the
+    same form of the case (8 and 1 in the root with the folder, 2 in the
+    root with 1 pool of 2 workers, 3 cases in the folder for
+    `test_encoding[utf-32-utf-32]`). sqlfluff: 12 passed. `sqlfluff[rs]`: 11
+    passed, and `outfile-human` failed. The inputs of each map of the
+    sqlfluff trace through the binaries, with the checks of "Data of the 12
+    maps through the binaries": sqlfluff 12 of 12 nodes pass, `sqlfluff-rs`
+    12 of 12, sqruff 0 of 12 (`unsupported`).
+- Proof at the merge commit `e17114a` (this machine, machine lock,
+  2026-12-08): `scripts/verify --s7`: 8 of 8 checks pass, exit code 0.
+  `sqll-harness s7 run` with the known-failure check: sqlfluff 109 of 109
+  nodes passed, `sqlfluff-rs` 108 of 109 (the known failure
+  `test__cli__command_directed`), sqruff 8 of 109; "The results are the
+  known failures of results/S7-tests/known_failures." Trace oracle: 125 of
+  125 nodes agree with each tool (sqlfluff: 125 pass; `sqlfluff[rs]`: 124
+  pass, 1 fail), 268 asserts, 17 not-reproduced records, 143
+  `python-internal` nodes, exit code 0. The 2 traces, `report.json`,
+  `oracle.json`, and `summary.json` of the new run are the recorded files
+  (`cmp` of each of the 5 files). `scripts/verify --s7` on main `dc360b7`
+  gives the 5 recorded files of main, and a compare of each node of these
+  files of the 2 runs gives the result of "Trace oracle, extension 6 (T21)"
+  again: `report.json` 123 and 125 nodes (2 added, 0 removed, 0 changed) and
+  237 excluded nodes (0 changed); `oracle.json`, for each tool, 123 and 125
+  nodes (2 added, 0 changed) and 143 `python-internal` nodes (0 changed);
+  each trace 266 and 268 nodes (2 added, 0 changed); the Rust parse runs 224
+  and 228. `scripts/verify --s6` (the suites of S6 (templater parity: sqll
+  passes 100% of the placeholder and Python format-string templater fixtures
+  that do not need a Python runtime) use the same runner and oracle): 9 of 9
+  checks pass, `s6-run` 11.2 s, `s6-oracle` 4.8 s. `scripts/check-submodule`:
+  exit code 0 after each run.
+- Proof at `5aa100e` (the commit of the correction; it changes only this
+  file): the harness tests of the track and of the protocol documents (`-k
+  "s7_tests or protocol or ownership or names or status"`): 922 passed, 3212
+  deselected in 267 s. The new trace of "Plan data (T21)" (see there).
+- Speed of the S7 checks: `scripts/verify --s7` on this machine on
+  2026-12-08 (machine lock), 4 runs on main `dc360b7` and 4 runs on the
+  branch, in 2 rounds. Round 1 (2 runs on main, then 2 runs at `e17114a`):
+  main `s7-run` 62.6 s and 48.3 s, `s7-oracle` 27.2 s and 25.0 s; branch
+  `s7-run` 59.3 s and 68.8 s, `s7-oracle` 38.1 s and 29.7 s. Round 2 (main,
+  `5aa100e`, main, `5aa100e`, in this order): main `s7-run` 38.8 s and 57.7
+  s, `s7-oracle` 20.1 s and 24.5 s; branch `s7-run` 50.5 s and 53.8 s,
+  `s7-oracle` 23.7 s and 22.2 s. The times of this machine change much
+  between 2 runs of the same commit (main: `s7-run` 38.8 s to 62.6 s,
+  `s7-oracle` 20.1 s to 27.2 s). This task adds 2 cases for each of the 3
+  tools and 2 traced nodes for each of the 2 oracle tools. Data: a trace of
+  the 2 new nodes only takes 1.2 s to 1.7 s with each tool, and a trace of 1
+  other node (`test__cli__command_version`) 0.6 s to 0.8 s (the start of
+  pytest and sqlfluff is in each number). Thus the cost of this task is
+  approximately 1 s for each oracle tool, which is less than the noise of
+  this machine. At T20 (trace oracle and case runner, extension 5; goal: the
+  trace oracle maps and proves the CLI calls of the CLI nodes that do not
+  use `CliRunner.invoke`, and fails closed on each other call), PR #124,
+  this file gives `s7-run` 45.9 s and `s7-oracle` 26.8 s.
+- Speed (G3: sqll is faster than sqlfluff on each benchmark, not slower
+  than sqruff on any benchmark, and a change that makes a benchmark slower
+  gives the reason): `sqll-harness bench compare` of 2 full-profile reports
+  of 2026-12-08 (dialect ansi; sqlfluff, sqll, and sqruff; this machine,
+  serial, machine lock, clean worktrees, the same kernel; BASE main
+  `dc360b7`, NEW `e17114a`), exit code 0, no warning: 30 compared, slower 0,
+  faster 1 (sqruff `fix/ansi/medium`; the tools and the bench code are the
+  same, thus noise), same 22, failure 0, not valid in both 7 (the 6 lint and
+  fix benchmarks of sqll: `unsupported`, sqll does not have 76 of the 79
+  rules of the settings; sqruff `fix/ansi/large`: warmup timeout in both).
+  On the 4 benchmarks that are valid for the 3 tools in NEW (start and
+  parse), sqll is faster than sqlfluff and faster than sqruff on each (wall
+  time ratio sqll / sqruff 0.660). This task changes only the case runner
+  and the trace oracle of the track, the trace scripts, their tests, and the
+  records: no tool code, adapter, bench code, or benchmark input changes.
+
 ### Plan data (T21)
 
 The plan data of T10 to T14 (convert the CLI tests, parts 1 to 5; goal of
@@ -1982,7 +2095,11 @@ reads: 2 `test__cli__command_lint_serialize_from_stdin` nodes (`yaml` and
 `test__cli__command_lint_serialize_github_annotation`, 1
 `test__cli__command_lint_serialize_github_annotation_native` node, and
 `test__cli__command_lint_serialize_gitlab`. They will be known failures of
-sqlfluff-rs.
+sqlfluff-rs. A new trace of the same 281 nodes on 2026-12-08, at `5aa100e`
+(the branch with main `dc360b7`; the track code is that of the first trace),
+gives the same result: the same counts with each tool, the same column and
+the same details for each node with the 2 tools, sqlfluff 281 passed, and
+`sqlfluff[rs]` 275 passed and the same 6 failed.
 
 | Group | Tool | Nodes | Each call maps | No traced call | Untraced | Refused |
 |---|---|---|---|---|---|---|
@@ -2003,7 +2120,8 @@ sqlfluff-rs.
   other node is refused.
 - The trace wrote the 4 ignored files of limit 9 of the design record in the
   submodule (with each tool); they were removed before the next run, and
-  `scripts/check-submodule` gave exit code 0.
+  `scripts/check-submodule` gave exit code 0 (also in the trace of
+  2026-12-08).
 
 ## Recorded results
 
