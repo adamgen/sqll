@@ -1,0 +1,9976 @@
+{
+ "kind": "sqll-r1-t3-mode-speed",
+ "format": 1,
+ "command": "flock /tmp/sqll-machine.lock uv run --frozen --project harness python scripts/release/mode_speed.py run --scratch $SCRATCH",
+ "method": "run: for each lint and fix benchmark of the definitions (28 dialects, 3\nsizes: 168 benchmarks), with the benchmark settings and only the rules\nCP01, CP03, and CP04 (`core.rules`; the option `--rules CP01,CP03,CP04` of\na user gives the same selection):\n\n1. The inputs are those of the definitions\n   (harness/sqll_harness/bench/definitions.json). Else the run stops.\n2. The 2 series run the same command. The strict series has the\n   environment of the harness (`SQLL_STRICT=1`); the default series has\n   the same environment with no `SQLL_STRICT`. The runs are in turn, with\n   the policy of the full profile (harness/bench.md).\n3. The warmup runs must give the same exit code, stdout (each time value\n   of a json record as 0.0), stderr, and input file after the run.\n4. The default mode against the strict mode with the slowdown rule of\n   \"sqll-harness bench compare\" (harness/bench.md, \"Slowdowns\"), for the\n   wall time and the CPU time.",
+ "rules": "CP01,CP03,CP04",
+ "profile": {
+  "name": "full",
+  "warmup_runs": 1,
+  "min_runs": 3,
+  "max_runs": 20,
+  "budget_s": 2.0,
+  "timeout_s": 120.0
+ },
+ "noise": {
+  "wall_pct": 0.25,
+  "cpu_pct": 0.1,
+  "k": 3.0,
+  "min_diff_s": 0.005
+ },
+ "sqll": {
+  "version": "0.1.0+tables.5371ded8ae219be1a62cd34b1b793d36c41bc9fa432f344de5d84f48d2d059e8",
+  "sha256": "738a6723e8dc62a8867644b7b3a2a9f397628645d8d68eeea049570409dda22f"
+ },
+ "harness": {
+  "commit": "c97b12c2d35cfc882443ce0253a1f58107a7650b",
+  "clean": true
+ },
+ "machine": {
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu_count": 4,
+  "memory_kib": 16473200,
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.18.44-fc-v1098",
+  "arch": "x86_64",
+  "python": "3.13.18"
+ },
+ "time_s": 232.1,
+ "results": [
+  {
+   "id": "lint/ansi/small",
+   "command": "lint",
+   "input": "ansi/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "041a9af18d7e58e88f36f81f16dc1188510a4ccb418a917765d9ed671f9df7e0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006103,
+     "min": 0.005499,
+     "max": 0.012883,
+     "mad": 0.000483
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005607,
+     "min": 0.0053,
+     "max": 0.006889,
+     "mad": 0.000225
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00585,
+     "min": 0.005457,
+     "max": 0.006851,
+     "mad": 0.000165
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005565,
+     "min": 0.005228,
+     "max": 0.00617,
+     "mad": 0.000148
+    }
+   },
+   "wall": {
+    "base": 0.006103,
+    "new": 0.00585,
+    "ratio": 0.958545,
+    "limit": 0.819269,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005607,
+    "new": 0.005565,
+    "ratio": 0.992509,
+    "limit": 0.891742,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/ansi/medium",
+   "command": "lint",
+   "input": "ansi/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "6ca0c44b6ce1c2cf40e312930e4e5c2d8582696505ad10d328eabf530dd2f4e7",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013811,
+     "min": 0.011549,
+     "max": 0.035501,
+     "mad": 0.001369
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01303,
+     "min": 0.011278,
+     "max": 0.016703,
+     "mad": 0.000723
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014162,
+     "min": 0.012274,
+     "max": 0.033745,
+     "mad": 0.000609
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013345,
+     "min": 0.012067,
+     "max": 0.015974,
+     "mad": 0.000481
+    }
+   },
+   "wall": {
+    "base": 0.013811,
+    "new": 0.014162,
+    "ratio": 1.025415,
+    "limit": 0.426379,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.01303,
+    "new": 0.013345,
+    "ratio": 1.024175,
+    "limit": 0.38373,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/ansi/large",
+   "command": "lint",
+   "input": "ansi/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "4f3157734aaae7335b24a203db412babed981656777c1636563d04b06b8e32df",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.051847,
+     "min": 0.044208,
+     "max": 0.071072,
+     "mad": 0.004632
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.046791,
+     "min": 0.04365,
+     "max": 0.054616,
+     "mad": 0.001176
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.049703,
+     "min": 0.044223,
+     "max": 0.068239,
+     "mad": 0.00347
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.046575,
+     "min": 0.043264,
+     "max": 0.052481,
+     "mad": 0.001289
+    }
+   },
+   "wall": {
+    "base": 0.051847,
+    "new": 0.049703,
+    "ratio": 0.958648,
+    "limit": 0.477463,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.046791,
+    "new": 0.046575,
+    "ratio": 0.995384,
+    "limit": 0.158426,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/ansi/small",
+   "command": "fix",
+   "input": "ansi/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "ceb46df00d340391cc6083a2a912a0f849f3ecb120fd91826499a404339ae4e7",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008131,
+     "min": 0.007791,
+     "max": 0.013054,
+     "mad": 0.000157
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.00747,
+     "min": 0.007091,
+     "max": 0.008464,
+     "mad": 0.000145
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008369,
+     "min": 0.007767,
+     "max": 0.013891,
+     "mad": 0.000339
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007546,
+     "min": 0.007104,
+     "max": 0.008159,
+     "mad": 0.000243
+    }
+   },
+   "wall": {
+    "base": 0.008131,
+    "new": 0.008369,
+    "ratio": 1.029271,
+    "limit": 0.614931,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.00747,
+    "new": 0.007546,
+    "ratio": 1.010174,
+    "limit": 0.669344,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/ansi/medium",
+   "command": "fix",
+   "input": "ansi/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "af60cf7c067d1e6f291d922ccf683b1d667b98d74130cc979facb4ffb8d974c8",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.023634,
+     "min": 0.02078,
+     "max": 0.054446,
+     "mad": 0.001643
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.020927,
+     "min": 0.018744,
+     "max": 0.027372,
+     "mad": 0.000423
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.022965,
+     "min": 0.020936,
+     "max": 0.041253,
+     "mad": 0.001135
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.021175,
+     "min": 0.019562,
+     "max": 0.024597,
+     "mad": 0.000712
+    }
+   },
+   "wall": {
+    "base": 0.023634,
+    "new": 0.022965,
+    "ratio": 0.971693,
+    "limit": 0.356825,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.020927,
+    "new": 0.021175,
+    "ratio": 1.011851,
+    "limit": 0.238926,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/ansi/large",
+   "command": "fix",
+   "input": "ansi/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "3e72ef54acf09ea13af7a73c3988117afd77986b3d9ba379f25022c477d899d4",
+   "strict": {
+    "wall_s": {
+     "n": 15,
+     "median": 0.137191,
+     "min": 0.125737,
+     "max": 0.155464,
+     "mad": 0.002962
+    },
+    "cpu_s": {
+     "n": 15,
+     "median": 0.133924,
+     "min": 0.123676,
+     "max": 0.142354,
+     "mad": 0.003281
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.144574,
+     "min": 0.127173,
+     "max": 0.181342,
+     "mad": 0.011622
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.136235,
+     "min": 0.126001,
+     "max": 0.147293,
+     "mad": 0.0048
+    }
+   },
+   "wall": {
+    "base": 0.137191,
+    "new": 0.144574,
+    "ratio": 1.053815,
+    "limit": 0.305935,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.133924,
+    "new": 0.136235,
+    "ratio": 1.017256,
+    "limit": 0.179197,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/athena/small",
+   "command": "lint",
+   "input": "athena/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "ceaf814d54b8bcbbf17217d84c701658b32b48e52d02790dda56a9332e3d0bbb",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00719,
+     "min": 0.006192,
+     "max": 0.015705,
+     "mad": 0.000593
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006458,
+     "min": 0.005914,
+     "max": 0.007533,
+     "mad": 0.000282
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006741,
+     "min": 0.00636,
+     "max": 0.014479,
+     "mad": 0.000299
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006433,
+     "min": 0.005986,
+     "max": 0.010918,
+     "mad": 0.000235
+    }
+   },
+   "wall": {
+    "base": 0.00719,
+    "new": 0.006741,
+    "ratio": 0.937552,
+    "limit": 0.69541,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006458,
+    "new": 0.006433,
+    "ratio": 0.996129,
+    "limit": 0.774234,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/athena/medium",
+   "command": "lint",
+   "input": "athena/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "fa946b919608074b015fec27ff1dca7ed6a9d77ae4e0e7347a7f2ebd0c77f277",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010582,
+     "min": 0.009447,
+     "max": 0.013713,
+     "mad": 0.000588
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009802,
+     "min": 0.009172,
+     "max": 0.010722,
+     "mad": 0.000345
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01076,
+     "min": 0.00952,
+     "max": 0.022121,
+     "mad": 0.001025
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009924,
+     "min": 0.009229,
+     "max": 0.011632,
+     "mad": 0.00035
+    }
+   },
+   "wall": {
+    "base": 0.010582,
+    "new": 0.01076,
+    "ratio": 1.016821,
+    "limit": 0.4725,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009802,
+    "new": 0.009924,
+    "ratio": 1.012446,
+    "limit": 0.5101,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/athena/large",
+   "command": "lint",
+   "input": "athena/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "4f2c0e9d1111c90a17001b8e0fd4ac2ab5a2ea4048f340f7782cb6e3676a190f",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.045134,
+     "min": 0.04018,
+     "max": 0.084109,
+     "mad": 0.004389
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.041559,
+     "min": 0.038771,
+     "max": 0.047851,
+     "mad": 0.001564
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.044081,
+     "min": 0.038759,
+     "max": 0.071161,
+     "mad": 0.004294
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.041352,
+     "min": 0.037176,
+     "max": 0.046179,
+     "mad": 0.002434
+    }
+   },
+   "wall": {
+    "base": 0.045134,
+    "new": 0.044081,
+    "ratio": 0.976669,
+    "limit": 0.583966,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.041559,
+    "new": 0.041352,
+    "ratio": 0.995019,
+    "limit": 0.289481,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/athena/small",
+   "command": "fix",
+   "input": "athena/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "cb851f17761508438dfd51fa447a09de29908e6e47bd2855aa3ebd229d318897",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008452,
+     "min": 0.007845,
+     "max": 0.018554,
+     "mad": 0.000263
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007763,
+     "min": 0.007368,
+     "max": 0.009185,
+     "mad": 0.000244
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008661,
+     "min": 0.007969,
+     "max": 0.016486,
+     "mad": 0.000364
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007776,
+     "min": 0.007374,
+     "max": 0.008428,
+     "mad": 0.000146
+    }
+   },
+   "wall": {
+    "base": 0.008452,
+    "new": 0.008661,
+    "ratio": 1.024728,
+    "limit": 0.591576,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.007763,
+    "new": 0.007776,
+    "ratio": 1.001675,
+    "limit": 0.644081,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/athena/medium",
+   "command": "fix",
+   "input": "athena/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "4f84a44b261fe08225cc6a00e966f7fb9b4c215fd2677c8cfbdacb903fa1f7e6",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01436,
+     "min": 0.012861,
+     "max": 0.02168,
+     "mad": 0.000928
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013312,
+     "min": 0.012348,
+     "max": 0.015696,
+     "mad": 0.0005
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014377,
+     "min": 0.012795,
+     "max": 0.217518,
+     "mad": 0.001124
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013385,
+     "min": 0.012159,
+     "max": 0.016396,
+     "mad": 0.000626
+    }
+   },
+   "wall": {
+    "base": 0.01436,
+    "new": 0.014377,
+    "ratio": 1.001184,
+    "limit": 0.428413,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.013312,
+    "new": 0.013385,
+    "ratio": 1.005484,
+    "limit": 0.375601,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/athena/large",
+   "command": "fix",
+   "input": "athena/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "1f76e5c7afa02ecd146fc9aa34ad4e0b92653de8f9732f2d7c77093948d4441a",
+   "strict": {
+    "wall_s": {
+     "n": 13,
+     "median": 0.170647,
+     "min": 0.141179,
+     "max": 0.2344,
+     "mad": 0.00872
+    },
+    "cpu_s": {
+     "n": 13,
+     "median": 0.152958,
+     "min": 0.1387,
+     "max": 0.167107,
+     "mad": 0.004887
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 13,
+     "median": 0.154422,
+     "min": 0.140823,
+     "max": 0.197383,
+     "mad": 0.012516
+    },
+    "cpu_s": {
+     "n": 13,
+     "median": 0.14471,
+     "min": 0.137867,
+     "max": 0.158185,
+     "mad": 0.004871
+    }
+   },
+   "wall": {
+    "base": 0.170647,
+    "new": 0.154422,
+    "ratio": 0.904921,
+    "limit": 0.396451,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.152958,
+    "new": 0.14471,
+    "ratio": 0.946077,
+    "limit": 0.196831,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/bigquery/small",
+   "command": "lint",
+   "input": "bigquery/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "ef9b44542bf7037c8ab7962873594b952ae2b6179be0152c78e9f679f6ea97bb",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006478,
+     "min": 0.006244,
+     "max": 0.01139,
+     "mad": 0.000157
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006188,
+     "min": 0.005964,
+     "max": 0.007462,
+     "mad": 0.000126
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00654,
+     "min": 0.006206,
+     "max": 0.00815,
+     "mad": 0.000185
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006247,
+     "min": 0.005979,
+     "max": 0.006576,
+     "mad": 0.000132
+    }
+   },
+   "wall": {
+    "base": 0.006478,
+    "new": 0.00654,
+    "ratio": 1.009571,
+    "limit": 0.771843,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006188,
+    "new": 0.006247,
+    "ratio": 1.009535,
+    "limit": 0.808016,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/bigquery/medium",
+   "command": "lint",
+   "input": "bigquery/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "b8e3d3a9542283a987b1873ce5f3c6c87bfbb147ea72c0ba7b6185a494c5719d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011151,
+     "min": 0.010477,
+     "max": 0.015034,
+     "mad": 0.000374
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010784,
+     "min": 0.010183,
+     "max": 0.012231,
+     "mad": 0.000346
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011262,
+     "min": 0.010312,
+     "max": 0.019101,
+     "mad": 0.000508
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01088,
+     "min": 0.010032,
+     "max": 0.014064,
+     "mad": 0.00038
+    }
+   },
+   "wall": {
+    "base": 0.011151,
+    "new": 0.011262,
+    "ratio": 1.009954,
+    "limit": 0.44839,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010784,
+    "new": 0.01088,
+    "ratio": 1.008902,
+    "limit": 0.46365,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/bigquery/large",
+   "command": "lint",
+   "input": "bigquery/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "7dbdc827479af16d47eff3d6110327a7ead66b496390be79517eca8b639e7626",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036753,
+     "min": 0.034087,
+     "max": 0.044959,
+     "mad": 0.002144
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.035444,
+     "min": 0.033143,
+     "max": 0.037734,
+     "mad": 0.00096
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.03807,
+     "min": 0.032423,
+     "max": 0.053988,
+     "mad": 0.003686
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.035729,
+     "min": 0.03211,
+     "max": 0.039768,
+     "mad": 0.001495
+    }
+   },
+   "wall": {
+    "base": 0.036753,
+    "new": 0.03807,
+    "ratio": 1.035834,
+    "limit": 0.465471,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.035444,
+    "new": 0.035729,
+    "ratio": 1.008041,
+    "limit": 0.206783,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/bigquery/small",
+   "command": "fix",
+   "input": "bigquery/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006131,
+     "min": 0.005812,
+     "max": 0.014689,
+     "mad": 0.000166
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005857,
+     "min": 0.0056,
+     "max": 0.006674,
+     "mad": 0.000143
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006076,
+     "min": 0.005705,
+     "max": 0.007386,
+     "mad": 0.000164
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005775,
+     "min": 0.005515,
+     "max": 0.006261,
+     "mad": 0.000104
+    }
+   },
+   "wall": {
+    "base": 0.006131,
+    "new": 0.006076,
+    "ratio": 0.991029,
+    "limit": 0.815528,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005857,
+    "new": 0.005775,
+    "ratio": 0.986,
+    "limit": 0.853679,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/bigquery/medium",
+   "command": "fix",
+   "input": "bigquery/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "85d0b467fd82707f56e1f9c7100ca9548902a76c82eba807a2f0ba84480758e3",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.022093,
+     "min": 0.020731,
+     "max": 0.054757,
+     "mad": 0.001106
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.020633,
+     "min": 0.019931,
+     "max": 0.023814,
+     "mad": 0.000549
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.022484,
+     "min": 0.020159,
+     "max": 0.034457,
+     "mad": 0.001776
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.020532,
+     "min": 0.019462,
+     "max": 0.021747,
+     "mad": 0.000556
+    }
+   },
+   "wall": {
+    "base": 0.022093,
+    "new": 0.022484,
+    "ratio": 1.017698,
+    "limit": 0.387152,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.020633,
+    "new": 0.020532,
+    "ratio": 0.995105,
+    "limit": 0.24233,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/bigquery/large",
+   "command": "fix",
+   "input": "bigquery/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "71f539768782c6ed8dbbb7db72966c68940a92779961c245f9f44801af4ae7dd",
+   "strict": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.138226,
+     "min": 0.120594,
+     "max": 0.204259,
+     "mad": 0.013287
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.119175,
+     "min": 0.112042,
+     "max": 0.16328,
+     "mad": 0.005805
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.150649,
+     "min": 0.111333,
+     "max": 0.214907,
+     "mad": 0.031659
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.134778,
+     "min": 0.109273,
+     "max": 0.157868,
+     "mad": 0.017798
+    }
+   },
+   "wall": {
+    "base": 0.138226,
+    "new": 0.150649,
+    "ratio": 1.089875,
+    "limit": 0.918828,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.119175,
+    "new": 0.134778,
+    "ratio": 1.130925,
+    "limit": 0.542292,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/clickhouse/small",
+   "command": "lint",
+   "input": "clickhouse/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "377529c2408505814b57181b441c6318e9ffb45a765c7fec76486660b9621342",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011262,
+     "min": 0.009634,
+     "max": 0.019173,
+     "mad": 0.001058
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010099,
+     "min": 0.009263,
+     "max": 0.011261,
+     "mad": 0.000414
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011928,
+     "min": 0.009435,
+     "max": 0.020365,
+     "mad": 0.001283
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010134,
+     "min": 0.009133,
+     "max": 0.011404,
+     "mad": 0.000285
+    }
+   },
+   "wall": {
+    "base": 0.011262,
+    "new": 0.011928,
+    "ratio": 1.059137,
+    "limit": 0.604519,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010099,
+    "new": 0.010134,
+    "ratio": 1.003466,
+    "limit": 0.495099,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/clickhouse/medium",
+   "command": "lint",
+   "input": "clickhouse/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "d495939b916bdee4f85a12148fcca7c7eb249a9ced12df33924c1a2e7847bff1",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014451,
+     "min": 0.012802,
+     "max": 0.029238,
+     "mad": 0.000909
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013754,
+     "min": 0.012395,
+     "max": 0.017318,
+     "mad": 0.00057
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01483,
+     "min": 0.013126,
+     "max": 0.023988,
+     "mad": 0.0012
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013797,
+     "min": 0.012714,
+     "max": 0.016069,
+     "mad": 0.000541
+    }
+   },
+   "wall": {
+    "base": 0.014451,
+    "new": 0.01483,
+    "ratio": 1.026227,
+    "limit": 0.431458,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.013754,
+    "new": 0.013797,
+    "ratio": 1.003126,
+    "limit": 0.363531,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/clickhouse/large",
+   "command": "lint",
+   "input": "clickhouse/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "b5f7f096a2821d80d6e2eae74dd84d014877fe1dc732a9f2418891fba22b7efe",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.045874,
+     "min": 0.036701,
+     "max": 0.068215,
+     "mad": 0.005511
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.039056,
+     "min": 0.03531,
+     "max": 0.042751,
+     "mad": 0.002031
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.044701,
+     "min": 0.037167,
+     "max": 0.057725,
+     "mad": 0.005703
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.038642,
+     "min": 0.035442,
+     "max": 0.042451,
+     "mad": 0.001682
+    }
+   },
+   "wall": {
+    "base": 0.045874,
+    "new": 0.044701,
+    "ratio": 0.97443,
+    "limit": 0.743143,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.039056,
+    "new": 0.038642,
+    "ratio": 0.9894,
+    "limit": 0.28659,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/clickhouse/small",
+   "command": "fix",
+   "input": "clickhouse/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "2013184b87a9163bee8cba604b5af01c8dd03613a528c1f2cc900e612698ee0a",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.019127,
+     "min": 0.014215,
+     "max": 0.03308,
+     "mad": 0.002614
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.016352,
+     "min": 0.013393,
+     "max": 0.020137,
+     "mad": 0.00169
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.018186,
+     "min": 0.014488,
+     "max": 0.02788,
+     "mad": 0.002702
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.016108,
+     "min": 0.013796,
+     "max": 0.019852,
+     "mad": 0.001835
+    }
+   },
+   "wall": {
+    "base": 0.019127,
+    "new": 0.018186,
+    "ratio": 0.950803,
+    "limit": 0.855724,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.016352,
+    "new": 0.016108,
+    "ratio": 0.985078,
+    "limit": 0.651809,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/clickhouse/medium",
+   "command": "fix",
+   "input": "clickhouse/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "6700a6afb22c084bfd8c33bdf63bf8f2e64f202f4460388c2a5c25c61109c27a",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.027396,
+     "min": 0.023656,
+     "max": 0.041385,
+     "mad": 0.001821
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.024999,
+     "min": 0.022363,
+     "max": 0.029351,
+     "mad": 0.000816
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.026833,
+     "min": 0.023114,
+     "max": 0.050446,
+     "mad": 0.001893
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.025023,
+     "min": 0.022011,
+     "max": 0.026923,
+     "mad": 0.001031
+    }
+   },
+   "wall": {
+    "base": 0.027396,
+    "new": 0.026833,
+    "ratio": 0.97945,
+    "limit": 0.411051,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.024999,
+    "new": 0.025023,
+    "ratio": 1.00096,
+    "limit": 0.22153,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/clickhouse/large",
+   "command": "fix",
+   "input": "clickhouse/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "48393f944db74448d9a5ff509ddf860d03a092c02cbd76fb65640cbb51f380d7",
+   "strict": {
+    "wall_s": {
+     "n": 17,
+     "median": 0.119834,
+     "min": 0.106708,
+     "max": 0.132829,
+     "mad": 0.007546
+    },
+    "cpu_s": {
+     "n": 17,
+     "median": 0.114805,
+     "min": 0.105304,
+     "max": 0.121394,
+     "mad": 0.003937
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 17,
+     "median": 0.121358,
+     "min": 0.110602,
+     "max": 0.149488,
+     "mad": 0.006867
+    },
+    "cpu_s": {
+     "n": 17,
+     "median": 0.115351,
+     "min": 0.108384,
+     "max": 0.122944,
+     "mad": 0.003855
+    }
+   },
+   "wall": {
+    "base": 0.119834,
+    "new": 0.121358,
+    "ratio": 1.012718,
+    "limit": 0.358665,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.114805,
+    "new": 0.115351,
+    "ratio": 1.004756,
+    "limit": 0.203138,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/databricks/small",
+   "command": "lint",
+   "input": "databricks/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "15441c76e5c5d9662926b2dc78a92f7673bd7cbe2a1e4b491c568e39b8556dc0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005999,
+     "min": 0.005694,
+     "max": 0.008188,
+     "mad": 0.000235
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005757,
+     "min": 0.005513,
+     "max": 0.006505,
+     "mad": 0.000191
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005975,
+     "min": 0.005723,
+     "max": 0.01015,
+     "mad": 0.00015
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005732,
+     "min": 0.005548,
+     "max": 0.007102,
+     "mad": 9.7e-05
+    }
+   },
+   "wall": {
+    "base": 0.005999,
+    "new": 0.005975,
+    "ratio": 0.995999,
+    "limit": 0.833472,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005757,
+    "new": 0.005732,
+    "ratio": 0.995657,
+    "limit": 0.868508,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/databricks/medium",
+   "command": "lint",
+   "input": "databricks/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "fb08d6a6dff3ab108872d1e56cb0ae15fc3453e555c3091e05ed6069fbfac44c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.009448,
+     "min": 0.009048,
+     "max": 0.012186,
+     "mad": 0.000209
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009173,
+     "min": 0.008776,
+     "max": 0.009509,
+     "mad": 0.000141
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.009272,
+     "min": 0.009003,
+     "max": 0.010277,
+     "mad": 0.000159
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009055,
+     "min": 0.008734,
+     "max": 0.009653,
+     "mad": 0.000113
+    }
+   },
+   "wall": {
+    "base": 0.009448,
+    "new": 0.009272,
+    "ratio": 0.981372,
+    "limit": 0.529213,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009173,
+    "new": 0.009055,
+    "ratio": 0.987136,
+    "limit": 0.545078,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/databricks/large",
+   "command": "lint",
+   "input": "databricks/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "c6094789e57d01541bdffa938353dae531d425b2e6787e42be7546d8684f0560",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.032317,
+     "min": 0.027476,
+     "max": 0.042715,
+     "mad": 0.003772
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029754,
+     "min": 0.026802,
+     "max": 0.033677,
+     "mad": 0.001594
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.031309,
+     "min": 0.027929,
+     "max": 0.061681,
+     "mad": 0.002902
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029836,
+     "min": 0.027254,
+     "max": 0.034903,
+     "mad": 0.001657
+    }
+   },
+   "wall": {
+    "base": 0.032317,
+    "new": 0.031309,
+    "ratio": 0.968809,
+    "limit": 0.628223,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.029754,
+    "new": 0.029836,
+    "ratio": 1.002756,
+    "limit": 0.327329,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/databricks/small",
+   "command": "fix",
+   "input": "databricks/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006645,
+     "min": 0.006158,
+     "max": 0.011683,
+     "mad": 0.000232
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006237,
+     "min": 0.005819,
+     "max": 0.00742,
+     "mad": 0.000165
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006999,
+     "min": 0.006173,
+     "max": 0.01354,
+     "mad": 0.000444
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006307,
+     "min": 0.005903,
+     "max": 0.007397,
+     "mad": 0.000186
+    }
+   },
+   "wall": {
+    "base": 0.006645,
+    "new": 0.006999,
+    "ratio": 1.053273,
+    "limit": 0.752445,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006237,
+    "new": 0.006307,
+    "ratio": 1.011223,
+    "limit": 0.801667,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/databricks/medium",
+   "command": "fix",
+   "input": "databricks/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011998,
+     "min": 0.010323,
+     "max": 0.023604,
+     "mad": 0.001113
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010592,
+     "min": 0.010033,
+     "max": 0.012603,
+     "mad": 0.000421
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011661,
+     "min": 0.010365,
+     "max": 0.016199,
+     "mad": 0.001023
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010518,
+     "min": 0.009843,
+     "max": 0.012234,
+     "mad": 0.000375
+    }
+   },
+   "wall": {
+    "base": 0.011998,
+    "new": 0.011661,
+    "ratio": 0.971912,
+    "limit": 0.541481,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010592,
+    "new": 0.010518,
+    "ratio": 0.993014,
+    "limit": 0.472054,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/databricks/large",
+   "command": "fix",
+   "input": "databricks/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "bd92bf02a56af83bd5b7019ad7e460d161f179d6996d722c199664be7a0acf0e",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.086597,
+     "min": 0.071694,
+     "max": 0.132789,
+     "mad": 0.009722
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.076858,
+     "min": 0.070335,
+     "max": 0.093075,
+     "mad": 0.002971
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.085353,
+     "min": 0.073664,
+     "max": 0.115252,
+     "mad": 0.00779
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.074933,
+     "min": 0.070257,
+     "max": 0.087832,
+     "mad": 0.003318
+    }
+   },
+   "wall": {
+    "base": 0.086597,
+    "new": 0.085353,
+    "ratio": 0.985635,
+    "limit": 0.610606,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.076858,
+    "new": 0.074933,
+    "ratio": 0.974954,
+    "limit": 0.248806,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/db2/small",
+   "command": "lint",
+   "input": "db2/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "8d806425f1172a904299837e610903d9b70eba4893f7f7160aa4d724af73580c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00733,
+     "min": 0.006486,
+     "max": 0.014328,
+     "mad": 0.000485
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006675,
+     "min": 0.006244,
+     "max": 0.012386,
+     "mad": 0.000257
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007256,
+     "min": 0.006452,
+     "max": 0.009692,
+     "mad": 0.000307
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006581,
+     "min": 0.006178,
+     "max": 0.007223,
+     "mad": 0.000134
+    }
+   },
+   "wall": {
+    "base": 0.00733,
+    "new": 0.007256,
+    "ratio": 0.989905,
+    "limit": 0.682128,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006675,
+    "new": 0.006581,
+    "ratio": 0.985918,
+    "limit": 0.749064,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/db2/medium",
+   "command": "lint",
+   "input": "db2/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "dde139c921e9e874901304464335bffc5414f435598f25cd2461c7bfefaf59ac",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012132,
+     "min": 0.010645,
+     "max": 0.023269,
+     "mad": 0.001168
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01101,
+     "min": 0.010128,
+     "max": 0.015405,
+     "mad": 0.000437
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011435,
+     "min": 0.009702,
+     "max": 0.018941,
+     "mad": 0.00057
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011026,
+     "min": 0.009478,
+     "max": 0.012184,
+     "mad": 0.000472
+    }
+   },
+   "wall": {
+    "base": 0.012132,
+    "new": 0.011435,
+    "ratio": 0.942549,
+    "limit": 0.438364,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.01101,
+    "new": 0.011026,
+    "ratio": 1.001453,
+    "limit": 0.454133,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/db2/large",
+   "command": "lint",
+   "input": "db2/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "86e6f0992ef5378da522bf6fd566750b85cde05c6f89e6ef38b4da373f95152c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.050038,
+     "min": 0.039579,
+     "max": 0.079262,
+     "mad": 0.004304
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.042875,
+     "min": 0.037863,
+     "max": 0.050062,
+     "mad": 0.001831
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.0543,
+     "min": 0.038684,
+     "max": 0.067919,
+     "mad": 0.006801
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.043535,
+     "min": 0.038419,
+     "max": 0.050458,
+     "mad": 0.001841
+    }
+   },
+   "wall": {
+    "base": 0.050038,
+    "new": 0.0543,
+    "ratio": 1.085175,
+    "limit": 0.63379,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.042875,
+    "new": 0.043535,
+    "ratio": 1.015394,
+    "limit": 0.25498,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/db2/small",
+   "command": "fix",
+   "input": "db2/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00634,
+     "min": 0.005421,
+     "max": 0.010939,
+     "mad": 0.000471
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005753,
+     "min": 0.005216,
+     "max": 0.006879,
+     "mad": 0.000328
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005913,
+     "min": 0.00542,
+     "max": 0.008871,
+     "mad": 0.000316
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005656,
+     "min": 0.00527,
+     "max": 0.006592,
+     "mad": 0.000266
+    }
+   },
+   "wall": {
+    "base": 0.00634,
+    "new": 0.005913,
+    "ratio": 0.93265,
+    "limit": 0.788644,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005753,
+    "new": 0.005656,
+    "ratio": 0.983139,
+    "limit": 0.869112,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/db2/medium",
+   "command": "fix",
+   "input": "db2/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "75f6ce025e6a023c992a18865e86f3e1d7171922cf13f15e7c5956cf1b0e051d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.018516,
+     "min": 0.014531,
+     "max": 0.025577,
+     "mad": 0.002098
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.016436,
+     "min": 0.013797,
+     "max": 0.018878,
+     "mad": 0.001808
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.019225,
+     "min": 0.01428,
+     "max": 0.029206,
+     "mad": 0.002538
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.016254,
+     "min": 0.013473,
+     "max": 0.018511,
+     "mad": 0.001417
+    }
+   },
+   "wall": {
+    "base": 0.018516,
+    "new": 0.019225,
+    "ratio": 1.038291,
+    "limit": 0.735969,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.016436,
+    "new": 0.016254,
+    "ratio": 0.988927,
+    "limit": 0.591543,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/db2/large",
+   "command": "fix",
+   "input": "db2/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "496dffc29ff591796483aba215e9c71dc3f612a5714ded64d7b9559ec5664180",
+   "strict": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.106407,
+     "min": 0.093733,
+     "max": 0.145487,
+     "mad": 0.00924
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.095368,
+     "min": 0.08716,
+     "max": 0.106816,
+     "mad": 0.004196
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.103301,
+     "min": 0.09336,
+     "max": 0.162187,
+     "mad": 0.009118
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.094175,
+     "min": 0.091009,
+     "max": 0.108014,
+     "mad": 0.002791
+    }
+   },
+   "wall": {
+    "base": 0.106407,
+    "new": 0.103301,
+    "ratio": 0.97081,
+    "limit": 0.525308,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.095368,
+    "new": 0.094175,
+    "ratio": 0.987491,
+    "limit": 0.220903,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/doris/small",
+   "command": "lint",
+   "input": "doris/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "0a661c2e089bc0cbd9a445267d6770269957433170436bebbcd03990f18a0e29",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007617,
+     "min": 0.006713,
+     "max": 0.011909,
+     "mad": 0.000826
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007116,
+     "min": 0.006342,
+     "max": 0.009944,
+     "mad": 0.000567
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007399,
+     "min": 0.006625,
+     "max": 0.015842,
+     "mad": 0.000527
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006925,
+     "min": 0.006311,
+     "max": 0.010184,
+     "mad": 0.00024
+    }
+   },
+   "wall": {
+    "base": 0.007617,
+    "new": 0.007399,
+    "ratio": 0.97138,
+    "limit": 0.656426,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.007116,
+    "new": 0.006925,
+    "ratio": 0.973159,
+    "limit": 0.702642,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/doris/medium",
+   "command": "lint",
+   "input": "doris/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "3d2d4975ef777044509651fa5769856f5dd8c29a38866de88f00e587273ead53",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012441,
+     "min": 0.010286,
+     "max": 0.024112,
+     "mad": 0.001586
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011481,
+     "min": 0.009937,
+     "max": 0.014423,
+     "mad": 0.000836
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012029,
+     "min": 0.010407,
+     "max": 0.017348,
+     "mad": 0.000911
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011073,
+     "min": 0.010156,
+     "max": 0.014036,
+     "mad": 0.000464
+    }
+   },
+   "wall": {
+    "base": 0.012441,
+    "new": 0.012029,
+    "ratio": 0.966884,
+    "limit": 0.609646,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.011481,
+    "new": 0.011073,
+    "ratio": 0.964463,
+    "limit": 0.435502,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/doris/large",
+   "command": "lint",
+   "input": "doris/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "17ca8a306d2ef2d1555c17c2ab51ced4c10978af35b38e86a2dae039334aa777",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.034237,
+     "min": 0.029881,
+     "max": 0.052936,
+     "mad": 0.003128
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.030758,
+     "min": 0.029368,
+     "max": 0.037172,
+     "mad": 0.000642
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036387,
+     "min": 0.030302,
+     "max": 0.060255,
+     "mad": 0.002636
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.032122,
+     "min": 0.029343,
+     "max": 0.03627,
+     "mad": 0.001297
+    }
+   },
+   "wall": {
+    "base": 0.034237,
+    "new": 0.036387,
+    "ratio": 1.062798,
+    "limit": 0.49142,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.030758,
+    "new": 0.032122,
+    "ratio": 1.044346,
+    "limit": 0.18375,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/doris/small",
+   "command": "fix",
+   "input": "doris/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007422,
+     "min": 0.006845,
+     "max": 0.012962,
+     "mad": 0.000455
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006896,
+     "min": 0.00643,
+     "max": 0.00776,
+     "mad": 0.000129
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007725,
+     "min": 0.00653,
+     "max": 0.014679,
+     "mad": 0.000782
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006936,
+     "min": 0.006297,
+     "max": 0.008262,
+     "mad": 0.000213
+    }
+   },
+   "wall": {
+    "base": 0.007422,
+    "new": 0.007725,
+    "ratio": 1.040825,
+    "limit": 0.673673,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006896,
+    "new": 0.006936,
+    "ratio": 1.0058,
+    "limit": 0.725058,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/doris/medium",
+   "command": "fix",
+   "input": "doris/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "1c4775ad227c43af3e42ba5b874c5fad992254df43ced8600ce3abe181c4f694",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.021146,
+     "min": 0.017898,
+     "max": 0.034805,
+     "mad": 0.002585
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.018464,
+     "min": 0.016718,
+     "max": 0.02142,
+     "mad": 0.001123
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.022939,
+     "min": 0.017674,
+     "max": 0.035919,
+     "mad": 0.003902
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.018425,
+     "min": 0.016789,
+     "max": 0.019738,
+     "mad": 0.000805
+    }
+   },
+   "wall": {
+    "base": 0.021146,
+    "new": 0.022939,
+    "ratio": 1.084791,
+    "limit": 0.877046,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.018464,
+    "new": 0.018425,
+    "ratio": 0.997888,
+    "limit": 0.313535,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/doris/large",
+   "command": "fix",
+   "input": "doris/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "86db663b771540fa61addc5e3464990d1976dfb288ae1414698ffff534947e60",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.099553,
+     "min": 0.076339,
+     "max": 0.138713,
+     "mad": 0.008977
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.084759,
+     "min": 0.072125,
+     "max": 0.096349,
+     "mad": 0.003386
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.105922,
+     "min": 0.074665,
+     "max": 0.135586,
+     "mad": 0.012405
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.086994,
+     "min": 0.069395,
+     "max": 0.103775,
+     "mad": 0.005345
+    }
+   },
+   "wall": {
+    "base": 0.099553,
+    "new": 0.105922,
+    "ratio": 1.063976,
+    "limit": 0.621863,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.084759,
+    "new": 0.086994,
+    "ratio": 1.026369,
+    "limit": 0.304169,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/duckdb/small",
+   "command": "lint",
+   "input": "duckdb/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "2c106a19c27fca917e915a1b7499f3cf02a7a99d326cf2b4b5e2eb9b8009adee",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011574,
+     "min": 0.010378,
+     "max": 0.021282,
+     "mad": 0.00076
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010521,
+     "min": 0.010045,
+     "max": 0.012882,
+     "mad": 0.000307
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01089,
+     "min": 0.010032,
+     "max": 0.020878,
+     "mad": 0.000277
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010365,
+     "min": 0.009792,
+     "max": 0.011544,
+     "mad": 0.000257
+    }
+   },
+   "wall": {
+    "base": 0.011574,
+    "new": 0.01089,
+    "ratio": 0.940902,
+    "limit": 0.432003,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010521,
+    "new": 0.010365,
+    "ratio": 0.985173,
+    "limit": 0.47524,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/duckdb/medium",
+   "command": "lint",
+   "input": "duckdb/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "9e096a2bcc2b28c50e16cc41963efbe5f8c8450ba4e692930e9adfac9e57f0ca",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.018135,
+     "min": 0.015963,
+     "max": 0.03027,
+     "mad": 0.001049
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.017061,
+     "min": 0.015653,
+     "max": 0.020496,
+     "mad": 0.000674
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.018873,
+     "min": 0.016492,
+     "max": 0.027843,
+     "mad": 0.001453
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.017335,
+     "min": 0.015528,
+     "max": 0.019285,
+     "mad": 0.000447
+    }
+   },
+   "wall": {
+    "base": 0.018135,
+    "new": 0.018873,
+    "ratio": 1.040695,
+    "limit": 0.404497,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.017061,
+    "new": 0.017335,
+    "ratio": 1.01606,
+    "limit": 0.293066,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/duckdb/large",
+   "command": "lint",
+   "input": "duckdb/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "bf203f6263f9934441274c96f79452d395c87c119deb9fc9799ca926725c9fe1",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.052973,
+     "min": 0.046774,
+     "max": 0.11765,
+     "mad": 0.004551
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.049713,
+     "min": 0.046442,
+     "max": 0.056972,
+     "mad": 0.000901
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.053735,
+     "min": 0.048366,
+     "max": 0.060376,
+     "mad": 0.002199
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.049693,
+     "min": 0.046243,
+     "max": 0.059426,
+     "mad": 0.000728
+    }
+   },
+   "wall": {
+    "base": 0.052973,
+    "new": 0.053735,
+    "ratio": 1.014385,
+    "limit": 0.380504,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.049713,
+    "new": 0.049693,
+    "ratio": 0.999598,
+    "limit": 0.100577,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/duckdb/small",
+   "command": "fix",
+   "input": "duckdb/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012275,
+     "min": 0.010228,
+     "max": 0.02535,
+     "mad": 0.001341
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010944,
+     "min": 0.009787,
+     "max": 0.012639,
+     "mad": 0.000491
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013778,
+     "min": 0.010122,
+     "max": 0.035337,
+     "mad": 0.002158
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011017,
+     "min": 0.009797,
+     "max": 0.01303,
+     "mad": 0.000396
+    }
+   },
+   "wall": {
+    "base": 0.012275,
+    "new": 0.013778,
+    "ratio": 1.122444,
+    "limit": 0.797619,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010944,
+    "new": 0.011017,
+    "ratio": 1.00667,
+    "limit": 0.456871,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/duckdb/medium",
+   "command": "fix",
+   "input": "duckdb/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "8a644d24d025e5090466cbbcd137f0590423abf5d0f3c148c45044d98ef58163",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.035779,
+     "min": 0.026568,
+     "max": 0.063845,
+     "mad": 0.005059
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029303,
+     "min": 0.025071,
+     "max": 0.037047,
+     "mad": 0.002399
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.031903,
+     "min": 0.026344,
+     "max": 0.046209,
+     "mad": 0.004499
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.028647,
+     "min": 0.024931,
+     "max": 0.03638,
+     "mad": 0.00202
+    }
+   },
+   "wall": {
+    "base": 0.035779,
+    "new": 0.031903,
+    "ratio": 0.891668,
+    "limit": 0.847251,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.029303,
+    "new": 0.028647,
+    "ratio": 0.977613,
+    "limit": 0.457147,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/duckdb/large",
+   "command": "fix",
+   "input": "duckdb/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "ed73c54d21faca1925c154754feec7331084c7773471004268b4c7cb0a742aa2",
+   "strict": {
+    "wall_s": {
+     "n": 11,
+     "median": 0.1937,
+     "min": 0.164088,
+     "max": 0.218273,
+     "mad": 0.011762
+    },
+    "cpu_s": {
+     "n": 11,
+     "median": 0.173353,
+     "min": 0.162503,
+     "max": 0.186133,
+     "mad": 0.005069
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 11,
+     "median": 0.185846,
+     "min": 0.17428,
+     "max": 0.21331,
+     "mad": 0.006198
+    },
+    "cpu_s": {
+     "n": 11,
+     "median": 0.167271,
+     "min": 0.153731,
+     "max": 0.181212,
+     "mad": 0.003467
+    }
+   },
+   "wall": {
+    "base": 0.1937,
+    "new": 0.185846,
+    "ratio": 0.959453,
+    "limit": 0.282219,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.173353,
+    "new": 0.167271,
+    "ratio": 0.964916,
+    "limit": 0.149903,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/exasol/small",
+   "command": "lint",
+   "input": "exasol/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "9d2aae30b9cbcce4c6bf103171ab5cdc5fe04621d218d34c7f5453962e19084c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010946,
+     "min": 0.007208,
+     "max": 0.01661,
+     "mad": 0.001612
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008647,
+     "min": 0.006834,
+     "max": 0.010606,
+     "mad": 0.000379
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010252,
+     "min": 0.007394,
+     "max": 0.016052,
+     "mad": 0.0015
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008322,
+     "min": 0.0071,
+     "max": 0.009434,
+     "mad": 0.000345
+    }
+   },
+   "wall": {
+    "base": 0.010946,
+    "new": 0.010252,
+    "ratio": 0.936598,
+    "limit": 0.880744,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.008647,
+    "new": 0.008322,
+    "ratio": 0.962415,
+    "limit": 0.578235,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/exasol/medium",
+   "command": "lint",
+   "input": "exasol/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "64d1b4f5345436c4d3b9926be58857c718f93eadf2452729fb02a30b36e7a788",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010733,
+     "min": 0.009839,
+     "max": 0.020527,
+     "mad": 0.000381
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010449,
+     "min": 0.009637,
+     "max": 0.013223,
+     "mad": 0.000337
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011118,
+     "min": 0.010001,
+     "max": 0.025244,
+     "mad": 0.000813
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010551,
+     "min": 0.00981,
+     "max": 0.011838,
+     "mad": 0.000357
+    }
+   },
+   "wall": {
+    "base": 0.010733,
+    "new": 0.011118,
+    "ratio": 1.035871,
+    "limit": 0.465853,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010449,
+    "new": 0.010551,
+    "ratio": 1.009762,
+    "limit": 0.478515,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/exasol/large",
+   "command": "lint",
+   "input": "exasol/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "0b471c46c4c78bdc75fbbefd27d89e610dae8946923d8a4bbcc210f5a89b083c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.035019,
+     "min": 0.02852,
+     "max": 0.07384,
+     "mad": 0.003396
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.031391,
+     "min": 0.028292,
+     "max": 0.035234,
+     "mad": 0.001316
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.035252,
+     "min": 0.028707,
+     "max": 0.047768,
+     "mad": 0.004806
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.031275,
+     "min": 0.028254,
+     "max": 0.033664,
+     "mad": 0.000898
+    }
+   },
+   "wall": {
+    "base": 0.035019,
+    "new": 0.035252,
+    "ratio": 1.006654,
+    "limit": 0.699926,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.031391,
+    "new": 0.031275,
+    "ratio": 0.996305,
+    "limit": 0.211908,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/exasol/small",
+   "command": "fix",
+   "input": "exasol/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007778,
+     "min": 0.006943,
+     "max": 0.018886,
+     "mad": 0.000691
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007038,
+     "min": 0.006606,
+     "max": 0.009485,
+     "mad": 0.000368
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008069,
+     "min": 0.007071,
+     "max": 0.022352,
+     "mad": 0.000819
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007071,
+     "min": 0.006567,
+     "max": 0.007929,
+     "mad": 0.00022
+    }
+   },
+   "wall": {
+    "base": 0.007778,
+    "new": 0.008069,
+    "ratio": 1.037413,
+    "limit": 0.642839,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.007038,
+    "new": 0.007071,
+    "ratio": 1.004689,
+    "limit": 0.710429,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/exasol/medium",
+   "command": "fix",
+   "input": "exasol/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013829,
+     "min": 0.011791,
+     "max": 0.027167,
+     "mad": 0.001183
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012694,
+     "min": 0.011502,
+     "max": 0.014667,
+     "mad": 0.000489
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013758,
+     "min": 0.011814,
+     "max": 0.025358,
+     "mad": 0.000745
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012697,
+     "min": 0.011488,
+     "max": 0.014014,
+     "mad": 0.000426
+    }
+   },
+   "wall": {
+    "base": 0.013829,
+    "new": 0.013758,
+    "ratio": 0.994866,
+    "limit": 0.419086,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.012694,
+    "new": 0.012697,
+    "ratio": 1.000236,
+    "limit": 0.393887,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/exasol/large",
+   "command": "fix",
+   "input": "exasol/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "88413d4d3f264379baa8f928c1920d8866954ce17ca371b3a3513d48fed24505",
+   "strict": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.111636,
+     "min": 0.090872,
+     "max": 0.160889,
+     "mad": 0.011843
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.097199,
+     "min": 0.081958,
+     "max": 0.113313,
+     "mad": 0.006079
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.115423,
+     "min": 0.095334,
+     "max": 0.158508,
+     "mad": 0.014125
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.099736,
+     "min": 0.087045,
+     "max": 0.11131,
+     "mad": 0.005375
+    }
+   },
+   "wall": {
+    "base": 0.111636,
+    "new": 0.115423,
+    "ratio": 1.033923,
+    "limit": 0.685385,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.097199,
+    "new": 0.099736,
+    "ratio": 1.026101,
+    "limit": 0.349302,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/flink/small",
+   "command": "lint",
+   "input": "flink/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "b5f4d7a6a07dc7eaee8b859386d2b6a39e6f2e1b323ef4fac973ad6dc3f26164",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005702,
+     "min": 0.005394,
+     "max": 0.008104,
+     "mad": 0.000211
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005356,
+     "min": 0.005146,
+     "max": 0.005813,
+     "mad": 7.5e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005626,
+     "min": 0.00524,
+     "max": 0.008251,
+     "mad": 0.000202
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005376,
+     "min": 0.005071,
+     "max": 0.005797,
+     "mad": 0.000156
+    }
+   },
+   "wall": {
+    "base": 0.005702,
+    "new": 0.005626,
+    "ratio": 0.986671,
+    "limit": 0.876885,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005356,
+    "new": 0.005376,
+    "ratio": 1.003734,
+    "limit": 0.933532,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/flink/medium",
+   "command": "lint",
+   "input": "flink/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "59197b8cf010cc39eb37a5e7118fb723ed88fe5132c4b9415e05a43f92e3b6b4",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.009919,
+     "min": 0.009486,
+     "max": 0.011676,
+     "mad": 0.000309
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.00964,
+     "min": 0.008764,
+     "max": 0.010053,
+     "mad": 0.000209
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.009989,
+     "min": 0.009235,
+     "max": 0.01592,
+     "mad": 0.00034
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009664,
+     "min": 0.009036,
+     "max": 0.010975,
+     "mad": 0.000256
+    }
+   },
+   "wall": {
+    "base": 0.009919,
+    "new": 0.009989,
+    "ratio": 1.007057,
+    "limit": 0.504083,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.00964,
+    "new": 0.009664,
+    "ratio": 1.00249,
+    "limit": 0.518672,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/flink/large",
+   "command": "lint",
+   "input": "flink/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "6eabd9f4059ed7261af97b72f2a25d24e822171edbee14dc809b2944edd80e79",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.032233,
+     "min": 0.028022,
+     "max": 0.045679,
+     "mad": 0.00234
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029317,
+     "min": 0.027285,
+     "max": 0.033021,
+     "mad": 0.000908
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.032699,
+     "min": 0.027787,
+     "max": 0.055451,
+     "mad": 0.002511
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029735,
+     "min": 0.027341,
+     "max": 0.03294,
+     "mad": 0.001117
+    }
+   },
+   "wall": {
+    "base": 0.032233,
+    "new": 0.032699,
+    "ratio": 1.014457,
+    "limit": 0.448163,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.029317,
+    "new": 0.029735,
+    "ratio": 1.014258,
+    "limit": 0.205611,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/flink/small",
+   "command": "fix",
+   "input": "flink/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00608,
+     "min": 0.005449,
+     "max": 0.010445,
+     "mad": 0.000367
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005692,
+     "min": 0.005242,
+     "max": 0.00618,
+     "mad": 0.000132
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005885,
+     "min": 0.005474,
+     "max": 0.009871,
+     "mad": 0.000208
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005564,
+     "min": 0.005216,
+     "max": 0.006299,
+     "mad": 0.000198
+    }
+   },
+   "wall": {
+    "base": 0.00608,
+    "new": 0.005885,
+    "ratio": 0.967928,
+    "limit": 0.822368,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005692,
+    "new": 0.005564,
+    "ratio": 0.977512,
+    "limit": 0.878426,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/flink/medium",
+   "command": "fix",
+   "input": "flink/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011068,
+     "min": 0.010163,
+     "max": 0.015559,
+     "mad": 0.000742
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010249,
+     "min": 0.009263,
+     "max": 0.011506,
+     "mad": 0.000277
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010856,
+     "min": 0.009657,
+     "max": 0.019689,
+     "mad": 0.000713
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010242,
+     "min": 0.009404,
+     "max": 0.011358,
+     "mad": 0.000332
+    }
+   },
+   "wall": {
+    "base": 0.011068,
+    "new": 0.010856,
+    "ratio": 0.980846,
+    "limit": 0.451753,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010249,
+    "new": 0.010242,
+    "ratio": 0.999317,
+    "limit": 0.487852,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/flink/large",
+   "command": "fix",
+   "input": "flink/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036011,
+     "min": 0.029403,
+     "max": 0.04256,
+     "mad": 0.002714
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.031704,
+     "min": 0.02901,
+     "max": 0.034663,
+     "mad": 0.000946
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036651,
+     "min": 0.030814,
+     "max": 0.0589,
+     "mad": 0.003916
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.031553,
+     "min": 0.030469,
+     "max": 0.036323,
+     "mad": 0.000752
+    }
+   },
+   "wall": {
+    "base": 0.036011,
+    "new": 0.036651,
+    "ratio": 1.017772,
+    "limit": 0.546635,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.031704,
+    "new": 0.031553,
+    "ratio": 0.995237,
+    "limit": 0.161014,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/greenplum/small",
+   "command": "lint",
+   "input": "greenplum/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "7efb4b8a17cc52e87714fd2105f7fc1bb54600c81365c662123908d320d06ba3",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010107,
+     "min": 0.009513,
+     "max": 0.015269,
+     "mad": 0.000517
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009664,
+     "min": 0.0092,
+     "max": 0.010536,
+     "mad": 0.000236
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010669,
+     "min": 0.009349,
+     "max": 0.015813,
+     "mad": 0.000964
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009771,
+     "min": 0.009118,
+     "max": 0.010319,
+     "mad": 0.000207
+    }
+   },
+   "wall": {
+    "base": 0.010107,
+    "new": 0.010669,
+    "ratio": 1.055605,
+    "limit": 0.494707,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009664,
+    "new": 0.009771,
+    "ratio": 1.011072,
+    "limit": 0.517384,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/greenplum/medium",
+   "command": "lint",
+   "input": "greenplum/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "12f2ca52d25ff6dc1b615476f37798d4a8ab99599458d397d88f242959dec784",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.015502,
+     "min": 0.013522,
+     "max": 0.034915,
+     "mad": 0.001662
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.014043,
+     "min": 0.01325,
+     "max": 0.015974,
+     "mad": 0.000624
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01582,
+     "min": 0.013961,
+     "max": 0.031873,
+     "mad": 0.001555
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.014236,
+     "min": 0.013446,
+     "max": 0.016143,
+     "mad": 0.000629
+    }
+   },
+   "wall": {
+    "base": 0.015502,
+    "new": 0.01582,
+    "ratio": 1.020513,
+    "limit": 0.616516,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.014043,
+    "new": 0.014236,
+    "ratio": 1.013744,
+    "limit": 0.356049,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/greenplum/large",
+   "command": "lint",
+   "input": "greenplum/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "9e7311ee571ddb0443ef288663fb59b9c1ad348e9e71b716ded4c5ed2227d790",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.040024,
+     "min": 0.031731,
+     "max": 0.051302,
+     "mad": 0.004138
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.036764,
+     "min": 0.030234,
+     "max": 0.040004,
+     "mad": 0.001891
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.041814,
+     "min": 0.031876,
+     "max": 0.059645,
+     "mad": 0.004583
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.037509,
+     "min": 0.031582,
+     "max": 0.039963,
+     "mad": 0.001513
+    }
+   },
+   "wall": {
+    "base": 0.040024,
+    "new": 0.041814,
+    "ratio": 1.044723,
+    "limit": 0.638977,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.036764,
+    "new": 0.037509,
+    "ratio": 1.020264,
+    "limit": 0.27532,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/greenplum/small",
+   "command": "fix",
+   "input": "greenplum/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "78bbd6e30fa9b069a3db5a3347f216fd48726dfe989ae9a4410bec6e8686d3bd",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012123,
+     "min": 0.01173,
+     "max": 0.019726,
+     "mad": 0.000334
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011396,
+     "min": 0.011143,
+     "max": 0.013443,
+     "mad": 0.000191
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012202,
+     "min": 0.011485,
+     "max": 0.019039,
+     "mad": 0.000355
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01144,
+     "min": 0.010899,
+     "max": 0.012928,
+     "mad": 0.000201
+    }
+   },
+   "wall": {
+    "base": 0.012123,
+    "new": 0.012202,
+    "ratio": 1.006517,
+    "limit": 0.412439,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.011396,
+    "new": 0.01144,
+    "ratio": 1.003861,
+    "limit": 0.43875,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/greenplum/medium",
+   "command": "fix",
+   "input": "greenplum/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "0a927d163c90272077e108171c953973f20dd148af2109376ed1febc324e776c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.021777,
+     "min": 0.018553,
+     "max": 0.083365,
+     "mad": 0.001909
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.018969,
+     "min": 0.01772,
+     "max": 0.038868,
+     "mad": 0.000376
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.020707,
+     "min": 0.018811,
+     "max": 0.030763,
+     "mad": 0.000673
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.019005,
+     "min": 0.017842,
+     "max": 0.021434,
+     "mad": 0.000316
+    }
+   },
+   "wall": {
+    "base": 0.021777,
+    "new": 0.020707,
+    "ratio": 0.950866,
+    "limit": 0.360487,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.018969,
+    "new": 0.019005,
+    "ratio": 1.001898,
+    "limit": 0.263588,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/greenplum/large",
+   "command": "fix",
+   "input": "greenplum/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "b0596eaa6ed2319ce3e40e2a71ad3614f9e88d413e0dc73273a8dd1e58b820de",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.085974,
+     "min": 0.075874,
+     "max": 0.131528,
+     "mad": 0.006021
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.082932,
+     "min": 0.072709,
+     "max": 0.091882,
+     "mad": 0.003012
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.086234,
+     "min": 0.07789,
+     "max": 0.12174,
+     "mad": 0.004406
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.082056,
+     "min": 0.072305,
+     "max": 0.089213,
+     "mad": 0.004246
+    }
+   },
+   "wall": {
+    "base": 0.085974,
+    "new": 0.086234,
+    "ratio": 1.003024,
+    "limit": 0.363379,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.082932,
+    "new": 0.082056,
+    "ratio": 0.989437,
+    "limit": 0.264192,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/hive/small",
+   "command": "lint",
+   "input": "hive/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "07ac40643f0884f71573c52ceccee409a014a7ecd84b824624d1fb3f82ceaa89",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006895,
+     "min": 0.006543,
+     "max": 0.012351,
+     "mad": 0.000148
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006652,
+     "min": 0.006257,
+     "max": 0.007782,
+     "mad": 0.000116
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007014,
+     "min": 0.006612,
+     "max": 0.009489,
+     "mad": 0.000281
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006687,
+     "min": 0.006391,
+     "max": 0.007444,
+     "mad": 0.000168
+    }
+   },
+   "wall": {
+    "base": 0.006895,
+    "new": 0.007014,
+    "ratio": 1.017259,
+    "limit": 0.725163,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006652,
+    "new": 0.006687,
+    "ratio": 1.005262,
+    "limit": 0.751654,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/hive/medium",
+   "command": "lint",
+   "input": "hive/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "785b0c66a388496edb867fc9efa90714ce14cd0988d94e9633d4741d985e844c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011007,
+     "min": 0.009795,
+     "max": 0.027673,
+     "mad": 0.000423
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010475,
+     "min": 0.009536,
+     "max": 0.01276,
+     "mad": 0.00023
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010905,
+     "min": 0.010022,
+     "max": 0.022768,
+     "mad": 0.000629
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010388,
+     "min": 0.009764,
+     "max": 0.01176,
+     "mad": 0.000274
+    }
+   },
+   "wall": {
+    "base": 0.011007,
+    "new": 0.010905,
+    "ratio": 0.990733,
+    "limit": 0.454256,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010475,
+    "new": 0.010388,
+    "ratio": 0.991695,
+    "limit": 0.477327,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/hive/large",
+   "command": "lint",
+   "input": "hive/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "7e300e890dee47324c91f1a6d1b2be69fa22946457ab1f1135e620d4ec1944ee",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.047383,
+     "min": 0.039736,
+     "max": 0.06996,
+     "mad": 0.005274
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.042901,
+     "min": 0.039361,
+     "max": 0.046029,
+     "mad": 0.000744
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.046132,
+     "min": 0.041155,
+     "max": 0.06785,
+     "mad": 0.003738
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.043249,
+     "min": 0.03984,
+     "max": 0.045913,
+     "mad": 0.001278
+    }
+   },
+   "wall": {
+    "base": 0.047383,
+    "new": 0.046132,
+    "ratio": 0.973598,
+    "limit": 0.577002,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.042901,
+    "new": 0.043249,
+    "ratio": 1.008112,
+    "limit": 0.140676,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/hive/small",
+   "command": "fix",
+   "input": "hive/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "5ba017d241831b832c9969fbbae0112e9318d9e375c5e77f79e048003a0c9eb2",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010291,
+     "min": 0.009296,
+     "max": 0.019377,
+     "mad": 0.000674
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009243,
+     "min": 0.008663,
+     "max": 0.010418,
+     "mad": 0.000286
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010701,
+     "min": 0.009446,
+     "max": 0.02668,
+     "mad": 0.001044
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009112,
+     "min": 0.008684,
+     "max": 0.01003,
+     "mad": 0.000249
+    }
+   },
+   "wall": {
+    "base": 0.010291,
+    "new": 0.010701,
+    "ratio": 1.039841,
+    "limit": 0.489165,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009243,
+    "new": 0.009112,
+    "ratio": 0.985827,
+    "limit": 0.54095,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/hive/medium",
+   "command": "fix",
+   "input": "hive/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "0e4dcd32da9120a733ad6b3b553641b3548c8cfb65e42f7691d93967cca43ac1",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.019172,
+     "min": 0.01635,
+     "max": 0.03683,
+     "mad": 0.001809
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.016647,
+     "min": 0.015334,
+     "max": 0.021401,
+     "mad": 0.000503
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.017496,
+     "min": 0.016453,
+     "max": 0.027465,
+     "mad": 0.000499
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.016269,
+     "min": 0.015339,
+     "max": 0.017309,
+     "mad": 0.00017
+    }
+   },
+   "wall": {
+    "base": 0.019172,
+    "new": 0.017496,
+    "ratio": 0.912581,
+    "limit": 0.368631,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.016647,
+    "new": 0.016269,
+    "ratio": 0.977293,
+    "limit": 0.300354,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/hive/large",
+   "command": "fix",
+   "input": "hive/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "1b61d5d1144a31eaf2abd59ec8e57b3e2cb06e6c601f61d498d7159ab66c19e1",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.095483,
+     "min": 0.074624,
+     "max": 0.136276,
+     "mad": 0.011922
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.084101,
+     "min": 0.07362,
+     "max": 0.096439,
+     "mad": 0.003195
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.095213,
+     "min": 0.08028,
+     "max": 0.14469,
+     "mad": 0.011997
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.084371,
+     "min": 0.076953,
+     "max": 0.09731,
+     "mad": 0.003287
+    }
+   },
+   "wall": {
+    "base": 0.095483,
+    "new": 0.095213,
+    "ratio": 0.997172,
+    "limit": 0.752585,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.084101,
+    "new": 0.084371,
+    "ratio": 1.00321,
+    "limit": 0.230847,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/impala/small",
+   "command": "lint",
+   "input": "impala/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "ca2ad02405f3b0b3a110c752dcb88d9bedb80217bc32bb1beee750e2583b2f4e",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008483,
+     "min": 0.007326,
+     "max": 0.01968,
+     "mad": 0.00082
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007838,
+     "min": 0.007066,
+     "max": 0.0091,
+     "mad": 0.00043
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00819,
+     "min": 0.007733,
+     "max": 0.016626,
+     "mad": 0.000383
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007668,
+     "min": 0.007264,
+     "max": 0.009011,
+     "mad": 0.00022
+    }
+   },
+   "wall": {
+    "base": 0.008483,
+    "new": 0.00819,
+    "ratio": 0.96546,
+    "limit": 0.589414,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.007838,
+    "new": 0.007668,
+    "ratio": 0.978311,
+    "limit": 0.637918,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/impala/medium",
+   "command": "lint",
+   "input": "impala/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "d33f5685d9d4c3b191cd1f0701bb357cf2d7e28c61cc13fcd8eb93c9a8b7d9e9",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.016095,
+     "min": 0.014134,
+     "max": 0.025784,
+     "mad": 0.001301
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.015138,
+     "min": 0.013888,
+     "max": 0.016307,
+     "mad": 0.000506
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.015683,
+     "min": 0.014306,
+     "max": 0.028622,
+     "mad": 0.000767
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.014891,
+     "min": 0.013482,
+     "max": 0.017118,
+     "mad": 0.000692
+    }
+   },
+   "wall": {
+    "base": 0.016095,
+    "new": 0.015683,
+    "ratio": 0.974402,
+    "limit": 0.389217,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.015138,
+    "new": 0.014891,
+    "ratio": 0.983683,
+    "limit": 0.330295,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/impala/large",
+   "command": "lint",
+   "input": "impala/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "b04f4b157606b29211e1290017bd3755a8722c70f63f9813d568b3a0419f4bf6",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.049007,
+     "min": 0.043605,
+     "max": 0.070312,
+     "mad": 0.003724
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.04554,
+     "min": 0.041708,
+     "max": 0.052592,
+     "mad": 0.001177
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.051982,
+     "min": 0.043116,
+     "max": 0.073879,
+     "mad": 0.005834
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.04659,
+     "min": 0.040579,
+     "max": 0.051646,
+     "mad": 0.001174
+    }
+   },
+   "wall": {
+    "base": 0.049007,
+    "new": 0.051982,
+    "ratio": 1.060706,
+    "limit": 0.564661,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.04554,
+    "new": 0.04659,
+    "ratio": 1.023057,
+    "limit": 0.153132,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/impala/small",
+   "command": "fix",
+   "input": "impala/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007173,
+     "min": 0.006607,
+     "max": 0.015344,
+     "mad": 0.000277
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006926,
+     "min": 0.006392,
+     "max": 0.008919,
+     "mad": 0.000254
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007357,
+     "min": 0.006667,
+     "max": 0.02407,
+     "mad": 0.000432
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007001,
+     "min": 0.006451,
+     "max": 0.007918,
+     "mad": 0.000192
+    }
+   },
+   "wall": {
+    "base": 0.007173,
+    "new": 0.007357,
+    "ratio": 1.025652,
+    "limit": 0.697058,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006926,
+    "new": 0.007001,
+    "ratio": 1.010829,
+    "limit": 0.721917,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/impala/medium",
+   "command": "fix",
+   "input": "impala/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "65ca760700aed65229fccc91c82fa1a5d6f5a777e15e866e94e5a30e9cf45843",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.023841,
+     "min": 0.022092,
+     "max": 0.03334,
+     "mad": 0.00134
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.022212,
+     "min": 0.021218,
+     "max": 0.024977,
+     "mad": 0.000566
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.023572,
+     "min": 0.022548,
+     "max": 0.044692,
+     "mad": 0.000783
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.022454,
+     "min": 0.021463,
+     "max": 0.026666,
+     "mad": 0.000507
+    }
+   },
+   "wall": {
+    "base": 0.023841,
+    "new": 0.023572,
+    "ratio": 0.988717,
+    "limit": 0.268269,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.022212,
+    "new": 0.022454,
+    "ratio": 1.010895,
+    "limit": 0.225104,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/impala/large",
+   "command": "fix",
+   "input": "impala/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "c71d5891c84915130d15afcbb21782d95cd160c727314d3e4333d8ca0e7f0d82",
+   "strict": {
+    "wall_s": {
+     "n": 19,
+     "median": 0.108469,
+     "min": 0.086798,
+     "max": 0.144498,
+     "mad": 0.010996
+    },
+    "cpu_s": {
+     "n": 19,
+     "median": 0.094383,
+     "min": 0.084175,
+     "max": 0.105356,
+     "mad": 0.007041
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.107209,
+     "min": 0.088127,
+     "max": 0.143557,
+     "mad": 0.012659
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.094218,
+     "min": 0.086682,
+     "max": 0.104091,
+     "mad": 0.00428
+    }
+   },
+   "wall": {
+    "base": 0.108469,
+    "new": 0.107209,
+    "ratio": 0.988384,
+    "limit": 0.658357,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.094383,
+    "new": 0.094218,
+    "ratio": 0.998252,
+    "limit": 0.360081,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/mariadb/small",
+   "command": "lint",
+   "input": "mariadb/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "da0470ca92d1be2da0ac21c2d5ad520b0ff17fc3c58291ffaa9759ae3fc0b5a8",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007124,
+     "min": 0.006722,
+     "max": 0.008091,
+     "mad": 0.000234
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006766,
+     "min": 0.006444,
+     "max": 0.007255,
+     "mad": 0.000113
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007177,
+     "min": 0.006719,
+     "max": 0.009568,
+     "mad": 0.000267
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006802,
+     "min": 0.00646,
+     "max": 0.008374,
+     "mad": 0.000174
+    }
+   },
+   "wall": {
+    "base": 0.007124,
+    "new": 0.007177,
+    "ratio": 1.00744,
+    "limit": 0.701853,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006766,
+    "new": 0.006802,
+    "ratio": 1.005321,
+    "limit": 0.738989,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/mariadb/medium",
+   "command": "lint",
+   "input": "mariadb/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "b44965b78232c669e5a43439e857ea897cd9ae7c8cdd6b7d0b133cc805e5b7db",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01062,
+     "min": 0.009141,
+     "max": 0.017604,
+     "mad": 0.001088
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010114,
+     "min": 0.008986,
+     "max": 0.011717,
+     "mad": 0.000786
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010326,
+     "min": 0.00942,
+     "max": 0.013948,
+     "mad": 0.000564
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009895,
+     "min": 0.009143,
+     "max": 0.010956,
+     "mad": 0.000342
+    }
+   },
+   "wall": {
+    "base": 0.01062,
+    "new": 0.010326,
+    "ratio": 0.972316,
+    "limit": 0.471203,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010114,
+    "new": 0.009895,
+    "ratio": 0.978347,
+    "limit": 0.494364,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/mariadb/large",
+   "command": "lint",
+   "input": "mariadb/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "bc13a7bcf8438a778d45431e68b68efd425dcb33ce389c96f0cd5ae86c421219",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.032688,
+     "min": 0.029731,
+     "max": 0.0443,
+     "mad": 0.002021
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.030961,
+     "min": 0.029137,
+     "max": 0.036097,
+     "mad": 0.001071
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.032939,
+     "min": 0.028325,
+     "max": 0.046123,
+     "mad": 0.00255
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.030911,
+     "min": 0.028017,
+     "max": 0.034842,
+     "mad": 0.001207
+    }
+   },
+   "wall": {
+    "base": 0.032688,
+    "new": 0.032939,
+    "ratio": 1.007679,
+    "limit": 0.417728,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.030961,
+    "new": 0.030911,
+    "ratio": 0.998385,
+    "limit": 0.220918,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/mariadb/small",
+   "command": "fix",
+   "input": "mariadb/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "635cec608f6e9c0ffa46b39ed83ac2517731d9ced0b9915a729133103c6d040e",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010244,
+     "min": 0.009436,
+     "max": 0.018862,
+     "mad": 0.0006
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009336,
+     "min": 0.008845,
+     "max": 0.010552,
+     "mad": 0.000334
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010056,
+     "min": 0.009413,
+     "max": 0.016594,
+     "mad": 0.000243
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009359,
+     "min": 0.008909,
+     "max": 0.010671,
+     "mad": 0.000175
+    }
+   },
+   "wall": {
+    "base": 0.010244,
+    "new": 0.010056,
+    "ratio": 0.981648,
+    "limit": 0.488091,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009336,
+    "new": 0.009359,
+    "ratio": 1.002464,
+    "limit": 0.535561,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/mariadb/medium",
+   "command": "fix",
+   "input": "mariadb/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "d4742c1fe4fb0e5cf6ae7eab65671f45eb8900616ef994f5d3baa30031cf946e",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.016175,
+     "min": 0.015216,
+     "max": 0.02293,
+     "mad": 0.000458
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.015389,
+     "min": 0.014409,
+     "max": 0.015932,
+     "mad": 0.000231
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.016597,
+     "min": 0.015631,
+     "max": 0.026859,
+     "mad": 0.00062
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.015231,
+     "min": 0.014695,
+     "max": 0.017041,
+     "mad": 0.000218
+    }
+   },
+   "wall": {
+    "base": 0.016175,
+    "new": 0.016597,
+    "ratio": 1.02609,
+    "limit": 0.309119,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.015389,
+    "new": 0.015231,
+    "ratio": 0.989733,
+    "limit": 0.324907,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/mariadb/large",
+   "command": "fix",
+   "input": "mariadb/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "c1ae40aaf277ee3fe5a27cd7f78724fec25caf728f0b9021d97948ea45b20cd1",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.061549,
+     "min": 0.052536,
+     "max": 0.082571,
+     "mad": 0.004849
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.056667,
+     "min": 0.051163,
+     "max": 0.065387,
+     "mad": 0.001625
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.060003,
+     "min": 0.053394,
+     "max": 0.076715,
+     "mad": 0.003579
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.057071,
+     "min": 0.051981,
+     "max": 0.061019,
+     "mad": 0.002108
+    }
+   },
+   "wall": {
+    "base": 0.061549,
+    "new": 0.060003,
+    "ratio": 0.974882,
+    "limit": 0.415289,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.056667,
+    "new": 0.057071,
+    "ratio": 1.007129,
+    "limit": 0.196838,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/materialize/small",
+   "command": "lint",
+   "input": "materialize/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "7068fc016f128ba63a01a85130ad5d656f7cc0ba0a314073166684d058f0702c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007335,
+     "min": 0.007021,
+     "max": 0.013443,
+     "mad": 0.000239
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006987,
+     "min": 0.006673,
+     "max": 0.007641,
+     "mad": 0.000201
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007464,
+     "min": 0.006965,
+     "max": 0.009683,
+     "mad": 0.000345
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006992,
+     "min": 0.006699,
+     "max": 0.008067,
+     "mad": 0.000133
+    }
+   },
+   "wall": {
+    "base": 0.007335,
+    "new": 0.007464,
+    "ratio": 1.017587,
+    "limit": 0.681663,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006987,
+    "new": 0.006992,
+    "ratio": 1.000716,
+    "limit": 0.715615,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/materialize/medium",
+   "command": "lint",
+   "input": "materialize/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "59dc2b5a532b6f036ec03d22113f1652ce6f77f2e5afa23ef66b9a8bc163b2c7",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012889,
+     "min": 0.01214,
+     "max": 0.015634,
+     "mad": 0.000496
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012192,
+     "min": 0.011769,
+     "max": 0.013103,
+     "mad": 0.000237
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012767,
+     "min": 0.011979,
+     "max": 0.031555,
+     "mad": 0.000465
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012313,
+     "min": 0.011664,
+     "max": 0.013477,
+     "mad": 0.000269
+    }
+   },
+   "wall": {
+    "base": 0.012889,
+    "new": 0.012767,
+    "ratio": 0.990535,
+    "limit": 0.387928,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.012192,
+    "new": 0.012313,
+    "ratio": 1.009925,
+    "limit": 0.410105,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/materialize/large",
+   "command": "lint",
+   "input": "materialize/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "36cbe91e16730243606de8e7077bb5eb155772630afd2ec690377202cf682665",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.034125,
+     "min": 0.032634,
+     "max": 0.053317,
+     "mad": 0.001081
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.033343,
+     "min": 0.03225,
+     "max": 0.035403,
+     "mad": 0.000732
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.034659,
+     "min": 0.031962,
+     "max": 0.045809,
+     "mad": 0.001786
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.033485,
+     "min": 0.031444,
+     "max": 0.035795,
+     "mad": 0.000971
+    }
+   },
+   "wall": {
+    "base": 0.034125,
+    "new": 0.034659,
+    "ratio": 1.015648,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.033343,
+    "new": 0.033485,
+    "ratio": 1.004259,
+    "limit": 0.152855,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/materialize/small",
+   "command": "fix",
+   "input": "materialize/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "8120aed423263dc606233ad8e242b1314a07473080bc71cde610683a739c36f8",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010087,
+     "min": 0.009658,
+     "max": 0.011186,
+     "mad": 0.000259
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.00933,
+     "min": 0.009105,
+     "max": 0.010096,
+     "mad": 0.00014
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010044,
+     "min": 0.009483,
+     "max": 0.018341,
+     "mad": 0.000293
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.00935,
+     "min": 0.008776,
+     "max": 0.010266,
+     "mad": 0.000278
+    }
+   },
+   "wall": {
+    "base": 0.010087,
+    "new": 0.010044,
+    "ratio": 0.995737,
+    "limit": 0.495688,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.00933,
+    "new": 0.00935,
+    "ratio": 1.002144,
+    "limit": 0.535906,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/materialize/medium",
+   "command": "fix",
+   "input": "materialize/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "8120aed423263dc606233ad8e242b1314a07473080bc71cde610683a739c36f8",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.020373,
+     "min": 0.018429,
+     "max": 0.037781,
+     "mad": 0.001427
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.018995,
+     "min": 0.017726,
+     "max": 0.02154,
+     "mad": 0.000562
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.020864,
+     "min": 0.01792,
+     "max": 0.025555,
+     "mad": 0.001285
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.019026,
+     "min": 0.017262,
+     "max": 0.021533,
+     "mad": 0.000377
+    }
+   },
+   "wall": {
+    "base": 0.020373,
+    "new": 0.020864,
+    "ratio": 1.024101,
+    "limit": 0.394899,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.018995,
+    "new": 0.019026,
+    "ratio": 1.001632,
+    "limit": 0.263227,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/materialize/large",
+   "command": "fix",
+   "input": "materialize/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "2021a5b0dbcba062309da080867bab2f39d4e799448f77172d1466e54634f255",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.095466,
+     "min": 0.086059,
+     "max": 0.135905,
+     "mad": 0.008157
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.087218,
+     "min": 0.079123,
+     "max": 0.098418,
+     "mad": 0.002957
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.098689,
+     "min": 0.084078,
+     "max": 0.115715,
+     "mad": 0.006807
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.088417,
+     "min": 0.079425,
+     "max": 0.090045,
+     "mad": 0.001618
+    }
+   },
+   "wall": {
+    "base": 0.095466,
+    "new": 0.098689,
+    "ratio": 1.033761,
+    "limit": 0.463255,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.087218,
+    "new": 0.088417,
+    "ratio": 1.013747,
+    "limit": 0.15661,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/mysql/small",
+   "command": "lint",
+   "input": "mysql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "1dd31731e4b334b238ebb463856506fc7653a284e9b9d6cf745e6b8346a0baf4",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006973,
+     "min": 0.006554,
+     "max": 0.01196,
+     "mad": 0.000266
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006569,
+     "min": 0.006317,
+     "max": 0.009257,
+     "mad": 0.000193
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006883,
+     "min": 0.006451,
+     "max": 0.02292,
+     "mad": 0.000276
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006583,
+     "min": 0.006165,
+     "max": 0.007224,
+     "mad": 0.000147
+    }
+   },
+   "wall": {
+    "base": 0.006973,
+    "new": 0.006883,
+    "ratio": 0.987093,
+    "limit": 0.717051,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006569,
+    "new": 0.006583,
+    "ratio": 1.002131,
+    "limit": 0.761151,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/mysql/medium",
+   "command": "lint",
+   "input": "mysql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "2460c23200c761536e5c9f4d9c59f70e8a49e3ea63e8d458cc8c8d07686cf1ac",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012953,
+     "min": 0.01143,
+     "max": 0.019948,
+     "mad": 0.000935
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012144,
+     "min": 0.01116,
+     "max": 0.015694,
+     "mad": 0.000555
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012937,
+     "min": 0.011734,
+     "max": 0.018272,
+     "mad": 0.00115
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012183,
+     "min": 0.011316,
+     "max": 0.013425,
+     "mad": 0.000303
+    }
+   },
+   "wall": {
+    "base": 0.012953,
+    "new": 0.012937,
+    "ratio": 0.998765,
+    "limit": 0.483229,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.012144,
+    "new": 0.012183,
+    "ratio": 1.003211,
+    "limit": 0.411726,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/mysql/large",
+   "command": "lint",
+   "input": "mysql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "0813f633d2ae6ff4062cb27ac69dc80a5acb3ef56d187b2c8148a77309827049",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.041927,
+     "min": 0.034801,
+     "max": 0.058009,
+     "mad": 0.005159
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.036371,
+     "min": 0.034122,
+     "max": 0.044208,
+     "mad": 0.001411
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.039062,
+     "min": 0.034858,
+     "max": 0.05458,
+     "mad": 0.002343
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.036781,
+     "min": 0.034316,
+     "max": 0.039825,
+     "mad": 0.001019
+    }
+   },
+   "wall": {
+    "base": 0.041927,
+    "new": 0.039062,
+    "ratio": 0.931667,
+    "limit": 0.549086,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.036371,
+    "new": 0.036781,
+    "ratio": 1.011273,
+    "limit": 0.199497,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/mysql/small",
+   "command": "fix",
+   "input": "mysql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "c601b6989e9f3d3f6895eb21675684af22958a00526abc01ca4ec5bea1256262",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011576,
+     "min": 0.009773,
+     "max": 0.021198,
+     "mad": 0.001389
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010008,
+     "min": 0.009309,
+     "max": 0.011073,
+     "mad": 0.000395
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010931,
+     "min": 0.00976,
+     "max": 0.016431,
+     "mad": 0.000886
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009801,
+     "min": 0.009162,
+     "max": 0.011951,
+     "mad": 0.000312
+    }
+   },
+   "wall": {
+    "base": 0.011576,
+    "new": 0.010931,
+    "ratio": 0.944281,
+    "limit": 0.603131,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010008,
+    "new": 0.009801,
+    "ratio": 0.979317,
+    "limit": 0.4996,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/mysql/medium",
+   "command": "fix",
+   "input": "mysql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "10ecbaee00512f3da16020c12d514a80b3f5a59da682b352040a91809ecd84ff",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.031494,
+     "min": 0.027505,
+     "max": 0.044609,
+     "mad": 0.002775
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.028104,
+     "min": 0.026404,
+     "max": 0.033027,
+     "mad": 0.000667
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.031133,
+     "min": 0.027352,
+     "max": 0.046107,
+     "mad": 0.002321
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.028062,
+     "min": 0.026575,
+     "max": 0.030948,
+     "mad": 0.000837
+    }
+   },
+   "wall": {
+    "base": 0.031494,
+    "new": 0.031133,
+    "ratio": 0.988537,
+    "limit": 0.487989,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.028104,
+    "new": 0.028062,
+    "ratio": 0.998506,
+    "limit": 0.177911,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/mysql/large",
+   "command": "fix",
+   "input": "mysql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "5c42ebe966cbad4e78b872ec25c9a3b7fca0983a1ce0d4cab48d8be8ee5fef77",
+   "strict": {
+    "wall_s": {
+     "n": 15,
+     "median": 0.131917,
+     "min": 0.11285,
+     "max": 0.221884,
+     "mad": 0.009313
+    },
+    "cpu_s": {
+     "n": 15,
+     "median": 0.121665,
+     "min": 0.10949,
+     "max": 0.134578,
+     "mad": 0.001786
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.145506,
+     "min": 0.120084,
+     "max": 0.187436,
+     "mad": 0.014953
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.12613,
+     "min": 0.115452,
+     "max": 0.139189,
+     "mad": 0.006364
+    }
+   },
+   "wall": {
+    "base": 0.131917,
+    "new": 0.145506,
+    "ratio": 1.103012,
+    "limit": 0.520089,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.121665,
+    "new": 0.12613,
+    "ratio": 1.036699,
+    "limit": 0.195407,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/oracle/small",
+   "command": "lint",
+   "input": "oracle/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "01c1c0220d8ca3f616718b3f494f3f780ec4dd6ab242e0e12d02a7284927a476",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008536,
+     "min": 0.007749,
+     "max": 0.012018,
+     "mad": 0.000361
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008118,
+     "min": 0.007539,
+     "max": 0.00872,
+     "mad": 0.000224
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008268,
+     "min": 0.007689,
+     "max": 0.010719,
+     "mad": 0.000301
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007988,
+     "min": 0.007504,
+     "max": 0.008548,
+     "mad": 0.000271
+    }
+   },
+   "wall": {
+    "base": 0.008536,
+    "new": 0.008268,
+    "ratio": 0.968604,
+    "limit": 0.585754,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.008118,
+    "new": 0.007988,
+    "ratio": 0.983986,
+    "limit": 0.615915,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/oracle/medium",
+   "command": "lint",
+   "input": "oracle/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "27f354cd28576f7e03d3b590e0234526435ae97a0c8bf5a0ce9ad3c8626a7a7c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.015272,
+     "min": 0.013958,
+     "max": 0.026866,
+     "mad": 0.000773
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.014832,
+     "min": 0.013757,
+     "max": 0.016882,
+     "mad": 0.000611
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.015969,
+     "min": 0.01434,
+     "max": 0.022235,
+     "mad": 0.001437
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.015137,
+     "min": 0.014071,
+     "max": 0.01672,
+     "mad": 0.000717
+    }
+   },
+   "wall": {
+    "base": 0.015272,
+    "new": 0.015969,
+    "ratio": 1.045639,
+    "limit": 0.421807,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.014832,
+    "new": 0.015137,
+    "ratio": 1.020564,
+    "limit": 0.337109,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/oracle/large",
+   "command": "lint",
+   "input": "oracle/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "b56ce70bf714f2557a09b743ef7fb47ee1bc358f4193c1f6e51a2f417279766d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.053578,
+     "min": 0.038816,
+     "max": 0.075856,
+     "mad": 0.004821
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.044035,
+     "min": 0.037939,
+     "max": 0.053463,
+     "mad": 0.004188
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.05029,
+     "min": 0.03901,
+     "max": 0.068928,
+     "mad": 0.007049
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.043345,
+     "min": 0.038024,
+     "max": 0.050292,
+     "mad": 0.003405
+    }
+   },
+   "wall": {
+    "base": 0.053578,
+    "new": 0.05029,
+    "ratio": 0.938632,
+    "limit": 0.690444,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.044035,
+    "new": 0.043345,
+    "ratio": 0.984331,
+    "limit": 0.520986,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/oracle/small",
+   "command": "fix",
+   "input": "oracle/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "69fbb9ef8cf191c9ff99f75ae015252ae352e27ac956a2137c38108f8744dd31",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012356,
+     "min": 0.011779,
+     "max": 0.021992,
+     "mad": 0.000253
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011443,
+     "min": 0.010903,
+     "max": 0.015174,
+     "mad": 0.000205
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012324,
+     "min": 0.011741,
+     "max": 0.025723,
+     "mad": 0.000284
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011405,
+     "min": 0.011115,
+     "max": 0.014469,
+     "mad": 0.00015
+    }
+   },
+   "wall": {
+    "base": 0.012356,
+    "new": 0.012324,
+    "ratio": 0.99741,
+    "limit": 0.404662,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.011443,
+    "new": 0.011405,
+    "ratio": 0.996679,
+    "limit": 0.436948,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/oracle/medium",
+   "command": "fix",
+   "input": "oracle/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "bb22cd046016a6fc3a8c35916cb7793f1dd4698cc85241e247a6727a6749dc58",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036825,
+     "min": 0.034159,
+     "max": 0.061897,
+     "mad": 0.001874
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.034977,
+     "min": 0.033202,
+     "max": 0.040993,
+     "mad": 0.001191
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036137,
+     "min": 0.033135,
+     "max": 0.054717,
+     "mad": 0.000892
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.034556,
+     "min": 0.032453,
+     "max": 0.038815,
+     "mad": 0.000625
+    }
+   },
+   "wall": {
+    "base": 0.036825,
+    "new": 0.036137,
+    "ratio": 0.981317,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.034977,
+    "new": 0.034556,
+    "ratio": 0.987964,
+    "limit": 0.156413,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/oracle/large",
+   "command": "fix",
+   "input": "oracle/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "b7e0fb94aee2d6d34f0ce00e69c943982218613ded1988bde21a1a89434cc47b",
+   "strict": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.113545,
+     "min": 0.101816,
+     "max": 0.136529,
+     "mad": 0.006141
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.109409,
+     "min": 0.101078,
+     "max": 0.118489,
+     "mad": 0.003261
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 17,
+     "median": 0.115924,
+     "min": 0.104568,
+     "max": 0.162238,
+     "mad": 0.005307
+    },
+    "cpu_s": {
+     "n": 17,
+     "median": 0.10931,
+     "min": 0.103342,
+     "max": 0.125363,
+     "mad": 0.004809
+    }
+   },
+   "wall": {
+    "base": 0.113545,
+    "new": 0.115924,
+    "ratio": 1.020952,
+    "limit": 0.299593,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.109409,
+    "new": 0.10931,
+    "ratio": 0.999095,
+    "limit": 0.221399,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/postgres/small",
+   "command": "lint",
+   "input": "postgres/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "8f2452187b4849d017233cd649a8bc7f7b19a1c722310faedc69054f42fa40fc",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008632,
+     "min": 0.008135,
+     "max": 0.014183,
+     "mad": 0.000226
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008334,
+     "min": 0.00794,
+     "max": 0.009222,
+     "mad": 9.9e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008539,
+     "min": 0.008103,
+     "max": 0.011644,
+     "mad": 0.000141
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008273,
+     "min": 0.00791,
+     "max": 0.009022,
+     "mad": 0.00015
+    }
+   },
+   "wall": {
+    "base": 0.008632,
+    "new": 0.008539,
+    "ratio": 0.989226,
+    "limit": 0.57924,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.008334,
+    "new": 0.008273,
+    "ratio": 0.992681,
+    "limit": 0.599952,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/postgres/medium",
+   "command": "lint",
+   "input": "postgres/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "c45578e95f5dd9100a4d11dfc2205019e69b183c7d1408902dbd91bf84d74776",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012789,
+     "min": 0.012198,
+     "max": 0.01381,
+     "mad": 0.000246
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01257,
+     "min": 0.011821,
+     "max": 0.013077,
+     "mad": 0.000248
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012807,
+     "min": 0.012048,
+     "max": 0.021353,
+     "mad": 0.000358
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012502,
+     "min": 0.011787,
+     "max": 0.013439,
+     "mad": 0.000338
+    }
+   },
+   "wall": {
+    "base": 0.012789,
+    "new": 0.012807,
+    "ratio": 1.001407,
+    "limit": 0.390961,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.01257,
+    "new": 0.012502,
+    "ratio": 0.99459,
+    "limit": 0.397772,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/postgres/large",
+   "command": "lint",
+   "input": "postgres/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "a2e88165262917fc45980f8d44617298a7cda1d146b7e1be01caeab43f3296f3",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.030489,
+     "min": 0.028242,
+     "max": 0.054404,
+     "mad": 0.001161
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029753,
+     "min": 0.027979,
+     "max": 0.033936,
+     "mad": 0.000846
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.030837,
+     "min": 0.027941,
+     "max": 0.046343,
+     "mad": 0.00188
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.029697,
+     "min": 0.027425,
+     "max": 0.034641,
+     "mad": 0.001262
+    }
+   },
+   "wall": {
+    "base": 0.030489,
+    "new": 0.030837,
+    "ratio": 1.011414,
+    "limit": 0.297135,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.029753,
+    "new": 0.029697,
+    "ratio": 0.998118,
+    "limit": 0.21279,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/postgres/small",
+   "command": "fix",
+   "input": "postgres/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "288ae39b130759bb5f63c0a55c26c8554ca527c042f94de614fa989d328b9148",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011603,
+     "min": 0.011283,
+     "max": 0.017781,
+     "mad": 0.000241
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01091,
+     "min": 0.010653,
+     "max": 0.011775,
+     "mad": 0.000156
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011675,
+     "min": 0.010982,
+     "max": 0.020065,
+     "mad": 0.000235
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010983,
+     "min": 0.010452,
+     "max": 0.011488,
+     "mad": 0.000184
+    }
+   },
+   "wall": {
+    "base": 0.011603,
+    "new": 0.011675,
+    "ratio": 1.006205,
+    "limit": 0.430923,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.01091,
+    "new": 0.010983,
+    "ratio": 1.006691,
+    "limit": 0.458295,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/postgres/medium",
+   "command": "fix",
+   "input": "postgres/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "99ba9c13fb283fccee44c547c5026735e47255cbad31e306d385c788a9ffa979",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.020009,
+     "min": 0.018957,
+     "max": 0.02957,
+     "mad": 0.000535
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.018972,
+     "min": 0.018245,
+     "max": 0.021342,
+     "mad": 0.000195
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.019963,
+     "min": 0.018877,
+     "max": 0.022536,
+     "mad": 0.000827
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01894,
+     "min": 0.018238,
+     "max": 0.020294,
+     "mad": 0.000427
+    }
+   },
+   "wall": {
+    "base": 0.020009,
+    "new": 0.019963,
+    "ratio": 0.997701,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.018972,
+    "new": 0.01894,
+    "ratio": 0.998313,
+    "limit": 0.263546,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/postgres/large",
+   "command": "fix",
+   "input": "postgres/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "6f4428c803d6aed424cb22ec0cd18656fb5ee006f37abb913774207451c5bc86",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.09772,
+     "min": 0.089705,
+     "max": 0.125241,
+     "mad": 0.002228
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.094539,
+     "min": 0.088261,
+     "max": 0.101494,
+     "mad": 0.002145
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 19,
+     "median": 0.104453,
+     "min": 0.091933,
+     "max": 0.140283,
+     "mad": 0.005971
+    },
+    "cpu_s": {
+     "n": 19,
+     "median": 0.095393,
+     "min": 0.090826,
+     "max": 0.10379,
+     "mad": 0.003108
+    }
+   },
+   "wall": {
+    "base": 0.09772,
+    "new": 0.104453,
+    "ratio": 1.068901,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.094539,
+    "new": 0.095393,
+    "ratio": 1.009033,
+    "limit": 0.16581,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/redshift/small",
+   "command": "lint",
+   "input": "redshift/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "86d645bcad54202ab4748203ca543207fa5a030aeae43797c0da114300f8bae0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007274,
+     "min": 0.006932,
+     "max": 0.010484,
+     "mad": 0.000131
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006973,
+     "min": 0.006622,
+     "max": 0.007216,
+     "mad": 0.000113
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00723,
+     "min": 0.006841,
+     "max": 0.009885,
+     "mad": 0.000224
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006974,
+     "min": 0.006684,
+     "max": 0.00732,
+     "mad": 0.00016
+    }
+   },
+   "wall": {
+    "base": 0.007274,
+    "new": 0.00723,
+    "ratio": 0.993951,
+    "limit": 0.68738,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006973,
+    "new": 0.006974,
+    "ratio": 1.000143,
+    "limit": 0.717051,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/redshift/medium",
+   "command": "lint",
+   "input": "redshift/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "58b1f53a320a5e947312c77cc59d7fa2c2af28921798a70de18f3e167a270ae8",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013078,
+     "min": 0.012033,
+     "max": 0.017308,
+     "mad": 0.000423
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012622,
+     "min": 0.01176,
+     "max": 0.014148,
+     "mad": 0.000436
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013084,
+     "min": 0.012382,
+     "max": 0.026027,
+     "mad": 0.000529
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012743,
+     "min": 0.011914,
+     "max": 0.014979,
+     "mad": 0.000282
+    }
+   },
+   "wall": {
+    "base": 0.013078,
+    "new": 0.013084,
+    "ratio": 1.000459,
+    "limit": 0.382321,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.012622,
+    "new": 0.012743,
+    "ratio": 1.009586,
+    "limit": 0.396134,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/redshift/large",
+   "command": "lint",
+   "input": "redshift/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "f187bde76aa6181faf4074a77593e4153144189629c0c435562584d02e3bed11",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.03205,
+     "min": 0.027918,
+     "max": 0.047544,
+     "mad": 0.001652
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.030908,
+     "min": 0.027596,
+     "max": 0.033064,
+     "mad": 0.000997
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.031393,
+     "min": 0.028513,
+     "max": 0.040122,
+     "mad": 0.001211
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.030656,
+     "min": 0.027564,
+     "max": 0.032846,
+     "mad": 0.000901
+    }
+   },
+   "wall": {
+    "base": 0.03205,
+    "new": 0.031393,
+    "ratio": 0.979501,
+    "limit": 0.27036,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.030908,
+    "new": 0.030656,
+    "ratio": 0.991847,
+    "limit": 0.184943,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/redshift/small",
+   "command": "fix",
+   "input": "redshift/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "a72afa79d88addc1ac26dd3cc47cfcff5b81f42bace62dcd67ef77bded2fc52a",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.009656,
+     "min": 0.009354,
+     "max": 0.013579,
+     "mad": 0.00012
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009083,
+     "min": 0.008784,
+     "max": 0.009858,
+     "mad": 0.000149
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.009913,
+     "min": 0.009411,
+     "max": 0.015242,
+     "mad": 0.000276
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009127,
+     "min": 0.008812,
+     "max": 0.010208,
+     "mad": 0.000139
+    }
+   },
+   "wall": {
+    "base": 0.009656,
+    "new": 0.009913,
+    "ratio": 1.026616,
+    "limit": 0.517813,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009083,
+    "new": 0.009127,
+    "ratio": 1.004844,
+    "limit": 0.550479,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/redshift/medium",
+   "command": "fix",
+   "input": "redshift/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "ff359a7c27797777b0be04e0e3b39efcfc3f1341e2dcdcbdfc3a752b8e9c3b82",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.021601,
+     "min": 0.019361,
+     "max": 0.056071,
+     "mad": 0.000979
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.019906,
+     "min": 0.018603,
+     "max": 0.022484,
+     "mad": 0.000622
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.021365,
+     "min": 0.020013,
+     "max": 0.03361,
+     "mad": 0.001251
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.02005,
+     "min": 0.018885,
+     "max": 0.023428,
+     "mad": 0.000694
+    }
+   },
+   "wall": {
+    "base": 0.021601,
+    "new": 0.021365,
+    "ratio": 0.989075,
+    "limit": 0.311627,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.019906,
+    "new": 0.02005,
+    "ratio": 1.007234,
+    "limit": 0.251181,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/redshift/large",
+   "command": "fix",
+   "input": "redshift/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "a66a1748d9dd7a26c859e1549c123faf2882b7fcc3452d54fe91fb0e187b3b03",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.072417,
+     "min": 0.068824,
+     "max": 0.087544,
+     "mad": 0.001437
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.069556,
+     "min": 0.067141,
+     "max": 0.074505,
+     "mad": 0.001257
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.076019,
+     "min": 0.069203,
+     "max": 0.097435,
+     "mad": 0.005076
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.071098,
+     "min": 0.067305,
+     "max": 0.07741,
+     "mad": 0.002505
+    }
+   },
+   "wall": {
+    "base": 0.072417,
+    "new": 0.076019,
+    "ratio": 1.04974,
+    "limit": 0.259849,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.069556,
+    "new": 0.071098,
+    "ratio": 1.022169,
+    "limit": 0.159914,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/snowflake/small",
+   "command": "lint",
+   "input": "snowflake/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "791d35a108de996367659fc0f31f30fb56f5b4444e72f765744a9831425eac3c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006253,
+     "min": 0.005796,
+     "max": 0.009111,
+     "mad": 0.000218
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005905,
+     "min": 0.00548,
+     "max": 0.007343,
+     "mad": 0.00013
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006204,
+     "min": 0.005846,
+     "max": 0.012037,
+     "mad": 0.000306
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005919,
+     "min": 0.005573,
+     "max": 0.007438,
+     "mad": 0.00023
+    }
+   },
+   "wall": {
+    "base": 0.006253,
+    "new": 0.006204,
+    "ratio": 0.992164,
+    "limit": 0.799616,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005905,
+    "new": 0.005919,
+    "ratio": 1.002371,
+    "limit": 0.84674,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/snowflake/medium",
+   "command": "lint",
+   "input": "snowflake/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "d0eb28fccb82e054622fd768ca4f886f00a02f11c1c395901ceda10fb1f6983b",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010377,
+     "min": 0.009695,
+     "max": 0.011475,
+     "mad": 0.000252
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009999,
+     "min": 0.00935,
+     "max": 0.010483,
+     "mad": 0.00016
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01012,
+     "min": 0.009543,
+     "max": 0.015134,
+     "mad": 0.000285
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009759,
+     "min": 0.009329,
+     "max": 0.0126,
+     "mad": 0.000274
+    }
+   },
+   "wall": {
+    "base": 0.010377,
+    "new": 0.01012,
+    "ratio": 0.975234,
+    "limit": 0.481835,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009999,
+    "new": 0.009759,
+    "ratio": 0.975998,
+    "limit": 0.50005,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/snowflake/large",
+   "command": "lint",
+   "input": "snowflake/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "f4b6209a70ed71fd7ec85a22b16d5d0b5be491f07e17eae0f74b3dd04e302d0d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.024645,
+     "min": 0.022176,
+     "max": 0.044824,
+     "mad": 0.002018
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.023766,
+     "min": 0.021871,
+     "max": 0.027882,
+     "mad": 0.001157
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.024473,
+     "min": 0.022255,
+     "max": 0.030882,
+     "mad": 0.000882
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.023645,
+     "min": 0.021771,
+     "max": 0.025874,
+     "mad": 0.000453
+    }
+   },
+   "wall": {
+    "base": 0.024645,
+    "new": 0.024473,
+    "ratio": 0.993021,
+    "limit": 0.353767,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.023766,
+    "new": 0.023645,
+    "ratio": 0.994909,
+    "limit": 0.210385,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/snowflake/small",
+   "command": "fix",
+   "input": "snowflake/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005788,
+     "min": 0.005468,
+     "max": 0.008504,
+     "mad": 0.000138
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005551,
+     "min": 0.005275,
+     "max": 0.005781,
+     "mad": 0.000114
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005927,
+     "min": 0.005529,
+     "max": 0.009164,
+     "mad": 0.000308
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005612,
+     "min": 0.00531,
+     "max": 0.006251,
+     "mad": 0.000156
+    }
+   },
+   "wall": {
+    "base": 0.005788,
+    "new": 0.005927,
+    "ratio": 1.024015,
+    "limit": 0.863856,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005551,
+    "new": 0.005612,
+    "ratio": 1.010989,
+    "limit": 0.900739,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/snowflake/medium",
+   "command": "fix",
+   "input": "snowflake/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "e828feaa021d1bebb160c44e318f9545c744789998fbd390518c4385c375be69",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.021204,
+     "min": 0.019014,
+     "max": 0.038426,
+     "mad": 0.001917
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.019909,
+     "min": 0.017659,
+     "max": 0.022015,
+     "mad": 0.000911
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.021097,
+     "min": 0.019002,
+     "max": 0.028545,
+     "mad": 0.00184
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01979,
+     "min": 0.018186,
+     "max": 0.021677,
+     "mad": 0.000955
+    }
+   },
+   "wall": {
+    "base": 0.021204,
+    "new": 0.021097,
+    "ratio": 0.994954,
+    "limit": 0.532871,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.019909,
+    "new": 0.01979,
+    "ratio": 0.994023,
+    "limit": 0.282045,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/snowflake/large",
+   "command": "fix",
+   "input": "snowflake/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "bf3b5c647bef853221c93ee9d4be8aed8a5d12a4a60bdc01a374620d74cbce55",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.073353,
+     "min": 0.062421,
+     "max": 0.1185,
+     "mad": 0.007792
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.068419,
+     "min": 0.061654,
+     "max": 0.114573,
+     "mad": 0.00338
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.070024,
+     "min": 0.062562,
+     "max": 0.093292,
+     "mad": 0.004012
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.068022,
+     "min": 0.061742,
+     "max": 0.071899,
+     "mad": 0.003321
+    }
+   },
+   "wall": {
+    "base": 0.073353,
+    "new": 0.070024,
+    "ratio": 0.954617,
+    "limit": 0.490562,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.068419,
+    "new": 0.068022,
+    "ratio": 0.994198,
+    "limit": 0.294672,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/soql/small",
+   "command": "lint",
+   "input": "soql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "9648c83bee7308308a85a8dcf68403d6ca94bf2c7707633ece4f915544831376",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006717,
+     "min": 0.006492,
+     "max": 0.009729,
+     "mad": 0.000175
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006465,
+     "min": 0.006297,
+     "max": 0.007052,
+     "mad": 0.000123
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006771,
+     "min": 0.006413,
+     "max": 0.008916,
+     "mad": 0.000178
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006537,
+     "min": 0.006236,
+     "max": 0.007199,
+     "mad": 9.4e-05
+    }
+   },
+   "wall": {
+    "base": 0.006717,
+    "new": 0.006771,
+    "ratio": 1.008039,
+    "limit": 0.74438,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006465,
+    "new": 0.006537,
+    "ratio": 1.011137,
+    "limit": 0.773395,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/soql/medium",
+   "command": "lint",
+   "input": "soql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "0388bef432474c8485a87b75362fb849375e4729b604a221d16df46667d04e37",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01472,
+     "min": 0.0137,
+     "max": 0.023968,
+     "mad": 0.000417
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.014099,
+     "min": 0.013332,
+     "max": 0.015606,
+     "mad": 0.00024
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014434,
+     "min": 0.013451,
+     "max": 0.029261,
+     "mad": 0.000615
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.014091,
+     "min": 0.013198,
+     "max": 0.016928,
+     "mad": 0.000622
+    }
+   },
+   "wall": {
+    "base": 0.01472,
+    "new": 0.014434,
+    "ratio": 0.980571,
+    "limit": 0.339674,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.014099,
+    "new": 0.014091,
+    "ratio": 0.999433,
+    "limit": 0.354635,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/soql/large",
+   "command": "lint",
+   "input": "soql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "a5ea7a8061bac06ea1a9593e5da0189a8e4490d461d78ce28e32a7b0d9781f47",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.048143,
+     "min": 0.044616,
+     "max": 0.054732,
+     "mad": 0.002035
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.047787,
+     "min": 0.04422,
+     "max": 0.050974,
+     "mad": 0.001926
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.049141,
+     "min": 0.046053,
+     "max": 0.053825,
+     "mad": 0.00128
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.047725,
+     "min": 0.045706,
+     "max": 0.051125,
+     "mad": 0.001611
+    }
+   },
+   "wall": {
+    "base": 0.048143,
+    "new": 0.049141,
+    "ratio": 1.02073,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.047787,
+    "new": 0.047725,
+    "ratio": 0.998703,
+    "limit": 0.222179,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/soql/small",
+   "command": "fix",
+   "input": "soql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006723,
+     "min": 0.006413,
+     "max": 0.008372,
+     "mad": 8e-05
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006469,
+     "min": 0.006121,
+     "max": 0.006811,
+     "mad": 7e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006683,
+     "min": 0.006397,
+     "max": 0.007237,
+     "mad": 0.00013
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006447,
+     "min": 0.006199,
+     "max": 0.006703,
+     "mad": 0.000104
+    }
+   },
+   "wall": {
+    "base": 0.006723,
+    "new": 0.006683,
+    "ratio": 0.99405,
+    "limit": 0.743716,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006469,
+    "new": 0.006447,
+    "ratio": 0.996599,
+    "limit": 0.772917,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/soql/medium",
+   "command": "fix",
+   "input": "soql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014243,
+     "min": 0.013151,
+     "max": 0.016769,
+     "mad": 0.000732
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013347,
+     "min": 0.012977,
+     "max": 0.01483,
+     "mad": 0.000354
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014029,
+     "min": 0.013349,
+     "max": 0.017435,
+     "mad": 0.000394
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.01369,
+     "min": 0.013031,
+     "max": 0.014468,
+     "mad": 0.000356
+    }
+   },
+   "wall": {
+    "base": 0.014243,
+    "new": 0.014029,
+    "ratio": 0.984975,
+    "limit": 0.35105,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.013347,
+    "new": 0.01369,
+    "ratio": 1.025699,
+    "limit": 0.374616,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/soql/large",
+   "command": "fix",
+   "input": "soql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.050896,
+     "min": 0.047939,
+     "max": 0.067189,
+     "mad": 0.001771
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.049829,
+     "min": 0.046905,
+     "max": 0.053685,
+     "mad": 0.000898
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.050457,
+     "min": 0.046795,
+     "max": 0.064395,
+     "mad": 0.001937
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.048753,
+     "min": 0.046215,
+     "max": 0.05622,
+     "mad": 0.001245
+    }
+   },
+   "wall": {
+    "base": 0.050896,
+    "new": 0.050457,
+    "ratio": 0.991375,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.049829,
+    "new": 0.048753,
+    "ratio": 0.978406,
+    "limit": 0.130676,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/sparksql/small",
+   "command": "lint",
+   "input": "sparksql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "99a1db5ef4bf2166429bc0e77d15197dc429a5ab8af00085bf26a533cb9aba3f",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005777,
+     "min": 0.005253,
+     "max": 0.008889,
+     "mad": 0.00035
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005335,
+     "min": 0.00502,
+     "max": 0.006753,
+     "mad": 8.9e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005522,
+     "min": 0.005185,
+     "max": 0.006075,
+     "mad": 0.00018
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005298,
+     "min": 0.005022,
+     "max": 0.005511,
+     "mad": 0.000115
+    }
+   },
+   "wall": {
+    "base": 0.005777,
+    "new": 0.005522,
+    "ratio": 0.955859,
+    "limit": 0.865501,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005335,
+    "new": 0.005298,
+    "ratio": 0.993065,
+    "limit": 0.937207,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/sparksql/medium",
+   "command": "lint",
+   "input": "sparksql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "cf2cbc4d6491850b1e56dc531045c3df8372e247e776c50fdcefa7effe444f9c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008994,
+     "min": 0.007831,
+     "max": 0.01602,
+     "mad": 0.000849
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008264,
+     "min": 0.007622,
+     "max": 0.010894,
+     "mad": 0.000263
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008498,
+     "min": 0.007787,
+     "max": 0.016418,
+     "mad": 0.000349
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008155,
+     "min": 0.00761,
+     "max": 0.009513,
+     "mad": 0.00027
+    }
+   },
+   "wall": {
+    "base": 0.008994,
+    "new": 0.008498,
+    "ratio": 0.944852,
+    "limit": 0.555926,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.008264,
+    "new": 0.008155,
+    "ratio": 0.98681,
+    "limit": 0.605034,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/sparksql/large",
+   "command": "lint",
+   "input": "sparksql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "66cbf177ad4ef59030decf8da0495d84ca2e263d49f50a9fe2160c797341b7ab",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.024468,
+     "min": 0.022441,
+     "max": 0.030111,
+     "mad": 0.000855
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.023768,
+     "min": 0.022191,
+     "max": 0.026001,
+     "mad": 0.000662
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.025001,
+     "min": 0.022926,
+     "max": 0.033397,
+     "mad": 0.001004
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.02428,
+     "min": 0.02249,
+     "max": 0.026042,
+     "mad": 0.000706
+    }
+   },
+   "wall": {
+    "base": 0.024468,
+    "new": 0.025001,
+    "ratio": 1.021784,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.023768,
+    "new": 0.02428,
+    "ratio": 1.021542,
+    "limit": 0.210367,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/sparksql/small",
+   "command": "fix",
+   "input": "sparksql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00542,
+     "min": 0.005173,
+     "max": 0.007345,
+     "mad": 0.000136
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005203,
+     "min": 0.004938,
+     "max": 0.00553,
+     "mad": 9.5e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.005379,
+     "min": 0.005094,
+     "max": 0.007485,
+     "mad": 9.2e-05
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005105,
+     "min": 0.004929,
+     "max": 0.005669,
+     "mad": 8.2e-05
+    }
+   },
+   "wall": {
+    "base": 0.00542,
+    "new": 0.005379,
+    "ratio": 0.992435,
+    "limit": 0.922509,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005203,
+    "new": 0.005105,
+    "ratio": 0.981165,
+    "limit": 0.960984,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/sparksql/medium",
+   "command": "fix",
+   "input": "sparksql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008588,
+     "min": 0.00799,
+     "max": 0.013728,
+     "mad": 0.000114
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008362,
+     "min": 0.00775,
+     "max": 0.008926,
+     "mad": 0.000115
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008434,
+     "min": 0.00793,
+     "max": 0.009348,
+     "mad": 0.000299
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008167,
+     "min": 0.007718,
+     "max": 0.008913,
+     "mad": 0.000229
+    }
+   },
+   "wall": {
+    "base": 0.008588,
+    "new": 0.008434,
+    "ratio": 0.982068,
+    "limit": 0.582208,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.008362,
+    "new": 0.008167,
+    "ratio": 0.97668,
+    "limit": 0.597943,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/sparksql/large",
+   "command": "fix",
+   "input": "sparksql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "55a9cb6d74dfac3c878886e1b85bf85d5d0871a3c1f1e64dff20688a378c0233",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.052364,
+     "min": 0.043002,
+     "max": 0.06907,
+     "mad": 0.002796
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.047814,
+     "min": 0.041959,
+     "max": 0.054669,
+     "mad": 0.00305
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.051043,
+     "min": 0.044854,
+     "max": 0.074805,
+     "mad": 0.004261
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.047601,
+     "min": 0.043624,
+     "max": 0.053339,
+     "mad": 0.002781
+    }
+   },
+   "wall": {
+    "base": 0.052364,
+    "new": 0.051043,
+    "ratio": 0.974773,
+    "limit": 0.410622,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.047814,
+    "new": 0.047601,
+    "ratio": 0.995545,
+    "limit": 0.366636,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/sqlite/small",
+   "command": "lint",
+   "input": "sqlite/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "6ff72610b1039f7a824aa7e7580d2d38c41071b4ee365823b666af4f20dc8547",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006263,
+     "min": 0.005893,
+     "max": 0.009238,
+     "mad": 0.00019
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005911,
+     "min": 0.005702,
+     "max": 0.006645,
+     "mad": 0.000103
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006187,
+     "min": 0.005772,
+     "max": 0.008021,
+     "mad": 0.000164
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.005975,
+     "min": 0.005534,
+     "max": 0.00637,
+     "mad": 0.00011
+    }
+   },
+   "wall": {
+    "base": 0.006263,
+    "new": 0.006187,
+    "ratio": 0.987865,
+    "limit": 0.798339,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.005911,
+    "new": 0.005975,
+    "ratio": 1.010827,
+    "limit": 0.845881,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/sqlite/medium",
+   "command": "lint",
+   "input": "sqlite/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "ce931ccb468c0332144f38f15443ce60d85349de58c00ffbc39d68820e32627c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013569,
+     "min": 0.012773,
+     "max": 0.019518,
+     "mad": 0.00037
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013249,
+     "min": 0.012591,
+     "max": 0.014753,
+     "mad": 0.000347
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013832,
+     "min": 0.012746,
+     "max": 0.016983,
+     "mad": 0.000334
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013452,
+     "min": 0.012586,
+     "max": 0.013977,
+     "mad": 0.000377
+    }
+   },
+   "wall": {
+    "base": 0.013569,
+    "new": 0.013832,
+    "ratio": 1.019382,
+    "limit": 0.368487,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.013249,
+    "new": 0.013452,
+    "ratio": 1.015322,
+    "limit": 0.377387,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/sqlite/large",
+   "command": "lint",
+   "input": "sqlite/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "384addbc9a93f8bb1d06e72a041297ce0025ad058fb1b456ea5dcb6f53c304a0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.046785,
+     "min": 0.042149,
+     "max": 0.060157,
+     "mad": 0.002284
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.045582,
+     "min": 0.041641,
+     "max": 0.048835,
+     "mad": 0.001484
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.046483,
+     "min": 0.042664,
+     "max": 0.06671,
+     "mad": 0.001587
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.045231,
+     "min": 0.042247,
+     "max": 0.048882,
+     "mad": 0.001035
+    }
+   },
+   "wall": {
+    "base": 0.046785,
+    "new": 0.046483,
+    "ratio": 0.993545,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.045582,
+    "new": 0.045231,
+    "ratio": 0.9923,
+    "limit": 0.166318,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/sqlite/small",
+   "command": "fix",
+   "input": "sqlite/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "6b3014d2205990163fd5c276e194ef1c3a8e3900191022f1db8f88b773a17d9d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008413,
+     "min": 0.008155,
+     "max": 0.011779,
+     "mad": 0.000215
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007737,
+     "min": 0.00752,
+     "max": 0.008264,
+     "mad": 8.3e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.00858,
+     "min": 0.008092,
+     "max": 0.022151,
+     "mad": 0.000319
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007792,
+     "min": 0.007479,
+     "max": 0.008516,
+     "mad": 0.000148
+    }
+   },
+   "wall": {
+    "base": 0.008413,
+    "new": 0.00858,
+    "ratio": 1.01985,
+    "limit": 0.594318,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.007737,
+    "new": 0.007792,
+    "ratio": 1.007109,
+    "limit": 0.646245,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/sqlite/medium",
+   "command": "fix",
+   "input": "sqlite/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "a4351307302721077cc57d28a160495aa7c0885e8321adc1c3d0cda020a640ee",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.034498,
+     "min": 0.031043,
+     "max": 0.054944,
+     "mad": 0.002439
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.032055,
+     "min": 0.030247,
+     "max": 0.035948,
+     "mad": 0.000948
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.034923,
+     "min": 0.031745,
+     "max": 0.046112,
+     "mad": 0.000814
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.031384,
+     "min": 0.03047,
+     "max": 0.033643,
+     "mad": 0.000448
+    }
+   },
+   "wall": {
+    "base": 0.034498,
+    "new": 0.034923,
+    "ratio": 1.01232,
+    "limit": 0.282025,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.032055,
+    "new": 0.031384,
+    "ratio": 0.979067,
+    "limit": 0.155982,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/sqlite/large",
+   "command": "fix",
+   "input": "sqlite/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "e76339e6ef1f8c6f15d9b337a190191f619fd1ed7d63e90d6a37a327421ee9bb",
+   "strict": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.151051,
+     "min": 0.13721,
+     "max": 0.176532,
+     "mad": 0.008614
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.138945,
+     "min": 0.132893,
+     "max": 0.148749,
+     "mad": 0.003064
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.152537,
+     "min": 0.12997,
+     "max": 0.202749,
+     "mad": 0.012476
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.139404,
+     "min": 0.128953,
+     "max": 0.148707,
+     "mad": 0.006261
+    }
+   },
+   "wall": {
+    "base": 0.151051,
+    "new": 0.152537,
+    "ratio": 1.009838,
+    "limit": 0.416451,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.138945,
+    "new": 0.139404,
+    "ratio": 1.003303,
+    "limit": 0.200894,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/starrocks/small",
+   "command": "lint",
+   "input": "starrocks/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "224ff22a885a2f44138ef11decd8867c53639f310b832e98df0a766f9ed7805d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007322,
+     "min": 0.006818,
+     "max": 0.012594,
+     "mad": 0.000336
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006887,
+     "min": 0.006545,
+     "max": 0.007443,
+     "mad": 0.000136
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007419,
+     "min": 0.006829,
+     "max": 0.010158,
+     "mad": 0.000404
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007044,
+     "min": 0.006466,
+     "max": 0.007289,
+     "mad": 0.000174
+    }
+   },
+   "wall": {
+    "base": 0.007322,
+    "new": 0.007419,
+    "ratio": 1.013248,
+    "limit": 0.682874,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006887,
+    "new": 0.007044,
+    "ratio": 1.022797,
+    "limit": 0.726006,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/starrocks/medium",
+   "command": "lint",
+   "input": "starrocks/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "6889c0f904b595032484d8f14426ca3787bdc3006d9987f3c5f505002e264c61",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011141,
+     "min": 0.010199,
+     "max": 0.021738,
+     "mad": 0.000411
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010712,
+     "min": 0.009968,
+     "max": 0.012419,
+     "mad": 0.000321
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011501,
+     "min": 0.009998,
+     "max": 0.016766,
+     "mad": 0.000635
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010781,
+     "min": 0.009743,
+     "max": 0.011896,
+     "mad": 0.000297
+    }
+   },
+   "wall": {
+    "base": 0.011141,
+    "new": 0.011501,
+    "ratio": 1.032313,
+    "limit": 0.448793,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010712,
+    "new": 0.010781,
+    "ratio": 1.006441,
+    "limit": 0.466766,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/starrocks/large",
+   "command": "lint",
+   "input": "starrocks/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "0aec4d1eaab19adfee082b59aa8bd9ea50bde5d48086220cb0c5347923397d18",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.037168,
+     "min": 0.034474,
+     "max": 0.055932,
+     "mad": 0.001856
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.035707,
+     "min": 0.033672,
+     "max": 0.0399,
+     "mad": 0.001025
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.036969,
+     "min": 0.034239,
+     "max": 0.048897,
+     "mad": 0.001086
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.035534,
+     "min": 0.033627,
+     "max": 0.038387,
+     "mad": 0.000916
+    }
+   },
+   "wall": {
+    "base": 0.037168,
+    "new": 0.036969,
+    "ratio": 0.994646,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.035707,
+    "new": 0.035534,
+    "ratio": 0.995155,
+    "limit": 0.163452,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/starrocks/small",
+   "command": "fix",
+   "input": "starrocks/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "6013aeb547d92467a205e0d79b2acc8aa4d2a14d5fdc419a4abcf6a3b1bec0da",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010332,
+     "min": 0.009416,
+     "max": 0.014584,
+     "mad": 0.000405
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009715,
+     "min": 0.008875,
+     "max": 0.011057,
+     "mad": 0.000268
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.010703,
+     "min": 0.009668,
+     "max": 0.02038,
+     "mad": 0.000834
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.009755,
+     "min": 0.008917,
+     "max": 0.010525,
+     "mad": 0.00041
+    }
+   },
+   "wall": {
+    "base": 0.010332,
+    "new": 0.010703,
+    "ratio": 1.035908,
+    "limit": 0.483933,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.009715,
+    "new": 0.009755,
+    "ratio": 1.004117,
+    "limit": 0.514668,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/starrocks/medium",
+   "command": "fix",
+   "input": "starrocks/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "6013aeb547d92467a205e0d79b2acc8aa4d2a14d5fdc419a4abcf6a3b1bec0da",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.016953,
+     "min": 0.015953,
+     "max": 0.023415,
+     "mad": 0.000609
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.015809,
+     "min": 0.015259,
+     "max": 0.016751,
+     "mad": 0.000406
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.016855,
+     "min": 0.015622,
+     "max": 0.043163,
+     "mad": 0.00073
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.015998,
+     "min": 0.014793,
+     "max": 0.019153,
+     "mad": 0.000491
+    }
+   },
+   "wall": {
+    "base": 0.016953,
+    "new": 0.016855,
+    "ratio": 0.994219,
+    "limit": 0.294933,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.015809,
+    "new": 0.015998,
+    "ratio": 1.011955,
+    "limit": 0.316276,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/starrocks/large",
+   "command": "fix",
+   "input": "starrocks/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "45a8a195f5fedea7bb50e98618c9fc8c808d30cb8834ab78c4e7fe87c956d2ed",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.101867,
+     "min": 0.09264,
+     "max": 0.128853,
+     "mad": 0.005041
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.09538,
+     "min": 0.090789,
+     "max": 0.106809,
+     "mad": 0.002235
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 19,
+     "median": 0.103447,
+     "min": 0.09237,
+     "max": 0.132217,
+     "mad": 0.006391
+    },
+    "cpu_s": {
+     "n": 19,
+     "median": 0.09685,
+     "min": 0.085455,
+     "max": 0.105585,
+     "mad": 0.004018
+    }
+   },
+   "wall": {
+    "base": 0.101867,
+    "new": 0.103447,
+    "ratio": 1.01551,
+    "limit": 0.3338,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.09538,
+    "new": 0.09685,
+    "ratio": 1.015412,
+    "limit": 0.194758,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/teradata/small",
+   "command": "lint",
+   "input": "teradata/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "fb35b7e1464f5c5279bf909231ee061133a370d8d8921945209d0a8162b306c0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007681,
+     "min": 0.007184,
+     "max": 0.014897,
+     "mad": 0.000345
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007358,
+     "min": 0.006809,
+     "max": 0.008049,
+     "mad": 0.000139
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007575,
+     "min": 0.006951,
+     "max": 0.013348,
+     "mad": 0.000272
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.007258,
+     "min": 0.00672,
+     "max": 0.008236,
+     "mad": 0.000224
+    }
+   },
+   "wall": {
+    "base": 0.007681,
+    "new": 0.007575,
+    "ratio": 0.9862,
+    "limit": 0.650957,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.007358,
+    "new": 0.007258,
+    "ratio": 0.986409,
+    "limit": 0.679532,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/teradata/medium",
+   "command": "lint",
+   "input": "teradata/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "13df26514a6a4d740c8547d68d1a48914c13e90231f97428caab26fa8423c6c8",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013173,
+     "min": 0.01225,
+     "max": 0.013908,
+     "mad": 0.000193
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012857,
+     "min": 0.011995,
+     "max": 0.01346,
+     "mad": 0.000172
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013233,
+     "min": 0.012354,
+     "max": 0.026828,
+     "mad": 0.000554
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012955,
+     "min": 0.012128,
+     "max": 0.015274,
+     "mad": 0.000513
+    }
+   },
+   "wall": {
+    "base": 0.013173,
+    "new": 0.013233,
+    "ratio": 1.004555,
+    "limit": 0.379564,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.012857,
+    "new": 0.012955,
+    "ratio": 1.007622,
+    "limit": 0.388893,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/teradata/large",
+   "command": "lint",
+   "input": "teradata/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "d39ba037108b43bd47129c8ac43abbb1516dde8080d9c7bc6e6ccb847bacfcda",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.043467,
+     "min": 0.038424,
+     "max": 0.070045,
+     "mad": 0.002763
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.03938,
+     "min": 0.037939,
+     "max": 0.045908,
+     "mad": 0.000968
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.044303,
+     "min": 0.039196,
+     "max": 0.060064,
+     "mad": 0.002847
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.03992,
+     "min": 0.036527,
+     "max": 0.04312,
+     "mad": 0.001079
+    }
+   },
+   "wall": {
+    "base": 0.043467,
+    "new": 0.044303,
+    "ratio": 1.019233,
+    "limit": 0.383482,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.03938,
+    "new": 0.03992,
+    "ratio": 1.013713,
+    "limit": 0.15483,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/teradata/small",
+   "command": "fix",
+   "input": "teradata/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "5aa9ec61ec0c78b4d294c0fc5b9d2e788d767e7256c68dbe71e93ac7e002944b",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.012027,
+     "min": 0.010784,
+     "max": 0.02873,
+     "mad": 0.000619
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010759,
+     "min": 0.009979,
+     "max": 0.012892,
+     "mad": 0.000259
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011501,
+     "min": 0.010808,
+     "max": 0.018685,
+     "mad": 0.000521
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010528,
+     "min": 0.010062,
+     "max": 0.012285,
+     "mad": 0.000207
+    }
+   },
+   "wall": {
+    "base": 0.012027,
+    "new": 0.011501,
+    "ratio": 0.956265,
+    "limit": 0.415731,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010759,
+    "new": 0.010528,
+    "ratio": 0.97853,
+    "limit": 0.464727,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/teradata/medium",
+   "command": "fix",
+   "input": "teradata/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "a17da8372df806e15d96516ce47624f788c4c8be9909a93d448f395249a62682",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.024436,
+     "min": 0.02051,
+     "max": 0.037345,
+     "mad": 0.003148
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.021309,
+     "min": 0.019622,
+     "max": 0.023671,
+     "mad": 0.000691
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.023859,
+     "min": 0.020892,
+     "max": 0.036142,
+     "mad": 0.001829
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.021187,
+     "min": 0.01978,
+     "max": 0.024145,
+     "mad": 0.000617
+    }
+   },
+   "wall": {
+    "base": 0.024436,
+    "new": 0.023859,
+    "ratio": 0.976387,
+    "limit": 0.616455,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.021309,
+    "new": 0.021187,
+    "ratio": 0.994275,
+    "limit": 0.234643,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/teradata/large",
+   "command": "fix",
+   "input": "teradata/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "e76a91892e7d5c2f466707e277ea0398ce81f9b19e392d600b145e385bf0e4d8",
+   "strict": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.103519,
+     "min": 0.088665,
+     "max": 0.192589,
+     "mad": 0.010122
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.097056,
+     "min": 0.087598,
+     "max": 0.116449,
+     "mad": 0.002585
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 18,
+     "median": 0.106911,
+     "min": 0.089604,
+     "max": 0.203205,
+     "mad": 0.011002
+    },
+    "cpu_s": {
+     "n": 18,
+     "median": 0.096427,
+     "min": 0.086271,
+     "max": 0.174877,
+     "mad": 0.006183
+    }
+   },
+   "wall": {
+    "base": 0.103519,
+    "new": 0.106911,
+    "ratio": 1.032767,
+    "limit": 0.602062,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.097056,
+    "new": 0.096427,
+    "ratio": 0.993519,
+    "limit": 0.272265,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/trino/small",
+   "command": "lint",
+   "input": "trino/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "b2190ea265103ae707ff47b9eb5347c3c037199e010994586b2cfae6f729d679",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006438,
+     "min": 0.006053,
+     "max": 0.011852,
+     "mad": 0.000331
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006093,
+     "min": 0.005728,
+     "max": 0.007102,
+     "mad": 0.000167
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006385,
+     "min": 0.005808,
+     "max": 0.011811,
+     "mad": 0.000485
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006084,
+     "min": 0.005617,
+     "max": 0.009274,
+     "mad": 0.000277
+    }
+   },
+   "wall": {
+    "base": 0.006438,
+    "new": 0.006385,
+    "ratio": 0.991768,
+    "limit": 0.776639,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006093,
+    "new": 0.006084,
+    "ratio": 0.998523,
+    "limit": 0.820614,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/trino/medium",
+   "command": "lint",
+   "input": "trino/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "32c70c2212236e0788d0c0b632df7c1974028f8249102c011f2f92c03d973ae0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011324,
+     "min": 0.01027,
+     "max": 0.025438,
+     "mad": 0.000442
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010767,
+     "min": 0.01001,
+     "max": 0.015174,
+     "mad": 0.000375
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011129,
+     "min": 0.010074,
+     "max": 0.021739,
+     "mad": 0.000544
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010812,
+     "min": 0.009788,
+     "max": 0.013315,
+     "mad": 0.000467
+    }
+   },
+   "wall": {
+    "base": 0.011324,
+    "new": 0.011129,
+    "ratio": 0.98278,
+    "limit": 0.44154,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010767,
+    "new": 0.010812,
+    "ratio": 1.004179,
+    "limit": 0.464382,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/trino/large",
+   "command": "lint",
+   "input": "trino/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "f7b5000c2b3c69da486c7eb1f49b3703adde8cabf863d0e7adf212f416407c13",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.039666,
+     "min": 0.035668,
+     "max": 0.055715,
+     "mad": 0.001761
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.037917,
+     "min": 0.035285,
+     "max": 0.039795,
+     "mad": 0.000721
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.038512,
+     "min": 0.034949,
+     "max": 0.087102,
+     "mad": 0.002223
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.037571,
+     "min": 0.034581,
+     "max": 0.041988,
+     "mad": 0.001076
+    }
+   },
+   "wall": {
+    "base": 0.039666,
+    "new": 0.038512,
+    "ratio": 0.970907,
+    "limit": 0.306354,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.037917,
+    "new": 0.037571,
+    "ratio": 0.990875,
+    "limit": 0.142963,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/trino/small",
+   "command": "fix",
+   "input": "trino/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "9d953120a813113cb9f291ef49a9af9911e48e79f086fd0496b66a39efdc2c17",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011321,
+     "min": 0.010642,
+     "max": 0.013012,
+     "mad": 0.00019
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010625,
+     "min": 0.009899,
+     "max": 0.011057,
+     "mad": 0.00015
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011702,
+     "min": 0.01087,
+     "max": 0.020188,
+     "mad": 0.000611
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010692,
+     "min": 0.010231,
+     "max": 0.011121,
+     "mad": 0.000219
+    }
+   },
+   "wall": {
+    "base": 0.011321,
+    "new": 0.011702,
+    "ratio": 1.033654,
+    "limit": 0.441657,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010625,
+    "new": 0.010692,
+    "ratio": 1.006306,
+    "limit": 0.470588,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/trino/medium",
+   "command": "fix",
+   "input": "trino/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "90e1dc7651f39e22834f195edbeeb054b80b441cc2a5b8f2bcfd115af2abc374",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.028373,
+     "min": 0.026057,
+     "max": 0.043853,
+     "mad": 0.001297
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.026507,
+     "min": 0.025181,
+     "max": 0.030312,
+     "mad": 0.000525
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.028403,
+     "min": 0.026438,
+     "max": 0.06547,
+     "mad": 0.001447
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.026269,
+     "min": 0.025174,
+     "max": 0.032155,
+     "mad": 0.000797
+    }
+   },
+   "wall": {
+    "base": 0.028373,
+    "new": 0.028403,
+    "ratio": 1.001057,
+    "limit": 0.289973,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.026507,
+    "new": 0.026269,
+    "ratio": 0.991021,
+    "limit": 0.188629,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/trino/large",
+   "command": "fix",
+   "input": "trino/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "1096acb277fb27b81c21e02242d357a791e2ee60038297a1f3b8bee4309fe728",
+   "strict": {
+    "wall_s": {
+     "n": 14,
+     "median": 0.151558,
+     "min": 0.132737,
+     "max": 0.182249,
+     "mad": 0.005704
+    },
+    "cpu_s": {
+     "n": 14,
+     "median": 0.143671,
+     "min": 0.131257,
+     "max": 0.161633,
+     "mad": 0.005792
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 15,
+     "median": 0.140583,
+     "min": 0.131357,
+     "max": 0.154973,
+     "mad": 0.003493
+    },
+    "cpu_s": {
+     "n": 15,
+     "median": 0.1375,
+     "min": 0.128734,
+     "max": 0.145798,
+     "mad": 0.002325
+    }
+   },
+   "wall": {
+    "base": 0.151558,
+    "new": 0.140583,
+    "ratio": 0.927585,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.143671,
+    "new": 0.1375,
+    "ratio": 0.957048,
+    "limit": 0.17167,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/tsql/small",
+   "command": "lint",
+   "input": "tsql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "42249507d324eaa8679ce73856c164d6cbd124a6da38ae54e68ad2d99413ee20",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.008721,
+     "min": 0.008343,
+     "max": 0.011699,
+     "mad": 0.000291
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008471,
+     "min": 0.008049,
+     "max": 0.009285,
+     "mad": 0.000236
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.0088,
+     "min": 0.008095,
+     "max": 0.012738,
+     "mad": 0.000242
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.008521,
+     "min": 0.00792,
+     "max": 0.009102,
+     "mad": 0.000255
+    }
+   },
+   "wall": {
+    "base": 0.008721,
+    "new": 0.0088,
+    "ratio": 1.009059,
+    "limit": 0.573329,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.008471,
+    "new": 0.008521,
+    "ratio": 1.005902,
+    "limit": 0.590249,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/tsql/medium",
+   "command": "lint",
+   "input": "tsql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "7e035552d3517d8151e319f63ff9301ccfce030295964e6e1fa04f9b23d069d5",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014156,
+     "min": 0.013085,
+     "max": 0.017097,
+     "mad": 0.000294
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013825,
+     "min": 0.012887,
+     "max": 0.01486,
+     "mad": 0.000217
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.014207,
+     "min": 0.013159,
+     "max": 0.015163,
+     "mad": 0.000427
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.013865,
+     "min": 0.012816,
+     "max": 0.014293,
+     "mad": 0.000276
+    }
+   },
+   "wall": {
+    "base": 0.014156,
+    "new": 0.014207,
+    "ratio": 1.003603,
+    "limit": 0.353207,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.013825,
+    "new": 0.013865,
+    "ratio": 1.002893,
+    "limit": 0.361664,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/tsql/large",
+   "command": "lint",
+   "input": "tsql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "0749f7b051dc300a4533956b3b0a72b4d42d6df2e2c55921acce3f6c4c3dace3",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.035131,
+     "min": 0.031938,
+     "max": 0.051491,
+     "mad": 0.001851
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.03428,
+     "min": 0.031685,
+     "max": 0.039615,
+     "mad": 0.0014
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.035571,
+     "min": 0.031595,
+     "max": 0.091399,
+     "mad": 0.0021
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.034433,
+     "min": 0.03128,
+     "max": 0.038801,
+     "mad": 0.001516
+    }
+   },
+   "wall": {
+    "base": 0.035131,
+    "new": 0.035571,
+    "ratio": 1.012525,
+    "limit": 0.335176,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.03428,
+    "new": 0.034433,
+    "ratio": 1.004463,
+    "limit": 0.254603,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/tsql/small",
+   "command": "fix",
+   "input": "tsql/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "7dc9ce0e8cb3f32c20bf2ab2969a596fbec89ae798f1ff91bad0e0e14d0c6bb9",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013123,
+     "min": 0.012265,
+     "max": 0.019325,
+     "mad": 0.000287
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012382,
+     "min": 0.011586,
+     "max": 0.013115,
+     "mad": 0.000224
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.013341,
+     "min": 0.01225,
+     "max": 0.027316,
+     "mad": 0.00058
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.012317,
+     "min": 0.011805,
+     "max": 0.014147,
+     "mad": 0.000376
+    }
+   },
+   "wall": {
+    "base": 0.013123,
+    "new": 0.013341,
+    "ratio": 1.016612,
+    "limit": 0.38101,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.012382,
+    "new": 0.012317,
+    "ratio": 0.99475,
+    "limit": 0.403812,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/tsql/medium",
+   "command": "fix",
+   "input": "tsql/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "7dc9ce0e8cb3f32c20bf2ab2969a596fbec89ae798f1ff91bad0e0e14d0c6bb9",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.022887,
+     "min": 0.02026,
+     "max": 0.027697,
+     "mad": 0.000685
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.021752,
+     "min": 0.019644,
+     "max": 0.022939,
+     "mad": 0.00044
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.022783,
+     "min": 0.020136,
+     "max": 0.028583,
+     "mad": 0.000728
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.0219,
+     "min": 0.019632,
+     "max": 0.02351,
+     "mad": 0.000443
+    }
+   },
+   "wall": {
+    "base": 0.022887,
+    "new": 0.022783,
+    "ratio": 0.995456,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.021752,
+    "new": 0.0219,
+    "ratio": 1.006804,
+    "limit": 0.229864,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/tsql/large",
+   "command": "fix",
+   "input": "tsql/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "d91f55b7a5dc86cd300f76e93772f4dd060ea0072cec982562e9f1cc9c571d2d",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.090271,
+     "min": 0.083676,
+     "max": 0.106872,
+     "mad": 0.003877
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.087883,
+     "min": 0.08259,
+     "max": 0.092924,
+     "mad": 0.002433
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.08821,
+     "min": 0.082741,
+     "max": 0.121231,
+     "mad": 0.001523
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.086385,
+     "min": 0.081775,
+     "max": 0.095983,
+     "mad": 0.001467
+    }
+   },
+   "wall": {
+    "base": 0.090271,
+    "new": 0.08821,
+    "ratio": 0.977169,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.087883,
+    "new": 0.086385,
+    "ratio": 0.982955,
+    "limit": 0.134,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/vertica/small",
+   "command": "lint",
+   "input": "vertica/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "3bdd405fdbd664c7cfa9bebe001c061a0a4efd1d4cad5097242d39cd4b3adf73",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006918,
+     "min": 0.006741,
+     "max": 0.007184,
+     "mad": 0.000102
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006692,
+     "min": 0.00657,
+     "max": 0.006946,
+     "mad": 8.3e-05
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006903,
+     "min": 0.006644,
+     "max": 0.007357,
+     "mad": 0.000123
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006719,
+     "min": 0.006464,
+     "max": 0.006956,
+     "mad": 0.000109
+    }
+   },
+   "wall": {
+    "base": 0.006918,
+    "new": 0.006903,
+    "ratio": 0.997832,
+    "limit": 0.722752,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006692,
+    "new": 0.006719,
+    "ratio": 1.004035,
+    "limit": 0.747161,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/vertica/medium",
+   "command": "lint",
+   "input": "vertica/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "ad51824d3ff909d913a72890e79ac2518cc6972e492d7a6f024d0cf217eea258",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011331,
+     "min": 0.010833,
+     "max": 0.015415,
+     "mad": 0.00016
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010909,
+     "min": 0.010618,
+     "max": 0.011982,
+     "mad": 0.000178
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011246,
+     "min": 0.010691,
+     "max": 0.013416,
+     "mad": 0.000368
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010965,
+     "min": 0.010495,
+     "max": 0.01163,
+     "mad": 0.000252
+    }
+   },
+   "wall": {
+    "base": 0.011331,
+    "new": 0.011246,
+    "ratio": 0.992498,
+    "limit": 0.441267,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.010909,
+    "new": 0.010965,
+    "ratio": 1.005133,
+    "limit": 0.458337,
+    "change": "same"
+   }
+  },
+  {
+   "id": "lint/vertica/large",
+   "command": "lint",
+   "input": "vertica/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 1,
+   "changes_file": false,
+   "stdout_sha256": "9b2bc78c316be4c3f2cbe446807c43761acd0d6774a1fc8445daceb5d8f2ae3c",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.03946,
+     "min": 0.034645,
+     "max": 0.045401,
+     "mad": 0.001202
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.038765,
+     "min": 0.0343,
+     "max": 0.040858,
+     "mad": 0.000661
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.03942,
+     "min": 0.036016,
+     "max": 0.050763,
+     "mad": 0.00095
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.038652,
+     "min": 0.035661,
+     "max": 0.041922,
+     "mad": 0.001053
+    }
+   },
+   "wall": {
+    "base": 0.03946,
+    "new": 0.03942,
+    "ratio": 0.998986,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.038765,
+    "new": 0.038652,
+    "ratio": 0.997085,
+    "limit": 0.132884,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/vertica/small",
+   "command": "fix",
+   "input": "vertica/small",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.007002,
+     "min": 0.006634,
+     "max": 0.008924,
+     "mad": 0.000192
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006743,
+     "min": 0.006468,
+     "max": 0.007063,
+     "mad": 0.000108
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.006969,
+     "min": 0.006445,
+     "max": 0.011305,
+     "mad": 0.000202
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.006682,
+     "min": 0.006285,
+     "max": 0.006989,
+     "mad": 0.000136
+    }
+   },
+   "wall": {
+    "base": 0.007002,
+    "new": 0.006969,
+    "ratio": 0.995287,
+    "limit": 0.714082,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.006743,
+    "new": 0.006682,
+    "ratio": 0.990954,
+    "limit": 0.74151,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/vertica/medium",
+   "command": "fix",
+   "input": "vertica/medium",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": false,
+   "stdout_sha256": "7e9fbbacf3489a0b16c4b323c865cc099e899ed11155becb9aa87edd1a601bd0",
+   "strict": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.01135,
+     "min": 0.01074,
+     "max": 0.048298,
+     "mad": 0.000418
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.011031,
+     "min": 0.010534,
+     "max": 0.012959,
+     "mad": 0.000395
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 20,
+     "median": 0.011152,
+     "min": 0.010573,
+     "max": 0.01962,
+     "mad": 0.000308
+    },
+    "cpu_s": {
+     "n": 20,
+     "median": 0.010951,
+     "min": 0.010388,
+     "max": 0.011938,
+     "mad": 0.000261
+    }
+   },
+   "wall": {
+    "base": 0.01135,
+    "new": 0.011152,
+    "ratio": 0.982555,
+    "limit": 0.440529,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.011031,
+    "new": 0.010951,
+    "ratio": 0.992748,
+    "limit": 0.453268,
+    "change": "same"
+   }
+  },
+  {
+   "id": "fix/vertica/large",
+   "command": "fix",
+   "input": "vertica/large",
+   "status": {
+    "strict": "valid",
+    "default": "valid"
+   },
+   "same_output": true,
+   "exit_code": 0,
+   "changes_file": true,
+   "stdout_sha256": "52b9ef011d5e7c2991581f47246a103456ec26a3400db0c6e23a5ff6b3d66a9a",
+   "strict": {
+    "wall_s": {
+     "n": 16,
+     "median": 0.127911,
+     "min": 0.120988,
+     "max": 0.143658,
+     "mad": 0.00429
+    },
+    "cpu_s": {
+     "n": 16,
+     "median": 0.12585,
+     "min": 0.116404,
+     "max": 0.133855,
+     "mad": 0.002741
+    }
+   },
+   "default": {
+    "wall_s": {
+     "n": 16,
+     "median": 0.130233,
+     "min": 0.12148,
+     "max": 0.168968,
+     "mad": 0.00234
+    },
+    "cpu_s": {
+     "n": 16,
+     "median": 0.12609,
+     "min": 0.119948,
+     "max": 0.146095,
+     "mad": 0.002431
+    }
+   },
+   "wall": {
+    "base": 0.127911,
+    "new": 0.130233,
+    "ratio": 1.018153,
+    "limit": 0.25,
+    "change": "same"
+   },
+   "cpu": {
+    "base": 0.12585,
+    "new": 0.12609,
+    "ratio": 1.001907,
+    "limit": 0.123179,
+    "change": "same"
+   }
+  }
+ ],
+ "summary": {
+  "benchmarks": 168,
+  "valid": 168,
+  "same_output": 168,
+  "output_differs": [],
+  "not_valid": [],
+  "slower": [],
+  "faster": [],
+  "wall": {
+   "strict_s": 5.504461,
+   "default_s": 5.521316,
+   "ratio_of_sums": 1.0031,
+   "min_ratio": 0.891668,
+   "max_ratio": 1.122444
+  },
+  "cpu": {
+   "strict_s": 5.088765,
+   "default_s": 5.095177,
+   "ratio_of_sums": 1.0013,
+   "min_ratio": 0.946077,
+   "max_ratio": 1.130925
+  }
+ }
+}

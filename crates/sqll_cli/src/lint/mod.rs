@@ -17,16 +17,19 @@
 //! and `_safe_create_replace_file`; MIT, see THIRD_PARTY.md).
 //!
 //! harness/sqll.md lists the options and each difference from sqlfluff.
-//! A rule that the config selects and sqll does not have gives
-//! "unsupported" and exit code 2 (the default `rules = all` selects all 79
-//! rules of sqlfluff; sqll has CP01, CP03, and CP04).
+//! The default `rules = all` selects all 79 rules of sqlfluff; sqll has
+//! CP01, CP03, and CP04. In the default mode, sqll does not check a
+//! selected rule that it does not have (or cannot run with its config): it
+//! names the rule on stderr and in the json and yaml records
+//! (`rules_not_checked`). In the strict mode (strict.rs), such a rule gives
+//! "unsupported" and exit code 2.
 
 pub mod file;
 pub mod files;
 pub mod record;
 pub mod yaml;
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::os::unix::fs::PermissionsExt;
@@ -40,7 +43,8 @@ use crate::info::{
     config_error as root_config_error, nocolor_option, output_line_length, painter_of,
 };
 use crate::parse::steps;
-use crate::{strict, unsupported, Error, EXIT_FAIL, EXIT_OK};
+use crate::strict::{self, Mode};
+use crate::{unsupported, Error, EXIT_FAIL, EXIT_OK};
 use file::{Issue, Kind, Linted, Outcome, Run};
 use record::{format_file_violations, format_filename, format_violation, Rec, ViolationText};
 
@@ -49,7 +53,7 @@ use record::{format_file_violations, format_filename, format_violation, Rec, Vio
 macro_rules! common_opts {
     ($($extra:expr),* $(,)?) => {
         &[
-            args::not_yet(&["-v", "--verbose"], ArgKind::Flag),
+            args::not_yet_verbosity(&["-v", "--verbose"], NO_VERBOSE_OUTPUT),
             args::flag(&["-n", "--nocolor"], "nocolor"),
             args::flag(&["--color"], "color"),
             args::not_yet(&["--version"], ArgKind::Flag),
@@ -79,6 +83,9 @@ macro_rules! common_opts {
         ]
     };
 }
+
+/// Why a verbosity setting has no effect on `lint` and `fix`.
+const NO_VERBOSE_OUTPUT: &str = "sqll lint and fix write no verbose output (verbose 0 only)";
 
 const LINT_OPTS: &[Opt] = common_opts!(
     args::value(&["-f", "--format"], "format"),
@@ -110,7 +117,8 @@ const COMMON_HELP: &str = "  -n, --nocolor / --color  No color, or color, in the
   --disable-noqa-except TEXT
                            Read only these rules in noqa comments.
   -q, --quiet              Write no status lines.
-  -p, --processes INTEGER  sqll lints one file at a time: only 1.
+  -p, --processes INTEGER  sqll lints one file at a time. Another value
+                           gives a warning (an error with --strict).
   --disable-progress-bar   No effect: sqll has no progress bar.
   --warn-unused-ignores    Warn about unused noqa comments.
   --disregard-sqlfluffignores
@@ -292,7 +300,7 @@ struct Setup {
     line_length: usize,
 }
 
-fn setup(p: &Parsed, fix: bool) -> Result<Setup, Error> {
+fn setup(p: &Parsed, fix: bool, mode: Mode) -> Result<Setup, Error> {
     let cli_painter = Painter::new(nocolor_option(p));
     if let Some(d) = p.value("dialect") {
         if steps::dialect(d).is_none() {
@@ -319,10 +327,11 @@ fn setup(p: &Parsed, fix: bool) -> Result<Setup, Error> {
     };
     if let Some(v) = root.core("verbose") {
         if !v.py_eq(&Value::Int(0)) {
-            return Err(unsupported(
-                &format!("setting core:verbose = {v}"),
-                "sqll lint and fix write no verbose output (verbose 0 only)",
-            ));
+            let item = format!("setting core:verbose = {v}");
+            eprintln!(
+                "{}",
+                strict::speed_or_verbosity(mode, &item, NO_VERBOSE_OUTPUT)?
+            );
         }
     }
     let painter = painter_of(&root);
@@ -337,10 +346,12 @@ fn setup(p: &Parsed, fix: bool) -> Result<Setup, Error> {
 }
 
 /// The effective processes of a lint of `files` files (sqlfluff
-/// `lint_paths` and `get_runner`): sqll lints one file at a time.
-fn check_processes(root: &Config, files: usize) -> Result<(), Error> {
+/// `lint_paths` and `get_runner`): sqll lints one file at a time. More than
+/// one process changes only the speed: an error in the strict mode, and
+/// the warning line for stderr in the default mode.
+fn check_processes(root: &Config, files: usize, mode: Mode) -> Result<Option<String>, Error> {
     if files <= 1 {
-        return Ok(());
+        return Ok(None);
     }
     let n = match root.core("processes") {
         None | Some(Value::None) => 1,
@@ -355,12 +366,14 @@ fn check_processes(root: &Config, files: usize) -> Result<(), Error> {
     let cpus = std::thread::available_parallelism().map_or(1, |c| c.get() as i64);
     let effective = if n > 0 { n } else { (cpus + n).max(1) };
     if effective != 1 {
-        return Err(unsupported(
+        return strict::speed_or_verbosity(
+            mode,
             &format!("{effective} processes"),
             "sqll lints one file at a time (processes 1)",
-        ));
+        )
+        .map(Some);
     }
-    Ok(())
+    Ok(None)
 }
 
 /// The files of the paths (sqlfluff `lint_paths`): all paths first. With
@@ -447,8 +460,10 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
         print!("{usage}");
         return Ok(EXIT_OK);
     }
-    // Each mode is fail closed in this version (strict.rs).
-    strict::mode(p.flag("strict"))?;
+    let mode = strict::mode(p.flag("strict"))?;
+    for w in &p.warnings {
+        eprintln!("{w}");
+    }
     let format = p.value("format").unwrap_or("human").to_lowercase();
     match format.as_str() {
         "human" | "json" | "yaml" | "github-annotation" | "github-annotation-native" | "none" => {}
@@ -479,7 +494,7 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
     let write_output = p.value("write_output").map(str::to_string);
     let human = format == "human";
     let non_human = !human || write_output.is_some();
-    let s = setup(&p, false)?;
+    let s = setup(&p, false, mode)?;
     let stream = if human {
         match &write_output {
             None => Stream::Stdout,
@@ -498,8 +513,11 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
         machine: !human,
         stdout: BufWriter::new(std::io::stdout()),
     };
-    let mut run = Run::new(&s.env, s.options.clone(), s.root.clone(), false)?;
+    let mut run = Run::new(&s.env, s.options.clone(), s.root.clone(), false, mode)?;
     let mut counts = Counts::default();
+    // The rules that the default mode does not check in a file of this run
+    // (the notice of the github-annotation-native format).
+    let mut not_checked: BTreeSet<&'static str> = BTreeSet::new();
     // The output text of each file record (sorted by path at the end), not
     // the record: the memory of a json run grows only with its output.
     let mut pieces: Vec<(String, String)> = Vec::new();
@@ -508,7 +526,9 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
         Vec::new()
     } else {
         let f = expand_paths(&mut run, &p.paths, !p.flag("disregard_sqlfluffignores"))?;
-        check_processes(&s.root, f.len())?;
+        if let Some(w) = check_processes(&s.root, f.len(), mode)? {
+            out.err(&w);
+        }
         f
     };
     let mut lint_one =
@@ -525,6 +545,10 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
                 }
                 Outcome::Linted(l, w) => (l, w),
             };
+            for note in &linted.notes {
+                out.err(note);
+            }
+            not_checked.extend(linted.rules_not_checked.iter().copied());
             for w in &warnings {
                 out.log(w);
             }
@@ -562,7 +586,12 @@ pub fn lint_command(args: &[String]) -> Result<u8, Error> {
     // as_records: sorted by path (a stable sort, as Python sorted).
     pieces.sort_by(|a, b| a.0.cmp(&b.0));
     let texts: Vec<&str> = pieces.iter().map(|(_, t)| t.as_str()).collect();
-    let nonempty: Vec<&str> = texts.iter().copied().filter(|t| !t.is_empty()).collect();
+    let mut nonempty: Vec<&str> = texts.iter().copied().filter(|t| !t.is_empty()).collect();
+    // The last line of the github-annotation-native output (default mode).
+    let notice = record::github_notice_not_checked(&not_checked);
+    if format == "github-annotation-native" {
+        nonempty.extend(notice.as_deref());
+    }
     // The payload in parts, so that the output is not copied once more.
     let parts: Vec<&str> = match format.as_str() {
         "json" => framed("[", &texts, ", ", "]"),
@@ -798,12 +827,14 @@ pub fn fix_command(args: &[String]) -> Result<u8, Error> {
         print!("{usage}");
         return Ok(EXIT_OK);
     }
-    // Each mode is fail closed in this version (strict.rs).
-    strict::mode(p.flag("strict"))?;
+    let mode = strict::mode(p.flag("strict"))?;
+    for w in &p.warnings {
+        eprintln!("{w}");
+    }
     let stdin = p.paths == ["-"];
     let check = p.flag("check");
     let suffix = p.value("fixed_suffix").unwrap_or("").to_string();
-    let s = setup(&p, true)?;
+    let s = setup(&p, true, mode)?;
     let mut out = Out {
         stream: if stdin { Stream::Null } else { Stream::Stdout },
         log_to_stdout: !stdin,
@@ -819,7 +850,7 @@ pub fn fix_command(args: &[String]) -> Result<u8, Error> {
         );
         out.err(&text);
     }
-    let mut run = Run::new(&s.env, s.options.clone(), s.root.clone(), true)?;
+    let mut run = Run::new(&s.env, s.options.clone(), s.root.clone(), true, mode)?;
     if stdin {
         let code = stdin_fix(&mut run, &mut out, s.line_length)?;
         out.flush()?;
@@ -827,7 +858,9 @@ pub fn fix_command(args: &[String]) -> Result<u8, Error> {
     }
     out.dispatch(OutKind::Status, "==== finding fixable violations ====");
     let files = expand_paths(&mut run, &p.paths, !p.flag("disregard_sqlfluffignores"))?;
-    check_processes(&s.root, files.len())?;
+    if let Some(w) = check_processes(&s.root, files.len(), mode)? {
+        out.err(&w);
+    }
     // fix keeps the files only for --check (sqlfluff `retain_files`), so
     // that its memory does not grow with the number of files (status/S3b.md,
     // C13).
@@ -847,6 +880,9 @@ pub fn fix_command(args: &[String]) -> Result<u8, Error> {
             }
             Outcome::Linted(l, w) => (l, w),
         };
+        for note in &linted.notes {
+            out.err(note);
+        }
         for w in &warnings {
             out.log(w);
         }
@@ -975,6 +1011,9 @@ pub fn fix_command(args: &[String]) -> Result<u8, Error> {
 fn stdin_fix(run: &mut Run<'_>, out: &mut Out, line_length: usize) -> Result<u8, Error> {
     let mut linted = match file::lint_stdin(run)? {
         Outcome::Linted(l, warnings) => {
+            for note in &l.notes {
+                out.err(note);
+            }
             for w in &warnings {
                 out.log(w);
             }

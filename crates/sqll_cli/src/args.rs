@@ -2,6 +2,9 @@
 //! reads them: first all arguments (an unknown option or a missing value is
 //! an error), then `-h`/`--help` has priority over each other check.
 
+use std::ffi::OsString;
+
+use crate::strict::{self, Mode};
 use crate::{unsupported, Error};
 
 /// How an option takes its value.
@@ -25,6 +28,11 @@ pub struct Opt {
     /// False for an option of sqlfluff that sqll does not have yet: it
     /// fails closed (`unsupported: option ...`).
     pub supported: bool,
+    /// For an option that sqll does not have and that changes only the
+    /// verbosity: why sqll can continue with no such output. In the default
+    /// mode it gives a warning ([`Parsed::warnings`]), not an error
+    /// (strict.rs).
+    pub verbosity: Option<&'static str>,
 }
 
 pub const fn flag(names: &'static [&'static str], key: &'static str) -> Opt {
@@ -33,6 +41,7 @@ pub const fn flag(names: &'static [&'static str], key: &'static str) -> Opt {
         key,
         kind: Kind::Flag,
         supported: true,
+        verbosity: None,
     }
 }
 
@@ -42,6 +51,7 @@ pub const fn value(names: &'static [&'static str], key: &'static str) -> Opt {
         key,
         kind: Kind::Value,
         supported: true,
+        verbosity: None,
     }
 }
 
@@ -51,6 +61,20 @@ pub const fn not_yet(names: &'static [&'static str], kind: Kind) -> Opt {
         key: "",
         kind,
         supported: false,
+        verbosity: None,
+    }
+}
+
+/// A flag of sqlfluff that sqll does not have yet and that changes only the
+/// verbosity of the output. `why`: the text of the warning of the default
+/// mode.
+pub const fn not_yet_verbosity(names: &'static [&'static str], why: &'static str) -> Opt {
+    Opt {
+        names,
+        key: "",
+        kind: Kind::Flag,
+        supported: false,
+        verbosity: Some(why),
     }
 }
 
@@ -61,6 +85,9 @@ pub struct Parsed {
     pub options: Vec<(&'static str, Option<String>)>,
     pub paths: Vec<String>,
     pub help: bool,
+    /// The warning lines of the default mode for stderr: each option that
+    /// changes only the verbosity and that sqll does not have.
+    pub warnings: Vec<String>,
 }
 
 impl Parsed {
@@ -101,25 +128,32 @@ fn no_such(name: &str, usage: &str) -> Error {
     Error::new(format!("No such option: {name}\n\n{usage}"))
 }
 
-fn check(opt: &Opt, name: &str) -> Result<(), Error> {
-    if opt.supported {
-        Ok(())
-    } else {
-        Err(unsupported(
-            &format!("option {name}"),
-            "sqll does not have this option of sqlfluff yet (S7)",
-        ))
-    }
+fn not_supported(name: &str) -> Error {
+    unsupported(
+        &format!("option {name}"),
+        "sqll does not have this option of sqlfluff yet (S7)",
+    )
 }
 
-/// Read the arguments of a command.
+/// Read the arguments of a command. The key of the flag `--strict` is
+/// `strict`.
 pub fn read(args: &[String], opts: &[Opt], usage: &str) -> Result<Parsed, Error> {
+    read_with(args, opts, usage, std::env::var_os(strict::ENV))
+}
+
+/// [`read`] with a value of `SQLL_STRICT`.
+fn read_with(
+    args: &[String],
+    opts: &[Opt],
+    usage: &str,
+    strict_env: Option<OsString>,
+) -> Result<Parsed, Error> {
     let mut out = Parsed::default();
     let mut it = args.iter();
     let mut only_paths = false;
     // An unsupported option fails after all arguments are read, so that an
     // unknown option or --help has priority (as a usage error in click).
-    let mut first_unsupported: Option<Error> = None;
+    let mut not_supported_opts: Vec<(String, &Opt)> = Vec::new();
     while let Some(arg) = it.next() {
         if only_paths || arg == "-" || !arg.starts_with('-') {
             out.paths.push(arg.clone());
@@ -152,8 +186,8 @@ pub fn read(args: &[String], opts: &[Opt], usage: &str) -> Result<Parsed, Error>
                         Error::new(format!("Option '{name}' requires an argument."))
                     })?),
                 };
-            if let Err(e) = check(opt, &name) {
-                first_unsupported.get_or_insert(e);
+            if !opt.supported {
+                not_supported_opts.push((name, opt));
             }
             out.options.push((opt.key, value));
             continue;
@@ -167,8 +201,8 @@ pub fn read(args: &[String], opts: &[Opt], usage: &str) -> Result<Parsed, Error>
                 continue;
             }
             let opt = find(opts, &name).ok_or_else(|| no_such(&name, usage))?;
-            if let Err(e) = check(opt, &name) {
-                first_unsupported.get_or_insert(e);
+            if !opt.supported {
+                not_supported_opts.push((name.clone(), opt));
             }
             if opt.kind == Kind::Flag {
                 out.options.push((opt.key, None));
@@ -189,8 +223,24 @@ pub fn read(args: &[String], opts: &[Opt], usage: &str) -> Result<Parsed, Error>
     if out.help {
         return Ok(out);
     }
-    if let Some(e) = first_unsupported {
-        return Err(e);
+    if not_supported_opts.is_empty() {
+        return Ok(out);
+    }
+    // The first option that sqll does not have is an error. In the default
+    // mode, a verbosity option is a warning. A bad value of SQLL_STRICT
+    // gives no default mode: the command gives its error later if no option
+    // fails here.
+    let lenient = strict::mode_of(out.flag("strict"), strict_env) == Ok(Mode::Default);
+    for (name, opt) in &not_supported_opts {
+        match opt.verbosity {
+            Some(why) if lenient => {
+                let line = strict::warning_line(&format!("option {name}"), why);
+                if !out.warnings.contains(&line) {
+                    out.warnings.push(line);
+                }
+            }
+            _ => return Err(not_supported(name)),
+        }
     }
     Ok(out)
 }
@@ -208,7 +258,65 @@ mod tests {
 
     fn read_args(args: &[&str]) -> Result<Parsed, Error> {
         let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-        read(&args, OPTS, "usage")
+        read_with(&args, OPTS, "usage", None)
+    }
+
+    const LENIENT_OPTS: &[Opt] = &[
+        not_yet_verbosity(&["-v", "--verbose"], "no verbose output"),
+        not_yet(&["--bench"], Kind::Flag),
+        flag(&["--strict"], "strict"),
+        flag(&["-q", "--quiet"], "quiet"),
+    ];
+
+    fn read_lenient(args: &[&str], strict_env: Option<&str>) -> Result<Parsed, Error> {
+        let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+        read_with(&args, LENIENT_OPTS, "usage", strict_env.map(OsString::from))
+    }
+
+    #[test]
+    fn a_verbosity_option_is_a_warning_only_in_the_default_mode() {
+        let warning = "sqll: warning: option -v. no verbose output. Use --strict to stop instead.";
+        for env in [None, Some(""), Some("0")] {
+            let p = read_lenient(&["-v", "a.sql"], env).unwrap();
+            assert_eq!(p.warnings, [warning]);
+            assert_eq!(p.paths, ["a.sql"]);
+            assert!(!p.flag("verbose"));
+        }
+        // One line for each form of the option.
+        let p = read_lenient(&["-qvv", "--verbose", "-v"], None).unwrap();
+        assert_eq!(
+            p.warnings,
+            [
+                warning,
+                "sqll: warning: option --verbose. no verbose output. Use --strict to stop instead."
+            ]
+        );
+        // The strict mode, and a bad value of SQLL_STRICT: the error of the
+        // first option that sqll does not have.
+        let error = "Error: unsupported: option -v. sqll does not have this option of sqlfluff \
+                     yet (S7).";
+        assert_eq!(read_lenient(&["-v"], Some("1")).unwrap_err().text, error);
+        assert_eq!(read_lenient(&["-v"], Some("yes")).unwrap_err().text, error);
+        assert_eq!(
+            read_lenient(&["-v", "--strict"], None).unwrap_err().text,
+            error
+        );
+        assert_eq!(
+            read_lenient(&["--bench", "-v", "--strict"], None)
+                .unwrap_err()
+                .text,
+            "Error: unsupported: option --bench. sqll does not have this option of sqlfluff \
+             yet (S7)."
+        );
+        // Each other option that sqll does not have is an error in the two
+        // modes.
+        for args in [&["--bench"][..], &["-v", "--bench"], &["--bench", "-v"]] {
+            assert!(read_lenient(args, None)
+                .unwrap_err()
+                .text
+                .contains("unsupported: option --bench"));
+        }
+        assert!(read_lenient(&["-v", "--bench", "-h"], None).unwrap().help);
     }
 
     #[test]

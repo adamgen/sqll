@@ -872,8 +872,12 @@ fn mask_timings(text: &str) -> String {
     lines.join("\n")
 }
 
+/// A new empty folder. The tests of this file run at the same time, thus
+/// each call has its own folder.
 fn c13_root(i: usize) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("sqll-c13-cli-{}-{i}", std::process::id()));
+    static CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let call = CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("sqll-c13-cli-{}-{i}-{call}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("create a folder");
     std::fs::canonicalize(&dir).expect("the real path")
@@ -1045,7 +1049,10 @@ fn run_scenario(root: &Path, sc: &serde_json::Value, by: StrictBy) -> Output {
 
 /// sqll lint, fix, rules, and dialects on each scenario of the record:
 /// the sqlfluff stdout, stderr, exit code, and changed files ("sqll":
-/// null), or what the mark of the scenario says.
+/// null), or what the mark of the scenario says. The runs are in the
+/// strict mode (`SQLL_STRICT=1`, as each run of the harness): a scenario
+/// with the mark "unsupported" fails closed. The default mode of each
+/// scenario: `each_c13_scenario_in_the_default_mode_is_the_strict_mode_or_its_record`.
 #[test]
 fn each_c13_scenario_gives_the_sqlfluff_result() {
     let rec = cli_record();
@@ -1067,7 +1074,7 @@ fn each_c13_scenario_gives_the_sqlfluff_result() {
         }
         let mut before = std::collections::BTreeMap::new();
         read_files(&root, &root, &mut before);
-        let out = run_scenario(&root, sc, StrictBy::Nothing);
+        let out = run_scenario(&root, sc, StrictBy::Env);
         let mut after = std::collections::BTreeMap::new();
         read_files(&root, &root, &mut after);
         let changed: serde_json::Map<String, serde_json::Value> = after
@@ -1179,17 +1186,58 @@ fn a_file_that_fails_closed_stops_the_fix_after_the_earlier_files() {
     assert_eq!(read("y/b.sql"), "select a FROM t -- noqa\n");
 }
 
-// R1 T2: the strict option (docs/decisions/r1-release.md, item 1). In this
-// version, the default mode is also fail closed: `--strict` and
-// `SQLL_STRICT=1` give the output of a run with no option, byte for byte.
+// R1 T2 and T3: the 2 modes (docs/decisions/r1-release.md, item 1).
+// `--strict` and `SQLL_STRICT=1` give the strict mode: the fail-closed
+// output of main before T3, byte for byte (results/R1/fail-closed.json has
+// the output of that binary). The default mode changes only the rule
+// selection and a speed or verbosity setting.
 
 const MODES: [StrictBy; 3] = [StrictBy::Nothing, StrictBy::Flag, StrictBy::Env];
 
 /// The result of a run: the exit code, stdout, stderr, and the changed files.
-type RunResult = (i32, String, String, String);
+type RunResult = (i32, String, String, serde_json::Value);
+
+fn fail_closed_record() -> serde_json::Value {
+    let text = std::fs::read_to_string(repo().join("results/R1/fail-closed.json"))
+        .expect("read results/R1/fail-closed.json");
+    serde_json::from_str(&text).expect("the record is JSON")
+}
+
+/// The result that a record gives: `{"exit_code", "stdout", "stderr",
+/// "after"}`.
+fn recorded(result: &serde_json::Value) -> RunResult {
+    (
+        result["exit_code"].as_i64().unwrap() as i32,
+        result["stdout"].as_str().unwrap().to_string(),
+        result["stderr"].as_str().unwrap().to_string(),
+        result["after"].clone(),
+    )
+}
+
+/// A usage error has the help of its command. T3 changes the help (the
+/// option `--strict`), thus the help is a marker in a result
+/// (scripts/release/fail_closed.py, mask_help).
+fn mask_help(text: &str) -> String {
+    static HELP: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    let help = HELP.get_or_init(|| {
+        ["parse", "lint", "fix", "rules", "dialects"]
+            .iter()
+            .map(|command| {
+                let out = sqll(&[command, "--help"]);
+                assert_eq!(code(&out), 0, "{command} --help");
+                (command.to_string(), String::from_utf8(out.stdout).unwrap())
+            })
+            .collect()
+    });
+    let mut text = text.to_string();
+    for (command, help) in help {
+        text = text.replace(help, &format!("<the help of sqll {command}>\n"));
+    }
+    text
+}
 
 /// Run a C13 scenario in a new folder: its result, with the folder as
-/// `<root>` and each time value as 0.0.
+/// `<root>`, each time value as 0.0, and the help of a command as a marker.
 fn scenario_result(i: usize, sc: &serde_json::Value, by: StrictBy) -> RunResult {
     let root = c13_root(i);
     for (rel, content) in sc["files"].as_object().unwrap() {
@@ -1205,17 +1253,17 @@ fn scenario_result(i: usize, sc: &serde_json::Value, by: StrictBy) -> RunResult 
     let out = run_scenario(&root, sc, by);
     let mut after = std::collections::BTreeMap::new();
     read_files(&root, &root, &mut after);
-    let changed: std::collections::BTreeMap<String, String> = after
+    let changed: serde_json::Map<String, serde_json::Value> = after
         .into_iter()
         .filter(|(k, v)| before.get(k) != Some(v))
-        .map(|(k, v)| (k, mask_timings(&v)))
+        .map(|(k, v)| (k, serde_json::Value::String(mask_timings(&v))))
         .collect();
     let r = root.to_str().unwrap();
     let result = (
         out.status.code().expect("an exit code"),
         mask_timings(&String::from_utf8_lossy(&out.stdout).replace(r, "<root>")),
-        String::from_utf8_lossy(&out.stderr).replace(r, "<root>"),
-        format!("{changed:?}"),
+        mask_help(&String::from_utf8_lossy(&out.stderr).replace(r, "<root>")),
+        serde_json::Value::Object(changed),
     );
     let _ = std::fs::remove_dir_all(&root);
     result
@@ -1223,42 +1271,120 @@ fn scenario_result(i: usize, sc: &serde_json::Value, by: StrictBy) -> RunResult 
 
 /// Each of the 144 C13 scenarios of lint, fix, rules, and dialects (each
 /// output format, the fail-closed scenarios, and the usage errors) gives
-/// the same exit code, stdout, stderr, and changed files with `--strict`,
-/// with `SQLL_STRICT=1`, and with no option.
+/// the same exit code, stdout, stderr, and changed files with `--strict`
+/// and with `SQLL_STRICT=1`. For each scenario that is not the sqlfluff
+/// result (22 fail closed, 2 usage errors), the result is that of main
+/// before T3 (the record). The other 120 are the sqlfluff result
+/// (`each_c13_scenario_gives_the_sqlfluff_result`), as on main.
 #[test]
-fn the_strict_option_does_not_change_a_c13_scenario() {
+fn the_strict_mode_of_a_c13_scenario_is_the_output_of_main() {
     let rec = cli_record();
+    let list = fail_closed_record();
+    assert_eq!(list["base"]["commit"], "c652430");
+    let main_result: std::collections::BTreeMap<&str, RunResult> = list["c13"]["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| (s["name"].as_str().unwrap(), recorded(&s["strict"])))
+        .collect();
     let scenarios = rec["scenarios"].as_array().unwrap();
     let mut problems = Vec::new();
     let mut fail_closed = 0;
+    let mut as_main = 0;
     for (i, sc) in scenarios.iter().enumerate() {
         let name = sc["name"].as_str().unwrap();
-        let plain = scenario_result(i, sc, StrictBy::Nothing);
+        let flag = scenario_result(i, sc, StrictBy::Flag);
+        let env = scenario_result(i, sc, StrictBy::Env);
+        if env != flag {
+            problems.push(format!(
+                "{name}: SQLL_STRICT=1:\n  got  {env:?}\n  want {flag:?}"
+            ));
+        }
         if sc["sqll"] == "unsupported" {
-            assert_eq!(plain.0, 2, "{name}: a fail-closed scenario: {}", plain.2);
+            assert_eq!(flag.0, 2, "{name}: a fail-closed scenario: {}", flag.2);
+            assert!(flag.2.contains("unsupported: "), "{name}: {}", flag.2);
             fail_closed += 1;
         }
-        for by in [StrictBy::Flag, StrictBy::Env] {
-            let got = scenario_result(i, sc, by);
-            if got != plain {
-                problems.push(format!("{name}: {by:?}:\n  got  {got:?}\n  want {plain:?}"));
+        match main_result.get(name) {
+            Some(want) => {
+                as_main += 1;
+                if &flag != want {
+                    problems.push(format!("{name}: main:\n  got  {flag:?}\n  want {want:?}"));
+                }
             }
+            None => assert!(sc["sqll"].is_null(), "{name}: no result of main"),
         }
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
     assert_eq!(scenarios.len(), 144);
     assert_eq!(fail_closed, 22);
+    assert_eq!(as_main, 24);
+    assert_eq!(list["c13"]["strict_equal_to_base"], 144);
     eprintln!(
-        "strict: {} of {} C13 scenarios ({fail_closed} fail closed) the same in 3 modes",
+        "strict: {} of {} C13 scenarios ({fail_closed} fail closed) the same with --strict and \
+         SQLL_STRICT=1; {as_main} of {as_main} as the record of main",
         scenarios.len(),
         scenarios.len()
     );
 }
 
-/// Run sqll in a folder with each mode: the result of each mode must be
-/// that of no option (each time value as 0.0). Returns the result of no
-/// option.
-fn same_in_each_mode(dir: &Path, files: &[(&str, &str)], args: &[&str]) -> RunResult {
+/// The default mode of each C13 scenario gives the result of the strict
+/// mode. The 8 exceptions are in the record (results/R1/fail-closed.json,
+/// "c13"): a selected rule that sqll does not have is not checked and is
+/// named, and more than 1 process or `-v` gives a warning. Each has its
+/// recorded result: exit code 0 or 1.
+#[test]
+fn each_c13_scenario_in_the_default_mode_is_the_strict_mode_or_its_record() {
+    let rec = cli_record();
+    let list = fail_closed_record();
+    let lenient: std::collections::BTreeMap<&str, &serde_json::Value> = list["c13"]["scenarios"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["default"] != "strict")
+        .map(|s| (s["name"].as_str().unwrap(), s))
+        .collect();
+    assert_eq!(lenient.len(), 8);
+    assert_eq!(list["c13"]["default"].as_object().unwrap().len(), 8);
+    let scenarios = rec["scenarios"].as_array().unwrap();
+    let mut problems = Vec::new();
+    let mut changed = 0;
+    for (i, sc) in scenarios.iter().enumerate() {
+        let name = sc["name"].as_str().unwrap();
+        let default = scenario_result(i, sc, StrictBy::Nothing);
+        let want = match lenient.get(name) {
+            Some(s) => {
+                changed += 1;
+                assert_eq!(sc["sqll"], "unsupported", "{name}");
+                let want = recorded(&s["default"]);
+                assert!(want.0 == 0 || want.0 == 1, "{name}: {want:?}");
+                let marker = match list["c13"]["default"][name].as_str().unwrap() {
+                    "rule-not-in-sqll" => "sqll: not checked: ",
+                    _ => "sqll: warning: ",
+                };
+                assert!(want.2.starts_with(marker), "{name}: {}", want.2);
+                assert!(want.2.ends_with(" Use --strict to stop instead.\n"));
+                want
+            }
+            None => scenario_result(i, sc, StrictBy::Env),
+        };
+        if default != want {
+            problems.push(format!("{name}:\n  got  {default:?}\n  want {want:?}"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    assert_eq!(changed, 8);
+    eprintln!(
+        "default: {} of {} C13 scenarios as the strict mode, {changed} as the record",
+        scenarios.len() - changed,
+        scenarios.len()
+    );
+}
+
+/// Run sqll in a folder with each mode. `--strict` and `SQLL_STRICT=1` must
+/// give the same result (each time value as 0.0). Returns the result of the
+/// strict mode and the result of the default mode.
+fn in_each_mode(dir: &Path, files: &[(&str, &str)], args: &[&str]) -> (RunResult, RunResult) {
     let mut results = Vec::new();
     for by in MODES {
         let _ = std::fs::remove_dir_all(dir);
@@ -1281,20 +1407,22 @@ fn same_in_each_mode(dir: &Path, files: &[(&str, &str)], args: &[&str]) -> RunRe
             code(&out),
             mask_timings(&String::from_utf8(out.stdout.clone()).unwrap()),
             stderr(&out),
-            format!("{after:?}"),
+            serde_json::json!(after),
         ));
     }
-    assert_eq!(results[1], results[0], "{args:?}: --strict");
-    assert_eq!(results[2], results[0], "{args:?}: SQLL_STRICT=1");
-    results.swap_remove(0)
+    assert_eq!(results[2], results[1], "{args:?}: SQLL_STRICT=1");
+    let strict = results.swap_remove(1);
+    (strict, results.swap_remove(0))
 }
 
 /// The fail-closed points of the start data of R1 (status/R1.md, "Start
-/// data", point 3): each gives exit code 2 and its message, the same in
-/// each mode. Also a lint with a violation, a fix, a parse, and the
-/// dialects, which do not fail closed.
+/// data", point 3): each gives exit code 2 and its message in the strict
+/// mode. In the default mode, only the default rules (`rules = all`) and
+/// 2 processes do not stop sqll; each other point gives the result of the
+/// strict mode (T4 changes the per-file points). Also a lint with a
+/// violation, a fix, a parse, and the dialects, which do not fail closed.
 #[test]
-fn the_strict_option_does_not_change_a_fail_closed_point() {
+fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
     let dir = scratch("strict-fail-closed");
     let config = (".sqlfluff", "[sqlfluff]\ndialect = ansi\n");
     let rules = ["--rules", "CP01,CP03,CP04"];
@@ -1313,39 +1441,51 @@ fn the_strict_option_does_not_change_a_fail_closed_point() {
         ("c.sql", "-- sqlfluff:dialect:ansi\nselect a from b\n"),
     ];
     let jinja = "unsupported: templater jinja for an empty file or a file with a Jinja tag";
-    let cases: Vec<(Vec<String>, i32, &str)> = vec![
+    // The exit code of the default mode, if it is not the result of the
+    // strict mode.
+    let cases: Vec<(Vec<String>, i32, &str, Option<i32>)> = vec![
         // The default config: rules = all.
-        (vec!["rules".into()], 2, "unsupported: rules AL01, AL02"),
+        (
+            vec!["rules".into()],
+            2,
+            "unsupported: rules AL01, AL02",
+            Some(0),
+        ),
         (
             vec!["lint".into(), "a.sql".into()],
             2,
             "unsupported: rules AL01, AL02",
+            Some(1),
         ),
         (
             vec!["fix".into(), "a.sql".into()],
             2,
             "unsupported: rules AL01, AL02",
+            Some(0),
         ),
         // A Jinja tag and an empty file with the templater jinja.
-        (with_rules("lint", "j.sql"), 2, jinja),
-        (with_rules("fix", "j.sql"), 2, jinja),
-        (with_rules("lint", "e.sql"), 2, jinja),
-        (vec!["parse".into(), "j.sql".into()], 2, jinja),
+        (with_rules("lint", "j.sql"), 2, jinja, None),
+        (with_rules("fix", "j.sql"), 2, jinja, None),
+        (with_rules("lint", "e.sql"), 2, jinja, None),
+        (vec!["parse".into(), "j.sql".into()], 2, jinja, None),
         // A noqa comment and an in-file config line.
         (
             with_rules("lint", "n.sql"),
             2,
             "unsupported: a noqa comment at line 1",
+            None,
         ),
         (
             with_rules("fix", "n.sql"),
             2,
             "unsupported: a noqa comment at line 1",
+            None,
         ),
         (
             with_rules("lint", "c.sql"),
             2,
             "unsupported: an in-file config line",
+            None,
         ),
         // The templaters that sqll does not have.
         (
@@ -1356,6 +1496,7 @@ fn the_strict_option_does_not_change_a_fail_closed_point() {
             .concat(),
             2,
             "unsupported: setting core:templater = 'placeholder'",
+            None,
         ),
         (
             [
@@ -1365,15 +1506,17 @@ fn the_strict_option_does_not_change_a_fail_closed_point() {
             .concat(),
             2,
             "unsupported: setting core:templater = 'python'",
+            None,
         ),
         // One file that fails closed stops the lint of all files.
         (
             [with_rules("lint", "a.sql"), vec!["n.sql".into()]].concat(),
             2,
             "unsupported: a noqa comment",
+            None,
         ),
         // No fail-closed point: the same output in each mode.
-        (with_rules("lint", "a.sql"), 1, "== [a.sql] FAIL"),
+        (with_rules("lint", "a.sql"), 1, "== [a.sql] FAIL", None),
         (
             [
                 with_rules("lint", "a.sql"),
@@ -1382,26 +1525,49 @@ fn the_strict_option_does_not_change_a_fail_closed_point() {
             .concat(),
             1,
             "\"code\": \"CP01\"",
+            None,
         ),
-        (with_rules("fix", "a.sql"), 0, "== [a.sql] FIXED"),
+        (with_rules("fix", "a.sql"), 0, "== [a.sql] FIXED", None),
         (
             vec!["parse".into(), "a.sql".into()],
             0,
             "\"filepath\": \"a.sql\"",
+            None,
         ),
-        (vec!["dialects".into()], 0, "ansi"),
+        (vec!["dialects".into()], 0, "ansi", None),
     ];
-    for (args, want_code, want_text) in &cases {
+    let not_checked = "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): \
+                       AL01, AL02, ";
+    for (args, want_code, want_text, default_code) in &cases {
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
-        let (got_code, stdout, stderr, _) = same_in_each_mode(&dir, &files, &args);
-        assert_eq!(got_code, *want_code, "{args:?}: {stdout}{stderr}");
+        let (strict, default) = in_each_mode(&dir, &files, &args);
+        let (got_code, stdout, stderr, _) = &strict;
+        assert_eq!(got_code, want_code, "{args:?}: {stdout}{stderr}");
         let text = format!("{stdout}{stderr}");
         assert!(text.contains(want_text), "{args:?}: {text}");
         if *want_code == 2 {
             assert!(stderr.starts_with("Error: "), "{args:?}: {stderr}");
         }
+        match default_code {
+            None => assert_eq!(default, strict, "{args:?}: the default mode"),
+            Some(c) => {
+                assert_eq!(default.0, *c, "{args:?}: {}{}", default.1, default.2);
+                assert!(
+                    default.2.starts_with(not_checked),
+                    "{args:?}: {}",
+                    default.2
+                );
+                assert!(
+                    default.2.ends_with("TQ04. Use --strict to stop instead.\n"),
+                    "{args:?}: {}",
+                    default.2
+                );
+                assert_eq!(default.2.lines().count(), 1, "{args:?}: {}", default.2);
+            }
+        }
     }
-    // A setting that changes only the speed (processes = 2) stays an error.
+    // A setting that changes only the speed (processes = 2) stays an error
+    // in the strict mode. In the default mode, it gives a warning.
     let processes = [
         (
             ".sqlfluff",
@@ -1410,9 +1576,208 @@ fn the_strict_option_does_not_change_a_fail_closed_point() {
         ("a.sql", "select a from b\n"),
         ("b.sql", "select a from b\n"),
     ];
-    let (got_code, _, stderr, _) = same_in_each_mode(&dir, &processes, &["lint", "a.sql", "b.sql"]);
-    assert_eq!(got_code, 2, "{stderr}");
-    assert!(stderr.contains("unsupported: 2 processes"), "{stderr}");
+    let (strict, default) = in_each_mode(&dir, &processes, &["lint", "a.sql", "b.sql"]);
+    assert_eq!(strict.0, 2, "{}", strict.2);
+    assert_eq!(
+        strict.2,
+        "Error: unsupported: 2 processes. sqll lints one file at a time (processes 1).\n"
+    );
+    assert_eq!(default.0, 0, "{}{}", default.1, default.2);
+    assert_eq!(default.1, "All Finished!\n");
+    assert_eq!(
+        default.2,
+        "sqll: warning: 2 processes. sqll lints one file at a time (processes 1). Use --strict to \
+         stop instead.\n"
+    );
+}
+
+/// "%FF" in a raw case is the byte 0xFF (not UTF-8).
+#[cfg(unix)]
+fn case_bytes(text: &str, raw: bool) -> Vec<u8> {
+    if !raw {
+        return text.as_bytes().to_vec();
+    }
+    let mut out = Vec::new();
+    let mut rest = text.as_bytes();
+    while let Some(i) = rest.windows(3).position(|w| w == b"%FF") {
+        out.extend_from_slice(&rest[..i]);
+        out.push(0xFF);
+        rest = &rest[i + 3..];
+    }
+    out.extend_from_slice(rest);
+    out
+}
+
+#[cfg(unix)]
+fn read_tree(root: &Path, dir: &Path, out: &mut std::collections::BTreeMap<Vec<u8>, Vec<u8>>) {
+    use std::os::unix::ffi::OsStrExt;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let rel = path.strip_prefix(root).unwrap().as_os_str().as_bytes();
+        if rel == b"h" {
+            continue;
+        }
+        if path.is_dir() {
+            read_tree(root, &path, out);
+        } else {
+            out.insert(rel.to_vec(), std::fs::read(&path).unwrap());
+        }
+    }
+}
+
+/// Run a case of the fail-closed list (results/R1/fail-closed.json) in a
+/// new folder: its result as scripts/release/fail_closed.py gives it.
+#[cfg(unix)]
+fn list_case_result(i: usize, case: &serde_json::Value, by: StrictBy) -> RunResult {
+    use std::ffi::OsString;
+    use std::io::Write;
+    use std::os::unix::ffi::OsStringExt;
+    let raw = case["raw"].as_bool().unwrap();
+    let os = |text: &str| OsString::from_vec(case_bytes(text, raw));
+    let root = c13_root(i);
+    std::fs::create_dir_all(root.join("h")).unwrap();
+    for (rel, content) in case["files"].as_object().unwrap() {
+        let path = root.join(os(rel));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, case_bytes(content.as_str().unwrap(), raw)).unwrap();
+    }
+    let cwd = root.join(os(case["cwd"].as_str().unwrap()));
+    std::fs::create_dir_all(&cwd).unwrap();
+    let mut before = std::collections::BTreeMap::new();
+    read_tree(&root, &root, &mut before);
+    let mut args: Vec<OsString> = case["args"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| os(a.as_str().unwrap()))
+        .collect();
+    if by == StrictBy::Flag {
+        args.insert(1, "--strict".into());
+    }
+    let mut cmd = Command::new(SQLL);
+    cmd.args(&args)
+        .current_dir(&cwd)
+        .env("HOME", root.join("h"))
+        .env_remove("XDG_CONFIG_HOME")
+        .env_remove("NO_COLOR")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    match by {
+        StrictBy::Env => cmd.env("SQLL_STRICT", "1"),
+        _ => cmd.env_remove("SQLL_STRICT"),
+    };
+    let mut child = cmd.spawn().expect("run sqll");
+    let input = case["stdin"].as_str().unwrap_or("").to_string();
+    let mut pipe = child.stdin.take().unwrap();
+    let writer = std::thread::spawn(move || {
+        let _ = pipe.write_all(input.as_bytes());
+    });
+    let out = child.wait_with_output().expect("wait for sqll");
+    writer.join().unwrap();
+    let mut after = std::collections::BTreeMap::new();
+    read_tree(&root, &root, &mut after);
+    let r = root.to_str().unwrap();
+    let show = |data: &[u8]| String::from_utf8_lossy(data).replace(r, "<root>");
+    let changed: serde_json::Map<String, serde_json::Value> = after
+        .into_iter()
+        .filter(|(k, v)| before.get(k) != Some(v))
+        .map(|(k, v)| {
+            let name: Vec<u8> = k
+                .iter()
+                .flat_map(|b| match b {
+                    0xFF => b"%FF".to_vec(),
+                    b => vec![*b],
+                })
+                .collect();
+            (
+                String::from_utf8(name).unwrap(),
+                serde_json::Value::String(mask_timings(&show(&v))),
+            )
+        })
+        .collect();
+    let result = (
+        out.status.code().expect("an exit code"),
+        mask_timings(&show(&out.stdout)),
+        mask_help(&show(&out.stderr)),
+        serde_json::Value::Object(changed),
+    );
+    let _ = std::fs::remove_dir_all(&root);
+    result
+}
+
+/// Each case of the list of the fail-closed points (R1 T3;
+/// results/R1/fail-closed.json; the table of docs/decisions/r1-release.md)
+/// in the 2 modes. Strict mode, with `--strict` and with `SQLL_STRICT=1`:
+/// the recorded output of main before T3, byte for byte; each point gives
+/// exit code 2 and its message. Default mode: the class of the point. A
+/// point of the class "error" gives the result of the strict mode; a rule
+/// that is "not checked" is named and sqll continues; a speed or verbosity
+/// setting gives a "warning" and sqll continues.
+#[cfg(unix)]
+#[test]
+fn each_case_of_the_fail_closed_list_gives_its_record_in_each_mode() {
+    let list = fail_closed_record();
+    assert_eq!(list["kind"], "sqll-r1-fail-closed");
+    assert_eq!(list["base"]["commit"], "c652430");
+    let mut problems = Vec::new();
+    let mut counts = std::collections::BTreeMap::new();
+    let mut i = 0;
+    for point in list["points"].as_array().unwrap() {
+        let id = point["id"].as_str().unwrap();
+        let class = point["class"].as_str().unwrap();
+        let message = point["message"].as_str().unwrap();
+        for case in point["cases"].as_array().unwrap() {
+            i += 1;
+            let name = format!("{id}: {}", case["name"].as_str().unwrap());
+            let want_strict = recorded(&case["strict"]);
+            let strict_is_default = case["default"] == "strict";
+            let want_default = match strict_is_default {
+                true => want_strict.clone(),
+                false => recorded(&case["default"]),
+            };
+            // What the class of the point says about the record.
+            let lines: Vec<&str> = want_default.2.lines().collect();
+            let stops = want_strict.0 == 2 && want_strict.2.contains("Error: unsupported: ");
+            let class_ok = match class {
+                "none" => strict_is_default && !want_strict.2.contains("unsupported: "),
+                "error" => stops && strict_is_default && want_strict.2.contains(message),
+                // A value that sqlfluff refuses stays its user error.
+                "not checked" if id == "sqlfluff-refuses" => {
+                    stops && want_default.0 == 2 && want_default.2.contains("User Error: ")
+                }
+                "not checked" | "warning" => {
+                    let marker = match class {
+                        "warning" => "sqll: warning: ",
+                        _ => "sqll: not checked: ",
+                    };
+                    stops
+                        && want_strict.2.contains(message)
+                        && (want_default.0 == 0 || want_default.0 == 1)
+                        && lines.iter().any(|l| l.starts_with(marker))
+                        && !lines.iter().any(|l| l.starts_with("Error: "))
+                }
+                other => panic!("{name}: an unknown class {other}"),
+            };
+            if !class_ok {
+                problems.push(format!("{name}: the record is not of the class {class}"));
+            }
+            *counts.entry(class).or_insert(0) += 1;
+            for (by, want) in [
+                (StrictBy::Flag, &want_strict),
+                (StrictBy::Env, &want_strict),
+                (StrictBy::Nothing, &want_default),
+            ] {
+                let got = list_case_result(i, case, by);
+                if &got != want {
+                    problems.push(format!("{name}: {by:?}:\n  got  {got:?}\n  want {want:?}"));
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    assert_eq!(i as u64, list["cases"].as_u64().unwrap());
+    eprintln!("fail-closed list: {i} cases in 3 runs as the record ({counts:?})");
 }
 
 /// SQLL_STRICT is 1, 0, or empty. Each other value stops each command with

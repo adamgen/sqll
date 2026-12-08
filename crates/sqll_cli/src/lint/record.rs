@@ -15,6 +15,8 @@
 //! `format_violation`, `_format_file_violations`; sqlfluff 4.4.0, MIT, see
 //! THIRD_PARTY.md).
 
+use std::collections::BTreeSet;
+
 use crate::color::{Color, Painter};
 use crate::lint::file::{Issue, Kind, Linted, Span};
 use crate::pyfmt::float_repr;
@@ -105,7 +107,7 @@ pub fn file_record(l: &Linted) -> Rec {
             .map(|(k, t)| (k.clone(), Rec::Float(*t)))
             .collect(),
     );
-    Rec::Map(vec![
+    let mut record = vec![
         ("filepath".into(), s(&l.path)),
         (
             "violations".into(),
@@ -113,7 +115,29 @@ pub fn file_record(l: &Linted) -> Rec {
         ),
         ("statistics".into(), stats),
         ("timings".into(), timings),
-    ])
+    ];
+    // A sqll key (docs/decisions/r1-release.md, item 3), after the keys of
+    // sqlfluff: only in the default mode, and only if a selected rule was
+    // not checked.
+    if !l.rules_not_checked.is_empty() {
+        let codes = l.rules_not_checked.iter().map(|c| s(c)).collect();
+        record.push(("rules_not_checked".into(), Rec::List(codes)));
+    }
+    Rec::Map(record)
+}
+
+/// The line of the `github-annotation-native` format for the rules that the
+/// default mode did not check in a file of the run
+/// (docs/decisions/r1-release.md, item 3): one notice with no file.
+pub fn github_notice_not_checked(codes: &BTreeSet<&'static str>) -> Option<String> {
+    if codes.is_empty() {
+        return None;
+    }
+    let codes: Vec<&str> = codes.iter().copied().collect();
+    Some(format!(
+        "::notice title=sqll rules not checked::{}",
+        codes.join(", ")
+    ))
 }
 
 /// Python `json.dumps(value)`.

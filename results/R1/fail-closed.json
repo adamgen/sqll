@@ -1,0 +1,3395 @@
+{
+ "kind": "sqll-r1-fail-closed",
+ "format": 1,
+ "command": "uv run --frozen --project harness python scripts/release/fail_closed.py record --base BASE --head HEAD",
+ "base": {
+  "commit": "c652430",
+  "built_at": "dc360b7",
+  "build": {
+   "sha256": "cbe1061c88f70c487cfc1f000b09140ddf20de3c4dc86b930ef532880b0ef38b",
+   "manifest_sha256": "5371ded8ae219be1a62cd34b1b793d36c41bc9fa432f344de5d84f48d2d059e8",
+   "sqlfluff": "4.4.0"
+  }
+ },
+ "strict": "The strict result of each case and of each C13 scenario is the output of the BASE binary with --strict; SQLL_STRICT=1 and (on BASE) no option gave the same bytes. The HEAD binary gave the same bytes in the strict mode.",
+ "classes": {
+  "error": "The 2 modes: `Error: unsupported: ...` on stderr and exit code 2.",
+  "not checked": "Strict mode: `Error: unsupported: ...` and exit code 2. Default mode: sqll does not check the rule, names it on stderr (`sqll: not checked: ...`) and in the key `rules_not_checked`, and continues (exit code 0 or 1).",
+  "warning": "Strict mode: `Error: unsupported: ...` and exit code 2. Default mode: one line `sqll: warning: ...` on stderr, and sqll continues (exit code 0 or 1).",
+  "none": "No fail-closed point: the 2 modes give the same output."
+ },
+ "sites": {
+  "crates/sqll_cli/src/args.rs:not_supported": 1,
+  "crates/sqll_cli/src/info.rs:OPTS": 1,
+  "crates/sqll_cli/src/info.rs:config_error": 1,
+  "crates/sqll_cli/src/info.rs:output_line_length": 1,
+  "crates/sqll_cli/src/info.rs:rules_command": 1,
+  "crates/sqll_cli/src/lib.rs:read_sql": 1,
+  "crates/sqll_cli/src/lint/file.rs:config_error": 1,
+  "crates/sqll_cli/src/lint/file.rs:lint_error": 1,
+  "crates/sqll_cli/src/lint/file.rs:parse": 2,
+  "crates/sqll_cli/src/lint/file.rs:new": 1,
+  "crates/sqll_cli/src/lint/file.rs:lint_text": 3,
+  "crates/sqll_cli/src/lint/files.rs:ignore_error": 1,
+  "crates/sqll_cli/src/lint/files.rs:walk": 1,
+  "crates/sqll_cli/src/lint/mod.rs:common_opts": 8,
+  "crates/sqll_cli/src/lint/mod.rs:FIX_OPTS": 1,
+  "crates/sqll_cli/src/lint/mod.rs:setup": 1,
+  "crates/sqll_cli/src/lint/mod.rs:check_processes": 1,
+  "crates/sqll_cli/src/lint/mod.rs:expand_paths": 1,
+  "crates/sqll_cli/src/lint/mod.rs:lint_command": 1,
+  "crates/sqll_cli/src/parse/config.rs:config_error": 1,
+  "crates/sqll_cli/src/parse/config.rs:load": 1,
+  "crates/sqll_cli/src/parse/config.rs:check_templater": 1,
+  "crates/sqll_cli/src/parse/mod.rs:parse_args": 1,
+  "crates/sqll_cli/src/strict.rs:speed_or_verbosity": 1,
+  "crates/sqll_lint/src/config.rs:get_str": 1,
+  "crates/sqll_lint/src/config.rs:from_config": 3,
+  "crates/sqll_lint/src/lib.rs:LintError": 1,
+  "crates/sqll_lint/src/lib.rs:fmt": 1,
+  "crates/sqll_lint/src/lib.rs:from": 2,
+  "crates/sqll_lint/src/linter.rs:parse": 2,
+  "crates/sqll_lint/src/linter.rs:check_noqa": 1,
+  "crates/sqll_lint/src/registry.rs:select": 1,
+  "crates/sqll_lint/src/registry.rs:select_lenient": 1,
+  "crates/sqll/src/main.rs:utf8_args": 1,
+  "crates/sqll_rules/src/capitalisation.rs:settings": 1,
+  "crates/sqll_rules/src/capitalisation.rs:eval": 1
+ },
+ "plumbing": {
+  "crates/sqll_lint/src/lib.rs:LintError": "The variant `Unsupported` of the error type.",
+  "crates/sqll_lint/src/lib.rs:fmt": "The text of the error (`unsupported: ...`)."
+ },
+ "mode_sites": {
+  "crates/sqll_cli/src/args.rs:read_with": "A verbosity option: a warning in the default mode.",
+  "crates/sqll_cli/src/info.rs:rules_command": "The rule selection of `sqll rules`.",
+  "crates/sqll_cli/src/lint/file.rs:lint_text": "The rule selection of a file, and the lines on stderr.",
+  "crates/sqll_cli/src/strict.rs:speed_or_verbosity": "A speed or verbosity setting: an error or a warning.",
+  "crates/sqll_cli/src/strict.rs:mode_of": "The mode from `--strict` and `SQLL_STRICT`."
+ },
+ "points": [
+  {
+   "id": "rule-not-in-sqll",
+   "what": "A selected rule that sqll does not have",
+   "class": "not checked",
+   "sites": [
+    "crates/sqll_lint/src/registry.rs:select",
+    "crates/sqll_cli/src/info.rs:rules_command"
+   ],
+   "message": "unsupported: rules ",
+   "note": "Item 3 of the design record gives the text of the lines.",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n1 fixable linting violations found\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {
+       "a.sql": "SELECT a FROM b\n"
+      }
+     }
+    },
+    {
+     "name": "rules, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - rules ====\nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint stdin, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-"
+     ],
+     "stdin": "SELECT a from b\n",
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [stdin] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix stdin, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "-"
+     ],
+     "stdin": "SELECT a from b\n",
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "SELECT a FROM b\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint json, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "json",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0}, \"rules_not_checked\": [\"AL01\", \"AL02\", \"AL03\", \"AL04\", \"AL05\", \"AL06\", \"AL07\", \"AL08\", \"AL09\", \"AL10\", \"AM01\", \"AM02\", \"AM03\", \"AM04\", \"AM05\", \"AM06\", \"AM07\", \"AM08\", \"AM09\", \"CP02\", \"CP05\", \"CV01\", \"CV02\", \"CV03\", \"CV04\", \"CV05\", \"CV06\", \"CV07\", \"CV08\", \"CV09\", \"CV10\", \"CV11\", \"CV12\", \"CV13\", \"JJ01\", \"LT01\", \"LT02\", \"LT03\", \"LT04\", \"LT05\", \"LT06\", \"LT07\", \"LT08\", \"LT09\", \"LT10\", \"LT11\", \"LT12\", \"LT13\", \"LT14\", \"LT15\", \"OR01\", \"PG01\", \"PG02\", \"RF01\", \"RF02\", \"RF03\", \"RF04\", \"RF05\", \"RF06\", \"RF07\", \"ST01\", \"ST02\", \"ST03\", \"ST04\", \"ST05\", \"ST06\", \"ST07\", \"ST08\", \"ST09\", \"ST10\", \"ST11\", \"ST12\", \"TQ01\", \"TQ02\", \"TQ03\", \"TQ04\"]}]\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint yaml, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "yaml",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "- filepath: a.sql\n  violations:\n  - start_line_no: 1\n    start_line_pos: 10\n    code: CP01\n    description: Keywords must be consistently upper case.\n    name: capitalisation.keywords\n    warning: false\n    fixes:\n    - type: replace\n      edit: FROM\n      start_line_no: 1\n      start_line_pos: 10\n      start_file_pos: 9\n      end_line_no: 1\n      end_line_pos: 14\n      end_file_pos: 13\n    start_file_pos: 9\n    end_line_no: 1\n    end_line_pos: 14\n    end_file_pos: 13\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    CP01: 0.0\n    CP03: 0.0\n    CP04: 0.0\n  rules_not_checked:\n  - AL01\n  - AL02\n  - AL03\n  - AL04\n  - AL05\n  - AL06\n  - AL07\n  - AL08\n  - AL09\n  - AL10\n  - AM01\n  - AM02\n  - AM03\n  - AM04\n  - AM05\n  - AM06\n  - AM07\n  - AM08\n  - AM09\n  - CP02\n  - CP05\n  - CV01\n  - CV02\n  - CV03\n  - CV04\n  - CV05\n  - CV06\n  - CV07\n  - CV08\n  - CV09\n  - CV10\n  - CV11\n  - CV12\n  - CV13\n  - JJ01\n  - LT01\n  - LT02\n  - LT03\n  - LT04\n  - LT05\n  - LT06\n  - LT07\n  - LT08\n  - LT09\n  - LT10\n  - LT11\n  - LT12\n  - LT13\n  - LT14\n  - LT15\n  - OR01\n  - PG01\n  - PG02\n  - RF01\n  - RF02\n  - RF03\n  - RF04\n  - RF05\n  - RF06\n  - RF07\n  - ST01\n  - ST02\n  - ST03\n  - ST04\n  - ST05\n  - ST06\n  - ST07\n  - ST08\n  - ST09\n  - ST10\n  - ST11\n  - ST12\n  - TQ01\n  - TQ02\n  - TQ03\n  - TQ04\n\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint github-annotation, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "github-annotation",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "[{\"file\": \"a.sql\", \"start_line\": 1, \"start_column\": 10, \"end_line\": 1, \"end_column\": 14, \"title\": \"SQLFluff\", \"message\": \"CP01: Keywords must be consistently upper case.\", \"annotation_level\": \"warning\"}]\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint github-annotation-native, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "github-annotation-native",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "::group::a.sql\n::warning title=SQLFluff,file=a.sql,line=1,col=10,endLine=1,endColumn=14::CP01: Keywords must be consistently upper case. [capitalisation.keywords]\n::endgroup::\n::notice title=sqll rules not checked::AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint none, default rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "none",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, one rule not in sqll",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,LT01",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, only a rule not in sqll",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "LT01",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "All Finished!\n",
+      "stderr": "sqll: not checked: 1 of 1 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "rules, only a rule not in sqll",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = LT01\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - rules ====\n\n",
+      "stderr": "sqll: not checked: 1 of 1 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "rules, one rule not in sqll",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = CP01,LT01\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - rules ====\nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \n",
+      "stderr": "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint yaml, default rules and ignore_words_regex",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n[sqlfluff:rules:capitalisation.keywords]\nignore_words_regex = ^sel\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "yaml",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "- filepath: a.sql\n  violations: []\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    CP03: 0.0\n    CP04: 0.0\n  rules_not_checked:\n  - AL01\n  - AL02\n  - AL03\n  - AL04\n  - AL05\n  - AL06\n  - AL07\n  - AL08\n  - AL09\n  - AL10\n  - AM01\n  - AM02\n  - AM03\n  - AM04\n  - AM05\n  - AM06\n  - AM07\n  - AM08\n  - AM09\n  - CP01\n  - CP02\n  - CP05\n  - CV01\n  - CV02\n  - CV03\n  - CV04\n  - CV05\n  - CV06\n  - CV07\n  - CV08\n  - CV09\n  - CV10\n  - CV11\n  - CV12\n  - CV13\n  - JJ01\n  - LT01\n  - LT02\n  - LT03\n  - LT04\n  - LT05\n  - LT06\n  - LT07\n  - LT08\n  - LT09\n  - LT10\n  - LT11\n  - LT12\n  - LT13\n  - LT14\n  - LT15\n  - OR01\n  - PG01\n  - PG02\n  - RF01\n  - RF02\n  - RF03\n  - RF04\n  - RF05\n  - RF06\n  - RF07\n  - ST01\n  - ST02\n  - ST03\n  - ST04\n  - ST05\n  - ST06\n  - ST07\n  - ST08\n  - ST09\n  - ST10\n  - ST11\n  - ST12\n  - TQ01\n  - TQ02\n  - TQ03\n  - TQ04\n\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\nsqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, a group",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "capitalisation",
+      "-f",
+      "json",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules CP02, CP05: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0}, \"rules_not_checked\": [\"CP02\", \"CP05\"]}]\n",
+      "stderr": "sqll: not checked: 2 of 5 selected rules (sqll does not have them yet): CP02, CP05. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint json, 2 configs select other rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = CP01,LT01\n",
+      "a.sql": "SELECT a from b\n",
+      "d/.sqlfluff": "[sqlfluff]\nrules = CP01,AL01,LT02\n",
+      "d/b.sql": "SELECT a from b\n",
+      "e/.sqlfluff": "[sqlfluff]\nrules = CP01\n",
+      "e/c.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "json",
+      "."
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0}, \"rules_not_checked\": [\"LT01\"]}, {\"filepath\": \"d/b.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0}, \"rules_not_checked\": [\"AL01\", \"LT02\"]}, {\"filepath\": \"e/c.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0}}]\n",
+      "stderr": "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\nsqll: not checked: 2 of 3 selected rules (sqll does not have them yet): AL01, LT02. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint github-annotation-native, 2 configs select other rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = CP01,LT01\n",
+      "a.sql": "SELECT a from b\n",
+      "d/.sqlfluff": "[sqlfluff]\nrules = CP01,AL01,LT02\n",
+      "d/b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "-f",
+      "github-annotation-native",
+      "."
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "::group::a.sql\n::warning title=SQLFluff,file=a.sql,line=1,col=10,endLine=1,endColumn=14::CP01: Keywords must be consistently upper case. [capitalisation.keywords]\n::endgroup::\n::group::d/b.sql\n::warning title=SQLFluff,file=d/b.sql,line=1,col=10,endLine=1,endColumn=14::CP01: Keywords must be consistently upper case. [capitalisation.keywords]\n::endgroup::\n::notice title=sqll rules not checked::AL01, LT01, LT02\n",
+      "stderr": "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\nsqll: not checked: 2 of 3 selected rules (sqll does not have them yet): AL01, LT02. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, the sample of the pull request",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a, B.c as d from Tbl as B\nwhere a = NULL and b = True\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  15 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  20 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  29 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:   1 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  24 | CP04 | Boolean/null literals must be consistently upper case.\n                       | [capitalisation.literals]\nAll Finished!\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix, the sample of the pull request",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a, B.c as d from Tbl as B\nwhere a = NULL and b = True\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  15 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  20 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  29 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:   1 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  24 | CP04 | Boolean/null literals must be consistently upper case.\n                       | [capitalisation.literals]\n== [a.sql] FIXED\n6 fixable linting violations found\n",
+      "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "after": {
+       "a.sql": "SELECT a, B.c AS d FROM Tbl AS B\nWHERE a = NULL AND b = TRUE\n"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "rule-config",
+   "what": "A rule that sqll has, with a config that sqll cannot use (`ignore_words_regex`; a list or a section as the value of a rule setting)",
+   "class": "not checked",
+   "sites": [
+    "crates/sqll_lint/src/registry.rs:select_lenient",
+    "crates/sqll_lint/src/config.rs:get_str",
+    "crates/sqll_rules/src/capitalisation.rs:settings"
+   ],
+   "message": "unsupported: setting ignore_words",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, ignore_words_regex",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n[sqlfluff:rules:capitalisation.keywords]\nignore_words_regex = ^sel\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "All Finished!\n",
+      "stderr": "sqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix, ignore_words_regex",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n[sqlfluff:rules:capitalisation.keywords]\nignore_words_regex = ^sel\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n==== no fixable linting violations found ====\nAll Finished!\n",
+      "stderr": "sqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "rules, ignore_words_regex",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = CP01,CP03\n[sqlfluff:rules:capitalisation.keywords]\nignore_words_regex = ^sel\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - rules ====\nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \n",
+      "stderr": "sqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint json, ignore_words_regex",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n[sqlfluff:rules:capitalisation.keywords]\nignore_words_regex = ^sel\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-f",
+      "json",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0}, \"rules_not_checked\": [\"CP01\"]}]\n",
+      "stderr": "sqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, a list as a rule setting",
+     "files": {
+      "pyproject.toml": "[tool.sqlfluff.core]\ndialect = \"ansi\"\n[tool.sqlfluff.rules.capitalisation.keywords]\nignore_words = [\"a\", \"b\"]\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting ignore_words = ['a', 'b']: a list or a section\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "All Finished!\n",
+      "stderr": "sqll: not checked: CP01 (setting ignore_words = ['a', 'b']: a list or a section).\n",
+      "after": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "processes",
+   "what": "More than 1 process (`core:processes`, `-p`, `--processes`): only speed",
+   "class": "warning",
+   "sites": [
+    "crates/sqll_cli/src/strict.rs:speed_or_verbosity"
+   ],
+   "message": " processes. sqll lints one file at a time (processes 1).",
+   "note": "One file or processes 1: no point, as on main.",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, processes = 2",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nprocesses = 2\nrules = CP01\n",
+      "a.sql": "SELECT a from b\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "a.sql",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: 2 processes. sqll lints one file at a time (processes 1).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [b.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: 2 processes. sqll lints one file at a time (processes 1). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix, processes = 2",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nprocesses = 2\nrules = CP01\n",
+      "a.sql": "SELECT a from b\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "a.sql",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: 2 processes. sqll lints one file at a time (processes 1).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n== [b.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [b.sql] FIXED\n2 fixable linting violations found\n",
+      "stderr": "sqll: warning: 2 processes. sqll lints one file at a time (processes 1). Use --strict to stop instead.\n",
+      "after": {
+       "a.sql": "SELECT a FROM b\n",
+       "b.sql": "SELECT a FROM b\n"
+      }
+     }
+    },
+    {
+     "name": "lint, -p 2",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-p",
+      "2",
+      "a.sql",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: 2 processes. sqll lints one file at a time (processes 1).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [b.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: 2 processes. sqll lints one file at a time (processes 1). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, --processes 0",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--processes",
+      "0",
+      "a.sql",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: 4 processes. sqll lints one file at a time (processes 1).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [b.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: 4 processes. sqll lints one file at a time (processes 1). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "verbose-option",
+   "what": "The options `-v` and `--verbose` of lint and fix: only verbosity",
+   "class": "warning",
+   "sites": [
+    "crates/sqll_cli/src/lint/mod.rs:common_opts",
+    "crates/sqll_cli/src/args.rs:not_supported"
+   ],
+   "message": "sqll does not have this option of sqlfluff yet (S7).",
+   "note": "With one more option that sqll does not have (for example `--bench`), that option is the error in the default mode.",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, -v",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-v",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option -v. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: option -v. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "lint, -vv",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-vv",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option -v. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: option -v. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix, --verbose",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--verbose",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --verbose. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n1 fixable linting violations found\n",
+      "stderr": "sqll: warning: option --verbose. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+      "after": {
+       "a.sql": "SELECT a FROM b\n"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "verbose-setting",
+   "what": "`core:verbose` for lint and fix: only verbosity",
+   "class": "warning",
+   "sites": [
+    "crates/sqll_cli/src/strict.rs:speed_or_verbosity"
+   ],
+   "message": "sqll lint and fix write no verbose output (verbose 0 only).",
+   "note": "`sqll parse` with `core:verbose`: the point `config-setting`.",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, verbose = 2",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nverbose = 2\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:verbose = 2. sqll lint and fix write no verbose output (verbose 0 only).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: setting core:verbose = 2. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    },
+    {
+     "name": "fix, verbose = 1",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nverbose = 1\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:verbose = 1. sqll lint and fix write no verbose output (verbose 0 only).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n1 fixable linting violations found\n",
+      "stderr": "sqll: warning: setting core:verbose = 1. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+      "after": {
+       "a.sql": "SELECT a FROM b\n"
+      }
+     }
+    },
+    {
+     "name": "lint stdin, verbose = 2",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nverbose = 2\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-"
+     ],
+     "stdin": "SELECT a from b\n",
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:verbose = 2. sqll lint and fix write no verbose output (verbose 0 only).\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 1,
+      "stdout": "== [stdin] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "sqll: warning: setting core:verbose = 2. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+      "after": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "option",
+   "what": "An option of sqlfluff that sqll does not have yet (`--bench`, `--logger`, `--library-path`, `--stdin-filename`, `--persist-timing`, `--recursion-limit`, `--version`, `--show-lint-violations`)",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/args.rs:not_supported",
+    "crates/sqll_cli/src/lint/mod.rs:common_opts",
+    "crates/sqll_cli/src/lint/mod.rs:FIX_OPTS",
+    "crates/sqll_cli/src/info.rs:OPTS"
+   ],
+   "message": "sqll does not have this option of sqlfluff yet (S7).",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, --bench",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--bench",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --bench. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, --logger",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--logger",
+      "lexer",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --logger. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, --library-path",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--library-path",
+      "x",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --library-path. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, --stdin-filename",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--stdin-filename",
+      "x.sql",
+      "-"
+     ],
+     "stdin": "SELECT a from b\n",
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --stdin-filename. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, --persist-timing",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--persist-timing",
+      "t.csv",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --persist-timing. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, --recursion-limit",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--recursion-limit",
+      "100",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --recursion-limit. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, --version",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--version"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --version. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, --show-lint-violations",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--show-lint-violations",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --show-lint-violations. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "rules, --version",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules",
+      "--version"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --version. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "dialects, --version",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "dialects",
+      "--version"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: option --version. sqll does not have this option of sqlfluff yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "format",
+   "what": "The lint formats `sarif` and `gitlab`",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/mod.rs:lint_command"
+   ],
+   "message": "sqll lint does not have this format yet (S7).",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, sarif",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-f",
+      "sarif",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: format sarif. sqll lint does not have this format yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, gitlab",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-f",
+      "gitlab",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: format gitlab. sqll lint does not have this format yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "processes-not-int",
+   "what": "`core:processes` that is not an int",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/mod.rs:check_processes"
+   ],
+   "message": "sqll reads only an int.",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, processes = abc",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nprocesses = abc\n",
+      "a.sql": "SELECT a from b\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:processes = 'abc'. sqll reads only an int.\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "config-setting",
+   "what": "A setting or a config value that sqll_config does not read (for example `encoding`, `recursion_limit`, `library_path`, a TOML date, a working folder that is not UTF-8; `core:verbose` for `sqll parse`)",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/info.rs:config_error",
+    "crates/sqll_cli/src/lint/file.rs:config_error",
+    "crates/sqll_cli/src/lint/mod.rs:setup",
+    "crates/sqll_cli/src/parse/config.rs:config_error",
+    "crates/sqll_lint/src/lib.rs:from"
+   ],
+   "message": "unsupported: ",
+   "note": "The points of sqll_config have their tests in that crate. They do not read the mode.",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, encoding",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nencoding = latin-1\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:encoding = 'latin-1'. sqll reads only UTF-8 (autodetect, utf-8, or utf-8-sig)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, encoding",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nencoding = latin-1\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: setting core:encoding = 'latin-1'. sqll reads only UTF-8 (autodetect, utf-8, or utf-8-sig)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse, encoding",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nencoding = latin-1\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:encoding = 'latin-1'. sqll reads only UTF-8 (autodetect, utf-8, or utf-8-sig)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, recursion_limit",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrecursion_limit = 100\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:recursion_limit = 100. sqll has no Python recursion limit (None only)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, library_path",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nlibrary_path = x\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:library_path = 'x'. sqll has no library path of the jinja templater (S11)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse, verbose",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nverbose = 2\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:verbose = 2. sqll parse writes no log (verbose 0 only)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, a TOML date",
+     "files": {
+      "pyproject.toml": "[tool.sqlfluff.core]\ndialect = \"ansi\"\nx = 2026-01-01\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:x: a TOML date or time value: sqll does not read it (sqlfluff makes it a str)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "rules, a TOML date",
+     "files": {
+      "pyproject.toml": "[tool.sqlfluff.core]\ndialect = \"ansi\"\nx = 2026-01-01\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:x: a TOML date or time value: sqll does not read it (sqlfluff makes it a str)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "dialects, a TOML date",
+     "files": {
+      "pyproject.toml": "[tool.sqlfluff.core]\ndialect = \"ansi\"\nx = 2026-01-01\n"
+     },
+     "cwd": ".",
+     "args": [
+      "dialects"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:x: a TOML date or time value: sqll does not read it (sqlfluff makes it a str)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse, a TOML date",
+     "files": {
+      "pyproject.toml": "[tool.sqlfluff.core]\ndialect = \"ansi\"\nx = 2026-01-01\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:x: a TOML date or time value: sqll does not read it (sqlfluff makes it a str)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, a working folder that is not UTF-8",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "d%FF/a.sql": "SELECT a from b\n"
+     },
+     "cwd": "d%FF",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": true,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: the working folder \"<root>/d\\xFF\": sqll reads only UTF-8 paths\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "templater",
+   "what": "The templaters placeholder and python",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/parse/config.rs:check_templater"
+   ],
+   "message": "unsupported: setting core:templater = ",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `templater`).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, placeholder",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--templater",
+      "placeholder",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:templater = 'placeholder'. sqll has only the raw templater, and the jinja templater for a file with no Jinja tag (S6, S11)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, python",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--templater",
+      "python",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:templater = 'python'. sqll has only the raw templater, and the jinja templater for a file with no Jinja tag (S6, S11)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, placeholder",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--templater",
+      "placeholder",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: setting core:templater = 'placeholder'. sqll has only the raw templater, and the jinja templater for a file with no Jinja tag (S6, S11)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse, python",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "--templater",
+      "python",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:templater = 'python'. sqll has only the raw templater, and the jinja templater for a file with no Jinja tag (S6, S11)\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "jinja",
+   "what": "The templater jinja for a file with a Jinja tag or an empty file",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/file.rs:parse",
+    "crates/sqll_lint/src/linter.rs:parse"
+   ],
+   "message": "unsupported: templater jinja for an empty file or a file with a Jinja tag",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `jinja`; an empty file is linted).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, a Jinja tag",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "j.sql": "select {{ col }} from b\n",
+      "e.sql": ""
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "j.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: templater jinja for an empty file or a file with a Jinja tag (\"{{\", \"{%\", or \"{#\"). sqll has no Jinja templater yet (S11). Use the raw templater (--templater raw).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, a Jinja tag",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "j.sql": "select {{ col }} from b\n",
+      "e.sql": ""
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "j.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: templater jinja for an empty file or a file with a Jinja tag (\"{{\", \"{%\", or \"{#\"). sqll has no Jinja templater yet (S11). Use the raw templater (--templater raw).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, an empty file",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "j.sql": "select {{ col }} from b\n",
+      "e.sql": ""
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "e.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: templater jinja for an empty file or a file with a Jinja tag (\"{{\", \"{%\", or \"{#\"). sqll has no Jinja templater yet (S11). Use the raw templater (--templater raw).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse, a Jinja tag",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "j.sql": "select {{ col }} from b\n",
+      "e.sql": ""
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "j.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: templater jinja for an empty file or a file with a Jinja tag (\"{{\", \"{%\", or \"{#\"). sqll has no Jinja templater yet (S11). Use the raw templater (--templater raw).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, a Jinja tag after a file",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "j.sql": "select {{ col }} from b\n",
+      "e.sql": ""
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql",
+      "j.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n",
+      "stderr": "Error: unsupported: templater jinja for an empty file or a file with a Jinja tag (\"{{\", \"{%\", or \"{#\"). sqll has no Jinja templater yet (S11). Use the raw templater (--templater raw).\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "noqa",
+   "what": "A `noqa` comment",
+   "class": "error",
+   "sites": [
+    "crates/sqll_lint/src/linter.rs:check_noqa",
+    "crates/sqll_cli/src/lint/file.rs:lint_error"
+   ],
+   "message": "unsupported: a noqa comment at line 1",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `noqa`).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, noqa",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "n.sql": "select a from b -- noqa\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "n.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: a noqa comment at line 1, position 17: sqll does not read noqa comments yet (S5)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, noqa",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "n.sql": "select a from b -- noqa\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "n.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: a noqa comment at line 1, position 17: sqll does not read noqa comments yet (S5)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, noqa after a file",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "n.sql": "select a from b -- noqa\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql",
+      "n.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n",
+      "stderr": "Error: unsupported: a noqa comment at line 1, position 17: sqll does not read noqa comments yet (S5)\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "inline-config",
+   "what": "An in-file config line (`-- sqlfluff:`)",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/file.rs:lint_text"
+   ],
+   "message": "unsupported: an in-file config line",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `inline-config`).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, an in-file config line",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "c.sql": "-- sqlfluff:dialect:ansi\nselect a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "c.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: an in-file config line (\"-- sqlfluff\" or \"--sqlfluff\") at line 1 of c.sql. sqll does not read in-file config lines yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, an in-file config line",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "c.sql": "-- sqlfluff:dialect:ansi\nselect a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "c.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: an in-file config line (\"-- sqlfluff\" or \"--sqlfluff\") at line 1 of c.sql. sqll does not read in-file config lines yet (S7).\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "char-limit",
+   "what": "`large_file_skip_char_limit` (the old name of the byte limit)",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/file.rs:lint_text"
+   ],
+   "message": "large_file_skip_char_limit",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, large_file_skip_char_limit",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nlarge_file_skip_char_limit = 10\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:large_file_skip_char_limit in a lint or a fix. sqll lint and fix read only large_file_skip_byte_limit.\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "parse-error-no-position",
+   "what": "A parse error with no position (for example a bracket that does not close)",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/file.rs:lint_text"
+   ],
+   "message": "unsupported: ",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, a bracket that does not close",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "p.sql": "select (a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "p.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: the parse error \"Couldn't find closing bracket for opening bracket.\" of p.sql in a lint. it has no position in sqll (a parser limit).\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "fix-even-unparsable",
+   "what": "`core:fix_even_unparsable`",
+   "class": "error",
+   "sites": [
+    "crates/sqll_lint/src/config.rs:from_config"
+   ],
+   "message": "sqll does not fix a file with unparsable sections",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "fix, fix_even_unparsable",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nfix_even_unparsable = True\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: setting fix_even_unparsable = True: sqll does not fix a file with unparsable sections\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, fix_even_unparsable",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nfix_even_unparsable = True\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting fix_even_unparsable = True: sqll does not fix a file with unparsable sections\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "runaway-limit",
+   "what": "`core:runaway_limit` that is not an int",
+   "class": "error",
+   "sites": [
+    "crates/sqll_lint/src/config.rs:from_config"
+   ],
+   "message": "unsupported: setting runaway_limit",
+   "note": "",
+   "no_case": "The config load of sqll_config refuses the value first (a config error of sqlfluff, exit code 2 in the 2 modes); the case `lint, runaway_limit` of the class none shows it.",
+   "cases": []
+  },
+  {
+   "id": "ignore-files",
+   "what": "`.sqlfluffignore` files and `ignore_paths`",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/files.rs:ignore_error"
+   ],
+   "message": "unsupported: ",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, .sqlfluffignore",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      ".sqlfluffignore": "b.sql\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "."
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: the ignore file <root>/.sqlfluffignore: sqll does not read .sqlfluffignore files yet (S7)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, ignore_paths",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nignore_paths = b.sql\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "."
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:ignore_paths in <root>/.sqlfluff: sqll does not read ignore patterns yet (S7)\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix, .sqlfluffignore",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      ".sqlfluffignore": "b.sql\n",
+      "b.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "."
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "==== finding fixable violations ====\n",
+      "stderr": "Error: unsupported: the ignore file <root>/.sqlfluffignore: sqll does not read .sqlfluffignore files yet (S7)\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "path-not-utf8",
+   "what": "A file name, an argument, or a working folder that is not UTF-8",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/files.rs:walk",
+    "crates/sqll_cli/src/lint/mod.rs:expand_paths",
+    "crates/sqll/src/main.rs:utf8_args"
+   ],
+   "message": "unsupported: ",
+   "note": "For the working folder, sqll_config gives the error first (the point `config-setting`).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, a file name that is not UTF-8",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n",
+      "b%FF.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "."
+     ],
+     "stdin": null,
+     "raw": true,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: a file name that is not UTF-8 in .. sqll reads only UTF-8 file names.\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, an argument that is not UTF-8",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "b%FF.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "b%FF.sql"
+     ],
+     "stdin": null,
+     "raw": true,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: non-UTF-8 argument \"b\\xFF.sql\". sqll reads only UTF-8 arguments.\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, no path in a working folder that is not UTF-8",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "d%FF/a.sql": "SELECT a from b\n"
+     },
+     "cwd": "d%FF",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04"
+     ],
+     "stdin": null,
+     "raw": true,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: the working folder \"<root>/d\\xFF\": sqll reads only UTF-8 paths\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "encoding-of-file",
+   "what": "A file that is not UTF-8",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lib.rs:read_sql"
+   ],
+   "message": "sqll reads only UTF-8 files.",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, a file that is not UTF-8",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "b.sql": "select '%FF' from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": true,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: encoding of b.sql. sqll reads only UTF-8 files.\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse, a file that is not UTF-8",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "b.sql": "select '%FF' from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "b.sql"
+     ],
+     "stdin": null,
+     "raw": true,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: encoding of b.sql. sqll reads only UTF-8 files.\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "file-4-gib",
+   "what": "A file of 4 GiB or more",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/lint/file.rs:new"
+   ],
+   "message": "unsupported: a file of 4 GiB or more. sqll reads smaller files.",
+   "note": "",
+   "no_case": "A case needs a file of 4 GiB. The point does not read the mode (the test of the mode sites).",
+   "cases": []
+  },
+  {
+   "id": "output-line-length",
+   "what": "`core:output_line_length` of `sqll rules` that is not an int above 25",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/info.rs:output_line_length"
+   ],
+   "message": "unsupported: setting core:output_line_length = 20",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "rules, output_line_length",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = CP01\noutput_line_length = 20\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: setting core:output_line_length = 20. sqll reads only an int above 25.\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "parse-format",
+   "what": "The format `yaml` of `sqll parse`",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/parse/mod.rs:parse_args"
+   ],
+   "message": "unsupported: ",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "parse, yaml",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "-f",
+      "yaml",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: format yaml. sqll parse has only the json format.\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "parse-folder",
+   "what": "A folder as the path of `sqll parse`",
+   "class": "error",
+   "sites": [
+    "crates/sqll_cli/src/parse/config.rs:load"
+   ],
+   "message": "unsupported: ",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "parse, a folder",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "."
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: folder .. sqll parses one file.\n",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "rule-fix-of-node",
+   "what": "A CP01 fix of a node with children (sqlfluff stops the rule with an exception)",
+   "class": "error",
+   "sites": [
+    "crates/sqll_rules/src/capitalisation.rs:eval",
+    "crates/sqll_cli/src/lint/file.rs:lint_error"
+   ],
+   "message": "which has children (sqlfluff stops the rule with an exception)",
+   "note": "The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+   "no_case": "No SQL text of a dialect that reaches it is known. The point does not read the mode (the test of the mode sites).",
+   "cases": []
+  },
+  {
+   "id": "none",
+   "what": "No fail-closed point (controls)",
+   "class": "none",
+   "sites": [],
+   "message": "",
+   "note": "",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, a violation",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint json, a violation",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-f",
+      "json",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0}}]\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint yaml, a violation",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-f",
+      "yaml",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "- filepath: a.sql\n  violations:\n  - start_line_no: 1\n    start_line_pos: 10\n    code: CP01\n    description: Keywords must be consistently upper case.\n    name: capitalisation.keywords\n    warning: false\n    fixes:\n    - type: replace\n      edit: FROM\n      start_line_no: 1\n      start_line_pos: 10\n      start_file_pos: 9\n      end_line_no: 1\n      end_line_pos: 14\n      end_file_pos: 13\n    start_file_pos: 9\n    end_line_no: 1\n    end_line_pos: 14\n    end_file_pos: 13\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    CP01: 0.0\n    CP03: 0.0\n    CP04: 0.0\n\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint github-annotation-native, a violation",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "-f",
+      "github-annotation-native",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "::group::a.sql\n::warning title=SQLFluff,file=a.sql,line=1,col=10,endLine=1,endColumn=14::CP01: Keywords must be consistently upper case. [capitalisation.keywords]\n::endgroup::\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "fix",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "fix",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 0,
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n1 fixable linting violations found\n",
+      "stderr": "",
+      "after": {
+       "a.sql": "SELECT a FROM b\n"
+      }
+     },
+     "default": "strict"
+    },
+    {
+     "name": "parse",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "parse",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 0,
+      "stdout": "[{\"filepath\": \"a.sql\", \"segments\": {\"file\": {\"statement\": {\"select_statement\": {\"select_clause\": {\"keyword\": \"SELECT\", \"whitespace\": \" \", \"select_clause_element\": {\"column_reference\": {\"naked_identifier\": \"a\"}}}, \"whitespace\": \" \", \"from_clause\": {\"keyword\": \"from\", \"whitespace\": \" \", \"from_expression\": {\"from_expression_element\": {\"table_expression\": {\"table_reference\": {\"naked_identifier\": \"b\"}}}}}}}, \"newline\": \"\\n\"}}}]\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "dialects",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "dialects"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - dialects ====\nansi:                 ANSI dialect [inherits from 'nothing']\nathena:            AWS Athena dialect [inherits from 'ansi']\nbigquery:     Google BigQuery dialect [inherits from 'ansi']\nclickhouse:        ClickHouse dialect [inherits from 'ansi']\ndatabricks:    Databricks dialect [inherits from 'sparksql']\ndb2:                  IBM Db2 dialect [inherits from 'ansi']\ndoris:          Apache Doris dialect [inherits from 'mysql']\nduckdb:            DuckDB dialect [inherits from 'postgres']\nexasol:                Exasol dialect [inherits from 'ansi']\nflink:       Apache Flink SQL dialect [inherits from 'ansi']\ngreenplum:      Greenplum dialect [inherits from 'postgres']\nhive:             Apache Hive dialect [inherits from 'ansi']\nimpala:         Apache Impala dialect [inherits from 'hive']\nmariadb:             MariaDB dialect [inherits from 'mysql']\nmaterializ:   Materialize dialect [inherits from 'postgres']\ne                                                           \nmysql:                  MySQL dialect [inherits from 'ansi']\noracle:                Oracle dialect [inherits from 'ansi']\npostgres:          PostgreSQL dialect [inherits from 'ansi']\nredshift:    AWS Redshift dialect [inherits from 'postgres']\nsnowflake:          Snowflake dialect [inherits from 'ansi']\nsoql:        Salesforce Object Query Language (SOQL) dialect\n                                      [inherits from 'ansi']\nsparksql:    Apache Spark SQL dialect [inherits from 'ansi']\nsqlite:                SQLite dialect [inherits from 'ansi']\nstarrocks:         StarRocks dialect [inherits from 'mysql']\nteradata:            Teradata dialect [inherits from 'ansi']\ntrino:                  Trino dialect [inherits from 'ansi']\ntsql:         Microsoft T-SQL dialect [inherits from 'ansi']\nvertica:              Vertica dialect [inherits from 'ansi']\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "rules",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = CP01,CP03,CP04\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - rules ====\nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, a rule code that sqlfluff does not have",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,XX99",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "WARNING    Tried to allowlist unknown rule references: ['XX99'] \n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, only a rule code that sqlfluff does not have",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "XX99",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 0,
+      "stdout": "WARNING    Tried to allowlist unknown rule references: ['XX99'] \nAll Finished!\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "rules, a rule code that sqlfluff does not have",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrules = XX99\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "rules"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 0,
+      "stdout": "==== sqlfluff - rules ====\n\n",
+      "stderr": "Tried to allowlist unknown rule references: ['XX99']\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, an option that sqlfluff does not have",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "--nope",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: No such option: --nope\n\n<the help of sqll lint>\n\n",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, templater dbt",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\ntemplater = dbt\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "Error loading config: Requested templater 'dbt' which is not currently available. Try one of raw, jinja, python, placeholder\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, runaway_limit",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nrunaway_limit = abc\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "Error loading config: Config file '<root>/.sqlfluff' set an invalid value for `runaway_limit`: 'abc'. This value must be an integer.\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, a nested config with verbose",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n",
+      "d/.sqlfluff": "[sqlfluff]\nverbose = 1\n",
+      "d/a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "--rules",
+      "CP01,CP03,CP04",
+      "d"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "== [d/a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    },
+    {
+     "name": "lint, processes = 2 and one file",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\nprocesses = 2\nrules = CP01\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 1,
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+      "stderr": "",
+      "after": {}
+     },
+     "default": "strict"
+    }
+   ]
+  },
+  {
+   "id": "sqlfluff-refuses",
+   "what": "A value of a rule setting that sqlfluff itself refuses, with the default rules (a user error of sqlfluff, not a point of sqll)",
+   "class": "not checked",
+   "sites": [],
+   "message": "unsupported: rules ",
+   "note": "Default mode: the error of sqlfluff (`User Error: Invalid option ...`, exit code 2). The rule is not put in `rules_not_checked`.",
+   "no_case": "",
+   "cases": [
+    {
+     "name": "lint, a bad value for a rule that sqll does not have",
+     "files": {
+      ".sqlfluff": "[sqlfluff]\ndialect = ansi\n[sqlfluff:rules:layout.long_lines]\nignore_comment_lines = maybe\n",
+      "a.sql": "SELECT a from b\n"
+     },
+     "cwd": ".",
+     "args": [
+      "lint",
+      "a.sql"
+     ],
+     "stdin": null,
+     "raw": false,
+     "strict": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "after": {}
+     },
+     "default": {
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "\nUser Error: Invalid option 'maybe' for ignore_comment_lines configuration. Must be one of [True, False]\n",
+      "after": {}
+     }
+    }
+   ]
+  }
+ ],
+ "cases": 105,
+ "c13": {
+  "record": "results/S3b/C13-cli.json",
+  "count": 144,
+  "strict_equal_to_base": 144,
+  "default": {
+   "lint default rules": "rule-not-in-sqll",
+   "lint a rule that sqll does not have": "rule-not-in-sqll",
+   "lint a group with rules that sqll does not have": "rule-not-in-sqll",
+   "fix default rules": "rule-not-in-sqll",
+   "rules default": "rule-not-in-sqll",
+   "rules not in sqll": "rule-not-in-sqll",
+   "lint processes 2": "processes",
+   "lint verbose": "verbose-option"
+  },
+  "scenarios": [
+   {
+    "name": "lint unclosed bracket",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: the parse error \"Couldn't find closing bracket for opening bracket.\" of y.sql in a lint. it has no position in sqll (a parser limit).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint default rules",
+    "mark": "unsupported",
+    "point": "rule-not-in-sqll",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 1,
+     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+     "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+     "after": {}
+    }
+   },
+   {
+    "name": "lint a rule that sqll does not have",
+    "mark": "unsupported",
+    "point": "rule-not-in-sqll",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 1,
+     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+     "stderr": "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\n",
+     "after": {}
+    }
+   },
+   {
+    "name": "lint a group with rules that sqll does not have",
+    "mark": "unsupported",
+    "point": "rule-not-in-sqll",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: rules CP02, CP05: sqll does not have them yet (S5)\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 1,
+     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+     "stderr": "sqll: not checked: 2 of 5 selected rules (sqll does not have them yet): CP02, CP05. Use --strict to stop instead.\n",
+     "after": {}
+    }
+   },
+   {
+    "name": "lint noqa comment",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: a noqa comment at line 1, position 17: sqll does not read noqa comments yet (S5)\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint in-file config",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: an in-file config line (\"-- sqlfluff\" or \"--sqlfluff\") at line 1 of i.sql. sqll does not read in-file config lines yet (S7).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint in-file config no space",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: an in-file config line (\"-- sqlfluff\" or \"--sqlfluff\") at line 1 of i.sql. sqll does not read in-file config lines yet (S7).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint in-file config no space rules",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: an in-file config line (\"-- sqlfluff\" or \"--sqlfluff\") at line 2 of i.sql. sqll does not read in-file config lines yet (S7).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint jinja tag",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: templater jinja for an empty file or a file with a Jinja tag (\"{{\", \"{%\", or \"{#\"). sqll has no Jinja templater yet (S11). Use the raw templater (--templater raw).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint format sarif",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: format sarif. sqll lint does not have this format yet (S7).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint ignore file",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: the ignore file <root>/.sqlfluffignore: sqll does not read .sqlfluffignore files yet (S7)\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint processes 2",
+    "mark": "unsupported",
+    "point": "processes",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: 2 processes. sqll lints one file at a time (processes 1).\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 1,
+     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+     "stderr": "sqll: warning: 2 processes. sqll lints one file at a time (processes 1). Use --strict to stop instead.\n",
+     "after": {}
+    }
+   },
+   {
+    "name": "lint verbose",
+    "mark": "unsupported",
+    "point": "verbose-option",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: option -v. sqll does not have this option of sqlfluff yet (S7).\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 1,
+     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
+     "stderr": "sqll: warning: option -v. sqll lint and fix write no verbose output (verbose 0 only). Use --strict to stop instead.\n",
+     "after": {}
+    }
+   },
+   {
+    "name": "lint unknown option",
+    "mark": "usage",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: No such option: --nope\n\n<the help of sqll lint>\n\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint bad format",
+    "mark": "usage",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: Invalid value for '-f' / '--format': 'xml' is not one of 'human', 'json', 'yaml', 'sarif', 'github-annotation', 'github-annotation-native', 'gitlab', 'none'.\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "fix default rules",
+    "mark": "unsupported",
+    "point": "rule-not-in-sqll",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "==== finding fixable violations ====\n",
+     "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 0,
+     "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n2 fixable linting violations found\n",
+     "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+     "after": {
+      "a.sql": "select A from t\nunion select b from t2\n"
+     }
+    }
+   },
+   {
+    "name": "fix even unparsable",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "==== finding fixable violations ====\n",
+     "stderr": "Error: unsupported: setting fix_even_unparsable = True: sqll does not fix a file with unparsable sections\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "fix in-file config no space",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "==== finding fixable violations ====\n",
+     "stderr": "Error: unsupported: an in-file config line (\"-- sqlfluff\" or \"--sqlfluff\") at line 1 of i.sql. sqll does not read in-file config lines yet (S7).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint parse lex error fixture",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: the parse error \"Couldn't find closing bracket for opening bracket.\" of p.sql in a lint. it has no position in sqll (a parser limit).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint parse lex error fixture yaml",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: the parse error \"Couldn't find closing bracket for opening bracket.\" of p.sql in a lint. it has no position in sqll (a parser limit).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "lint parse lex error fixture ignore parsing",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: the parse error \"Couldn't find closing bracket for opening bracket.\" of p.sql in a lint. it has no position in sqll (a parser limit).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "fix parse lex error fixture",
+    "mark": "unsupported",
+    "point": null,
+    "strict": {
+     "exit_code": 2,
+     "stdout": "==== finding fixable violations ====\n",
+     "stderr": "Error: unsupported: the parse error \"Couldn't find closing bracket for opening bracket.\" of p.sql in a lint. it has no position in sqll (a parser limit).\n",
+     "after": {}
+    },
+    "default": "strict"
+   },
+   {
+    "name": "rules default",
+    "mark": "unsupported",
+    "point": "rule-not-in-sqll",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 0,
+     "stdout": "==== sqlfluff - rules ====\nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \n",
+     "stderr": "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+     "after": {}
+    }
+   },
+   {
+    "name": "rules not in sqll",
+    "mark": "unsupported",
+    "point": "rule-not-in-sqll",
+    "strict": {
+     "exit_code": 2,
+     "stdout": "",
+     "stderr": "Error: unsupported: rules LT01: sqll does not have them yet (S5)\n",
+     "after": {}
+    },
+    "default": {
+     "exit_code": 0,
+     "stdout": "==== sqlfluff - rules ====\nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \n",
+     "stderr": "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. Use --strict to stop instead.\n",
+     "after": {}
+    }
+   }
+  ]
+ }
+}
