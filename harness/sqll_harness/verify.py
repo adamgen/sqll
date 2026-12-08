@@ -683,6 +683,26 @@ def checks(jobs: int | None = None) -> list[Check]:
             ("build: Check the sqll trees of the S2 parse inputs",),
             needs=(SETUP,),
         ),
+        # S6 T9 (goal of the task: sqll "parse -f json -m" gives the source
+        # position of each leaf, as sqlfluff does; goal of S6, templater
+        # parity: sqll passes 100% of the placeholder and Python
+        # format-string templater fixtures that do not need a Python
+        # runtime).
+        Check(
+            "s6-positions",
+            f"{UV} python scripts/s6/positions.py check",
+            ("build: Check the source positions of sqll with sqlfluff",),
+            needs=(SETUP,),
+            s6=True,
+        ),
+        Check(
+            "submodule-after-positions",
+            'scripts/check-submodule "after the positions check"',
+            (
+                "build: Check that the sqlfluff submodule is clean after the"
+                " positions check",
+            ),
+        ),
         Check(
             "syntax-tree",
             f"{UV} python scripts/s3b/tree_check.py check",

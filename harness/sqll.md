@@ -60,7 +60,8 @@ is an error also with `-h`.
 
 For the 2306 dialect files, sqll and `sqlfluff parse --templater raw
 --ignore-local-config` give the same output and exit code (status/S3.md,
-T12). Differences from `sqlfluff parse`:
+T12), also with `-m` and with `-c -m` (see "Source positions").
+Differences from `sqlfluff parse`:
 
 - sqll reads no `noqa` comment. In sqlfluff, a `noqa` comment (for example
   `-- noqa`, `-- noqa: PRS`, or `-- noqa: disable=all`) removes the lex or
@@ -80,17 +81,6 @@ T12). Differences from `sqlfluff parse`:
   `--exclude-rules`, `--encoding`, `--ignore`, `--library-path`,
   `--stdin-filename`, `--write-output`, `--nofail`, `-v`, `--nocolor`)
   gives a usage error and exit code 2.
-- With `-m`, sqlfluff also adds the 6 source position keys
-  (`start_line_no`, `start_line_pos`, `start_file_pos`, `end_line_no`,
-  `end_line_pos`, `end_file_pos`) to each record. Thus the children of a
-  segment with 2 or more children have duplicate keys, and sqlfluff gives
-  them as a list of one-key records. sqll gives no position keys, and the
-  record shape of the output with no `-m` (one record with a key for each
-  child, if the keys are unique). For example, `ansi/commit.sql`: sqlfluff
-  gives `{"file": [{"statement": ...}, {"newline": "\n"}, {"end_of_file":
-  ""}]}` (with the position keys), and sqll gives `{"file": {"statement":
-  ..., "newline": "\n", "end_of_file": ""}}`. No parity case runs sqll
-  with `-m` (the templater cases fail before a run).
 - The parse depth of sqll is at most 10000: `--max-parse-depth 0` (no
   limit in sqlfluff) and each value above 10000 give 10000. A deeper parse
   stops with `PRS: Maximum parse depth exceeded (limit 10000)` and exit
@@ -147,6 +137,87 @@ T12). Differences from `sqlfluff parse`:
   locale; sqll reads UTF-8, and other bytes give `unsupported` and exit
   code 2.
 - PATH is one file, or `-` (stdin). A folder gives `unsupported: folder`.
+
+## Source positions
+
+T9 (sqll `parse -f json -m` gives the source position of each leaf, as
+sqlfluff does) of S6 (templater parity: sqll passes 100% of the placeholder
+and Python format-string templater fixtures that do not need a Python
+runtime). With `-m` (`--include-meta`), `sqll parse -f json` gives the
+output of `sqlfluff parse -f json -m`:
+
+- Each record has the 6 source position keys (`start_line_no`,
+  `start_line_pos`, `start_file_pos`, `end_line_no`, `end_line_pos`,
+  `end_file_pos`) before the key of its segment. A line number and a line
+  position start at 1. A file position starts at 0. Each value counts code
+  points of the source text (the text before the templater), not bytes.
+  Only `\n` ends a line, and the `\n` is in the line that it ends.
+- The position of a segment is its range in the source text. It comes from
+  the source map of the tree
+  ([source-map.md](../docs/interfaces/source-map.md)). A segment in a
+  templated slice has the source range of the slice. Example: for the
+  source `... AND date > :start_date` and the value `'2021-10-01'` of the
+  placeholder templater, the leaf `'2021-10-01'` has the file positions 114
+  to 125, the range of `:start_date`. A segment with no source text (an
+  indent, a dedent, the end of the file) has a start that is equal to its
+  end.
+- The record shape is that of sqlfluff. The position keys make the keys of
+  2 children equal. Thus a segment with 2 or more children has a list of
+  records, one for each child, and a segment with 1 child has one record
+  with its position keys and the record of the child. Example:
+  `ansi/commit.sql` gives `{"file": [{"statement": ...}, {"newline":
+  "\n"}, {"end_of_file": ""}]}`, each record with its position keys.
+- The value of a placeholder segment (a template tag that gives no text)
+  is its source text, for example `{% if true %}`.
+- With `-c -m`, the records have only the code segments (no meta segment),
+  each with its position keys.
+- The output with no `-m` has no position key. It did not change.
+
+`scripts/s6/positions.py check` (CI job `build`, `scripts/verify`) proves
+this with the pinned sqlfluff (4.4.0):
+
+- The dialect files: sqll runs on each of the 2306 files with `-m` and with
+  `-c -m` (`--templater raw --dialect D --ignore-local-config`, and the
+  config of the case as a `--config` file). The stdout bytes and the exit
+  code must be those of sqlfluff in `results/S6/positions.json` (the exit
+  code, and the sha256 and the size of the stdout of each run). The result:
+  2306 of 2306 with `-m` and 2306 of 2306 with `-c -m`. A run with another
+  output needs its reason in `results/S6/positions-differences.txt`, and a
+  reason there needs a difference. The list is empty. The check also runs
+  sqlfluff again on 65 of the files (`--sqlfluff all`: on each file).
+- The templated files: `results/S6/positions-templated.json` has the
+  templated file that sqlfluff makes (the source text, the templated text,
+  and the slices) and the sqlfluff output for each of the 48 cases of S6
+  that run `parse -f json -m` (the placeholder and python templaters), and
+  for 3 invented files with the jinja templater of sqlfluff (placeholder
+  segments, a template loop, and text that is not ASCII). The check makes
+  the record again. The unit test
+  `each_templated_file_gives_the_output_of_sqlfluff` of
+  `crates/sqll_cli/src/parse/output.rs` parses each templated file with
+  sqll and compares the output, byte for byte. sqll runs no templater in
+  this test: the placeholder templater and the python templater are later
+  tasks of S6.
+- The parse inputs of the dialect benchmarks: the check runs sqll and
+  sqlfluff on each of the 84 parse inputs (the `small`, `medium`, and
+  `large` input of each of the 28 dialects; [bench.md](bench.md), "Inputs")
+  with `-m --templater raw --dialect D --ignore-local-config`. For each
+  input, the 6 position values of each leaf of sqll must be those of
+  sqlfluff, and also the stdout bytes and the exit code. There is no record:
+  each check runs the 2 tools. The result: 84 of 84 inputs (208483 leaves).
+- The probe cases of the case runner: the runner of the S6 cases
+  (`sqll_harness/s7_tests/runner.py`) runs 4 probe cases for sqlfluff and
+  for sqll. 3 are the `slices` case of an S6 node whose templater changes no
+  text (`test__templater_raw`, `test__templater_param_style[no_changes]`,
+  and `test__templater_python_large_file_check`), with `templater = raw` in
+  place of the templater of the node. 1 is an invented case with text that
+  is not ASCII. The check `source_slices` (the text and the 2 file positions
+  of each leaf) must pass for the 2 tools, and a case with one changed
+  position must fail for the 2 tools. The result: sqlfluff 4 of 4, sqll 4 of
+  4. Thus the only reason that an S6 node fails for sqll now is its
+  templater (`unsupported: templater placeholder` or `unsupported:
+  templater python`).
+- `scripts/s6/positions.py record` (a long run, with the machine lock)
+  writes the 2 records.
 
 ## Lint and fix (S3b C13)
 
@@ -266,8 +337,9 @@ sqlfluff (S3b C14):
   `sqll fix`, with `--ignore-local-config --encoding utf-8 --rules R`, and
   `--dialect D` or the case config as a `--config` file.
 - `parse_file()` and `fix_file()` (autofix and templater suites): `sqll
-  parse -f json` and `sqll fix --nocolor --dialect D [--rules R]` in the
-  working folder, with the config files of the user.
+  parse -f json` (with `-c` and `-m` as asked) and `sqll fix --nocolor
+  --dialect D [--rules R]` in the working folder, with the config files of
+  the user.
 
 Before a run, the adapter fails closed (`unsupported: <item>`, status
 `fail`) if one of these is not true:
@@ -277,7 +349,7 @@ Before a run, the adapter fails closed (`unsupported: <item>`, status
 | `rule` | Each rule of the case is in the sqll registry. The adapter reads it from `sqll rules`: with no config it fails closed and names the rules that sqll does not have; a second run with these in `exclude_rules` gives the table of the rules that sqll has. A rule case with no SQL string (2 CV06 cases) also needs its rule (`check_case_rules`). |
 | `templater` | The templater is `raw`, or `jinja` (the sqlfluff default) with no templater setting and no `core.library_path`, and each SQL file is a text of `results/S3b/C14-jinja-raw.json`. In a run as a user: the templater of the working folder, and the config of the file sets no other one. Each other templater is unsupported. |
 | `in-file config line` | No line of a SQL file starts with `-- sqlfluff` or `--sqlfluff`. |
-| `output field` | `fix_file` with the violations of the fix (`sqll fix` has no `--show-lint-violations`), and `parse_file` with `-m` (sqll gives no source positions). |
+| `output field` | `fix_file` with the violations of the fix (`sqll fix` has no `--show-lint-violations`). |
 | `setting` | A config file that the harness does not read (`[tool.sqlfluff]` in `pyproject.toml`) in a run as a user. |
 
 sqll checks each other setting, option, and input itself: if it cannot do
@@ -328,10 +400,17 @@ by default until its corpus results after S3b (`LATER` in
 `scripts/s3/tree_guard.py check` (S3 T14; CI job `build`, `scripts/verify`)
 runs sqll on each of the 84 S2 parse inputs, with no option and with `-m`.
 The stdout (sha256 and size), the stderr, and the exit code must be those of
-`results/s3/tree-guard.json`: the output of main at `1a2219c` (the T11
-port with the T12 limit changes, before any speed change). Thus a speed
-change cannot change a tree or a meta segment. A new record
-(`tree_guard.py record`) needs a reason in the pull request.
+`results/s3/tree-guard.json`. For the runs with no option, the record is the
+output of main at `1a2219c` (the T11 port with the T12 limit changes, before
+any speed change). For the runs with `-m`, the record is the output of the
+build of S6 T9 (`meta_reference` in the record): from that task, `-m` gives
+the source positions, so the `-m` output of each earlier build is different
+(`tree_guard.py record --runs meta` changes only the `-m` records, and it
+fails if the output with no option is not that of the record). For each of
+the 84 inputs, with no option and with `-m`, the record is also the stdout
+and the exit code of sqlfluff 4.4.0. Thus a speed change cannot change a
+tree, a meta segment, or a source position. A new record (`tree_guard.py
+record`) needs a reason in the pull request.
 
 ## Tool check
 

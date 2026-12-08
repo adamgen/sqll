@@ -997,6 +997,7 @@ S6_CHECKS = [
     "ruff-check",
     "ruff-format",
     "build-sqll",
+    "s6-positions",
     "s6-run",
     "s6-summary",
     "s6-oracle",

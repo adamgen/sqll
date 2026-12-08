@@ -332,8 +332,9 @@ The 25 internal nodes call internal functions of the Python templater
 - Source slices: `parse -f json -m` gives the source position of each leaf.
   Data: in the input text of that node, the leaf `'2021-10-01'` has 12
   code points. Its source range (`start_file_pos` to `end_file_pos`) is 114
-  to 125 (`:start_date`, 11 code points). sqll `parse -m`
-  gives no position keys now (`harness/sqll.md`). The sqll option is in
+  to 125 (`:start_date`, 11 code points). When this record was written,
+  sqll `parse -m` gave no position keys. Now it gives them
+  (`harness/sqll.md`, "Source positions"). The sqll option is in
   `crates/sqll_cli`. That path is a path of the track S7-sqll (the track
   that makes sqll pass the converted S7 cases (the sqll part of S7)). Thus
   T9 (sqll `parse -f json -m` gives the source position of each leaf, as
