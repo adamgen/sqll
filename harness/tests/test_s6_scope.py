@@ -698,8 +698,34 @@ TASK_PATHS = {
         "results/S6/known_failures/sqll.txt",
         "status/S6.md",
     ],
-    # The source positions of `sqll parse -f json -m` (track S7-sqll).
-    "T9": ["crates/sqll_cli/src/parse/output.rs"],
+    # The source positions of `sqll parse -f json -m`: the record writer of
+    # the parse command (track S7-sqll); the test of the sqll binary, the
+    # sqll adapter and its document, the tree guard and its record, the
+    # record of the speed check, the CI step, and the license record (core);
+    # the check with sqlfluff, its records, and their test (this stone).
+    "T9": [
+        "crates/sqll_cli/src/parse/output.rs",
+        ".github/workflows/ci.yml",
+        "THIRD_PARTY.md",
+        "crates/sqll/tests/cli.rs",
+        "harness/sqll.md",
+        "harness/sqll_harness/adapters/sqll.py",
+        "harness/sqll_harness/verify.py",
+        "harness/tests/test_s3_tree_guard.py",
+        "harness/tests/test_sqll_lint.py",
+        "harness/tests/test_verify.py",
+        "results/S3b/speed/S6-T9.json",
+        "results/s3/tree-guard.json",
+        "scripts/s3/tree_guard.py",
+        "scripts/s6/positions.py",
+        "docs/decisions/s6-templaters.md",
+        "harness/tests/test_s6_positions.py",
+        "harness/tests/test_s6_scope.py",
+        "results/S6/positions.json",
+        "results/S6/positions-templated.json",
+        "results/S6/positions-differences.txt",
+        "status/S6.md",
+    ],
     # The placeholder templater, its port record and its new dependency
     # (core), the templater setting of the config (core), and the templater
     # of the parse command (track S7-sqll).
@@ -803,18 +829,25 @@ def cross_track_gaps(text: str, task_paths=None) -> list[str]:
 # the rule fixture cases, and the exit. T13 (lint and fix use the templater
 # of the config), T14 (the Python values of a context), and T15 (the TMP
 # violation of a templater error) are the new tasks of this plan.
-DONE = ["T1", "T2", "T3", "T4", "T5"]
-OPEN = ["T10", "T9", "T6", "T13", "T7", "T14", "T8", "T15", "T12", "T11"]
+DONE = ["T1", "T2", "T3", "T4", "T5", "T10"]
+OPEN = ["T9", "T6", "T13", "T7", "T14", "T8", "T15", "T12", "T11"]
 PLAN = DONE + OPEN
 
 
 def test_tasks_table_has_the_order_of_the_plan():
     table = other_tracks(STATUS_FILE.read_text("utf8"))
     assert list(table) == list(TASK_PATHS) == PLAN
-    # T9 changes the source positions of `sqll parse -m`, in its real path.
-    assert TASK_PATHS["T9"] == ["crates/sqll_cli/src/parse/output.rs"]
-    assert (REPO_ROOT / TASK_PATHS["T9"][0]).is_file()
-    assert table["T9"] == [("S7-sqll", TASK_PATHS["T9"])]
+    # T9 changes the source positions of `sqll parse -m`, in its real path
+    # (track S7-sqll). The test of the binary, the adapter, the tree guard,
+    # the record of the speed check, and the CI step are paths of the track
+    # core.
+    assert TASK_PATHS["T9"][0] == "crates/sqll_cli/src/parse/output.rs"
+    for path in TASK_PATHS["T9"]:
+        assert (REPO_ROOT / path).is_file(), path
+    assert table["T9"] == [
+        ("S7-sqll", TASK_PATHS["T9"][:1]),
+        ("core", TASK_PATHS["T9"][1:13]),
+    ]
     # T12 checks the rule fixture cases; T9 no longer does.
     rows = {
         line.split(" | ")[0].strip("| "): line
@@ -824,7 +857,8 @@ def test_tasks_table_has_the_order_of_the_plan():
     count = SCOPE["counts"]["rule_cases"]["total"]
     assert f"of the {count} rule fixture cases" in rows["T12"]
     assert "rule fixture cases" not in rows["T9"]
-    # The states: T1 to T5 are done, T10 is in review, the others wait.
+    # The states: T1 to T5 and T10 are done, T9 is in review, the others
+    # wait.
     states = {
         task: row.strip().strip("|").split("|")[-1].strip()
         for task, row in rows.items()
@@ -832,7 +866,8 @@ def test_tasks_table_has_the_order_of_the_plan():
     for task in DONE:
         assert re.fullmatch(r"Done \(PR #\d+\)", states[task]), task
     assert states["T5"] == "Done (PR #122)"
-    assert re.fullmatch(r"In review \(PR #\d+\)", states["T10"])
+    assert states["T10"] == "Done (PR #126)"
+    assert re.fullmatch(r"In review \(PR #\d+\)", states["T9"])
     assert {states[t] for t in OPEN[1:]} == {"Not started"}
     # The python nodes: T8 has the 24 nodes that give a templated file, and
     # T15 has the 4 nodes that give a templater error.

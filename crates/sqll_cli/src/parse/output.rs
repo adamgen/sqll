@@ -9,10 +9,20 @@
 //! writes the JSON of its record (Node::as_record of sqll_parser, with
 //! show_raw) with no record value between them (S3 T15). The tests compare
 //! the two.
+//!
+//! With --include-meta, "sqlfluff parse" also gives the source position of
+//! each segment (include_position=include_meta in cli/commands.py): the 6
+//! keys of TemplatedFile.source_position_dict_from_slice come before the
+//! key of the segment in its record. Then the records of 2 children have
+//! the same keys, so the children are a list of records; one child gives
+//! its record (BaseSegment.structural_simplify). The positions come from
+//! the source map of the tree (docs/interfaces/source-map.md), in code
+//! points, as sqlfluff (S6 T9).
 
 use std::io::{self, Write};
 
-use sqll_tree::{NodeId, SegmentKind, SegmentType, SyntaxTree, Variant};
+use sqll_source::{LineIndex, SourceMap};
+use sqll_tree::{Meta, NodeId, SegmentKind, SegmentType, SyntaxTree, Variant};
 
 /// Write the text as a JSON string of Python json.dumps (ensure_ascii).
 pub fn write_json_str<W: Write>(w: &mut W, text: &str) -> io::Result<()> {
@@ -95,6 +105,71 @@ impl KindFacts {
     }
 }
 
+/// The source text of a tree, to give the sqlfluff position of a source
+/// byte offset: the line (from 1), the position in the line (from 1, in
+/// code points), and the file position (from 0, in code points). Only "\n"
+/// ends a line, and a "\n" is the last character of its line
+/// (TemplatedFile.get_line_pos_of_char_pos).
+struct SourcePositions<'t> {
+    text: &'t str,
+    lines: &'t LineIndex,
+    /// The source map: it has the code point offset of each byte offset.
+    /// A tree with no source map has its templated text as the source text.
+    map: Option<&'t SourceMap>,
+    ascii: bool,
+}
+
+impl<'t> SourcePositions<'t> {
+    fn new(tree: &'t SyntaxTree) -> Self {
+        let map = tree.source_map().map(|m| &**m);
+        SourcePositions {
+            text: tree.source_text(),
+            lines: map.map_or(tree.line_index(), SourceMap::source_lines),
+            map,
+            ascii: map.is_none() && tree.source_text().is_ascii(),
+        }
+    }
+
+    /// The code point offset of a byte offset at a character.
+    fn char_of(&self, byte: usize) -> usize {
+        match self.map {
+            Some(map) => map
+                .source_char_of_byte(byte)
+                .expect("a source range is a range of characters"),
+            None if self.ascii => byte,
+            None => self.text[..byte].chars().count(),
+        }
+    }
+
+    /// The line, the line position, and the file position of a byte offset.
+    fn point(&self, byte: usize) -> [usize; 3] {
+        // The last line that starts at the byte or before it.
+        let start_of = |line: usize| self.lines.line_start(line).expect("a line of the index");
+        let (mut line, mut last) = (1, self.lines.line_count());
+        while line < last {
+            let mid = line + (last - line).div_ceil(2);
+            if start_of(mid) <= byte {
+                line = mid;
+            } else {
+                last = mid - 1;
+            }
+        }
+        let file_pos = self.char_of(byte);
+        [line, file_pos - self.char_of(start_of(line)) + 1, file_pos]
+    }
+}
+
+/// The position keys of a record, in the order of sqlfluff: the line, the
+/// line position, and the file position of the start, then of the end.
+const POSITION_KEYS: [&str; 6] = [
+    "start_line_no",
+    "start_line_pos",
+    "start_file_pos",
+    "end_line_no",
+    "end_line_pos",
+    "end_file_pos",
+];
+
 /// True if two of the keys are equal.
 fn has_duplicates(keys: &[SegmentType]) -> bool {
     if keys.len() <= 16 {
@@ -121,10 +196,17 @@ struct RecordWriter<'w, 't, W: Write> {
     /// The relevant children of the open nodes, one range for each.
     stack: Vec<NodeId>,
     keys: Vec<SegmentType>,
+    /// The source text, only if the records have the position keys.
+    positions: Option<SourcePositions<'t>>,
 }
 
 impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
-    fn new(w: &'w mut W, tree: &'t SyntaxTree, options: RecordOptions) -> Self {
+    fn new(
+        w: &'w mut W,
+        tree: &'t SyntaxTree,
+        options: RecordOptions,
+        include_position: bool,
+    ) -> Self {
         let mut writer = RecordWriter {
             w,
             tree,
@@ -134,6 +216,7 @@ impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
             code: Vec::new(),
             stack: Vec::new(),
             keys: Vec::new(),
+            positions: include_position.then(|| SourcePositions::new(tree)),
         };
         if options.code_only {
             writer.code = writer.code_flags();
@@ -185,11 +268,24 @@ impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
         self.w.write_all(b"}")
     }
 
-    /// Write "key": value of the node.
+    /// Write "key": value of the node, after its position keys if the
+    /// records have them.
     fn pair(&mut self, id: NodeId) -> io::Result<()> {
         let ty = self.tree.ty(id);
         if ty == SegmentType::UNPARSABLE {
             self.unparsable = true;
+        }
+        if let Some(positions) = &self.positions {
+            let source = self.tree.source_range(id);
+            let start = positions.point(source.start);
+            let end = if source.is_empty() {
+                start
+            } else {
+                positions.point(source.end)
+            };
+            for (key, value) in POSITION_KEYS.iter().zip(start.iter().chain(&end)) {
+                write!(self.w, "\"{key}\": {value}, ")?;
+            }
         }
         write_json_str(self.w, ty.name())?;
         self.w.write_all(b": ")?;
@@ -200,7 +296,9 @@ impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
     /// Node::to_tuple and Node::structural_simplify of sqll_parser
     /// (parser/types.rs) with show_raw: a raw text is a string, a tuple with
     /// no children is null, and a tuple with children is a mapping, or a
-    /// list of 1-key mappings if 2 children have the same key.
+    /// list of 1-key mappings if 2 children have the same key. A
+    /// placeholder has its source text (the sqlfluff
+    /// TemplateSegment.to_tuple).
     fn value(&mut self, id: NodeId) -> io::Result<()> {
         let RecordOptions {
             code_only,
@@ -216,10 +314,13 @@ impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
                 }
             }
             Variant::Meta => {
-                if include_meta {
-                    self.w.write_all(b"\"\"")
-                } else {
+                if !include_meta {
                     self.w.write_all(b"null")
+                } else if let Some(Meta::Template { .. }) = tree.kind(id).data().meta {
+                    let source = &tree.source_text()[tree.source_range(id)];
+                    write_json_str(self.w, source)
+                } else {
+                    self.w.write_all(b"\"\"")
                 }
             }
             Variant::Segment => {
@@ -253,17 +354,22 @@ impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
     }
 
     /// Write the children `stack[start..]` and remove them from the stack.
+    /// With the position keys, the records of 2 children have equal keys.
     fn children(&mut self, start: usize) -> io::Result<()> {
         let end = self.stack.len();
         if start == end {
             return self.w.write_all(b"null");
         }
-        self.keys.clear();
-        for i in start..end {
-            let ty = self.tree.ty(self.stack[i]);
-            self.keys.push(ty);
-        }
-        let list = has_duplicates(&self.keys);
+        let list = if self.positions.is_some() {
+            end - start > 1
+        } else {
+            self.keys.clear();
+            for i in start..end {
+                let ty = self.tree.ty(self.stack[i]);
+                self.keys.push(ty);
+            }
+            has_duplicates(&self.keys)
+        };
         self.w.write_all(if list { b"[" } else { b"{" })?;
         for i in start..end {
             if i > start {
@@ -283,12 +389,25 @@ impl<'w, 't, W: Write> RecordWriter<'w, 't, W> {
 
 /// Write [{"filepath": PATH, "segments": RECORD}] and a newline. RECORD is
 /// the record of the root of the tree, or null if there is no tree (a
-/// parse error). Return true if the record has an unparsable segment.
+/// parse error). Return true if the record has an unparsable segment. As
+/// "sqlfluff parse", the records have the position keys if the options
+/// include the meta segments.
 pub fn write_parse_json<W: Write>(
     out: W,
     filepath: &str,
     tree: Option<&SyntaxTree>,
     options: RecordOptions,
+) -> io::Result<bool> {
+    write_record_json(out, filepath, tree, options, options.include_meta)
+}
+
+/// [`write_parse_json`], with or without the position keys.
+fn write_record_json<W: Write>(
+    out: W,
+    filepath: &str,
+    tree: Option<&SyntaxTree>,
+    options: RecordOptions,
+    include_position: bool,
 ) -> io::Result<bool> {
     let mut out = io::BufWriter::with_capacity(1 << 16, out);
     out.write_all(b"[{\"filepath\": ")?;
@@ -296,7 +415,7 @@ pub fn write_parse_json<W: Write>(
     out.write_all(b", \"segments\": ")?;
     let unparsable = match tree {
         Some(tree) => {
-            let mut writer = RecordWriter::new(&mut out, tree, options);
+            let mut writer = RecordWriter::new(&mut out, tree, options, include_position);
             writer.entry(tree.root())?;
             writer.unparsable
         }
@@ -428,6 +547,118 @@ pub mod oracle {
         out.extend(to_python_json(&record));
         out.extend(b"}]\n");
         (out, has_unparsable(&record))
+    }
+}
+
+#[cfg(test)]
+pub mod position_oracle {
+    //! The record of "sqlfluff parse -m" of a syntax tree, made as the
+    //! Python code of sqlfluff 4.4.0 makes it: a value for each record
+    //! (BaseSegment.to_tuple with include_position, and
+    //! BaseSegment.structural_simplify with its search for duplicate keys),
+    //! and the position of each point from one pass over the source text
+    //! (TemplatedFile.source_position_dict_from_slice). The tests compare
+    //! the writer with it.
+
+    use serde_yaml_ng::{Mapping, Value};
+    use sqll_tree::{Meta, NodeId, SyntaxTree, Variant};
+
+    use super::{oracle, POSITION_KEYS};
+
+    /// The line, the line position, and the file position of each byte
+    /// offset of the text that is at a character, and of its end.
+    fn points(text: &str) -> Vec<[usize; 3]> {
+        let mut out = vec![[0; 3]; text.len() + 1];
+        let (mut line, mut pos, mut count) = (1, 1, 0);
+        for (byte, c) in text.char_indices() {
+            out[byte] = [line, pos, count];
+            count += 1;
+            if c == '\n' {
+                line += 1;
+                pos = 1;
+            } else {
+                pos += 1;
+            }
+        }
+        out[text.len()] = [line, pos, count];
+        out
+    }
+
+    /// The sqlfluff `is_code`. The ported parser gives each unparsable
+    /// section as code (`Node::is_code`).
+    fn is_code(tree: &SyntaxTree, id: NodeId) -> bool {
+        tree.variant(id) == Variant::Unparsable || tree.node(id).is_code()
+    }
+
+    /// `structural_simplify(to_tuple(node))` with show_raw, include_meta,
+    /// and include_position: the position keys, then the type of the node
+    /// with its value.
+    fn record(tree: &SyntaxTree, id: NodeId, code_only: bool, points: &[[usize; 3]]) -> Mapping {
+        let source = tree.source_range(id);
+        let mut result = Mapping::new();
+        let values = points[source.start].iter().chain(&points[source.end]);
+        for (key, value) in POSITION_KEYS.iter().zip(values) {
+            result.insert((*key).into(), (*value as u64).into());
+        }
+        let text = |id: NodeId| Value::String(tree.raw(id).to_string());
+        let value = match tree.variant(id) {
+            // With code_only, a leaf that is not code has no text
+            // (Node::to_tuple of the ported parser). Its parent removes it,
+            // thus this is only for a tree that is one such leaf.
+            Variant::Raw if code_only && !is_code(tree, id) => Value::Null,
+            Variant::Raw => text(id),
+            Variant::Meta => match tree.kind(id).data().meta {
+                Some(Meta::Template { .. }) => tree.source_text()[source].into(),
+                _ => "".into(),
+            },
+            Variant::Empty => Value::Null,
+            Variant::Segment | Variant::Unparsable => {
+                let children: Vec<NodeId> = tree
+                    .children(id)
+                    .filter(|&c| !code_only || (is_code(tree, c) && !tree.is_meta(c)))
+                    .collect();
+                // A segment of a raw class with one leaf is a leaf of
+                // sqlfluff (Node::to_tuple of the ported parser).
+                let raw_class = tree.class_types(id).iter().any(|t| t.name() == "raw");
+                let leaf = tree.variant(id) == Variant::Segment
+                    && raw_class
+                    && children.len() == 1
+                    && tree.variant(children[0]) == Variant::Raw;
+                let contents: Vec<Mapping> = children
+                    .iter()
+                    .map(|&c| record(tree, c, code_only, points))
+                    .collect();
+                let keys: Vec<&Value> = contents.iter().flat_map(Mapping::keys).collect();
+                let duplicates = keys
+                    .iter()
+                    .enumerate()
+                    .any(|(i, k)| keys[i + 1..].contains(k));
+                if leaf {
+                    text(children[0])
+                } else if contents.is_empty() {
+                    Value::Null
+                } else if duplicates {
+                    Value::Sequence(contents.into_iter().map(Value::Mapping).collect())
+                } else {
+                    Value::Mapping(contents.into_iter().flatten().collect())
+                }
+            }
+        };
+        result.insert(tree.ty(id).name().into(), value);
+        result
+    }
+
+    /// The output of "sqlfluff parse -f json -m" (with -c if code_only) for
+    /// the tree.
+    pub fn parse_json(filepath: &str, tree: &SyntaxTree, code_only: bool) -> Vec<u8> {
+        let points = points(tree.source_text());
+        let record = Value::Mapping(record(tree, tree.root(), code_only, &points));
+        let mut out = b"[{\"filepath\": ".to_vec();
+        out.extend(oracle::to_python_json(filepath));
+        out.extend(b", \"segments\": ");
+        out.extend(oracle::to_python_json(&record));
+        out.extend(b"}]\n");
+        out
     }
 }
 
@@ -689,9 +920,14 @@ mod tests {
                         include_meta,
                     };
                     let mut got = Vec::new();
-                    let unparsable =
-                        write_parse_json(&mut got, "d/\u{e9}.sql", Some(&converted.tree), options)
-                            .unwrap();
+                    let unparsable = write_record_json(
+                        &mut got,
+                        "d/\u{e9}.sql",
+                        Some(&converted.tree),
+                        options,
+                        false,
+                    )
+                    .unwrap();
                     let (want, want_unparsable) =
                         oracle::parse_json("d/\u{e9}.sql", Some(node), code_only, include_meta);
                     assert_eq!(
@@ -710,6 +946,92 @@ mod tests {
         };
         assert!(!write_parse_json(&mut got, "stdin", None, options).unwrap());
         assert_eq!(got, oracle::parse_json("stdin", None, false, false).0);
+    }
+
+    /// With the meta segments, the writer also gives the position keys:
+    /// the output of the position oracle for each invented tree. With no
+    /// source map, the source text is the templated text.
+    #[test]
+    fn the_writer_gives_the_positions_of_the_record() {
+        for (i, node) in trees().iter().enumerate() {
+            let mut sql = String::new();
+            text(node, &mut sql);
+            let tree = sqll_syntax::from_node(node, sql)
+                .expect("the conversion")
+                .tree;
+            for code_only in [false, true] {
+                let options = RecordOptions {
+                    code_only,
+                    include_meta: true,
+                };
+                let mut got = Vec::new();
+                write_parse_json(&mut got, "d/\u{e9}.sql", Some(&tree), options).unwrap();
+                let want = position_oracle::parse_json("d/\u{e9}.sql", &tree, code_only);
+                assert_eq!(
+                    String::from_utf8(got).unwrap(),
+                    String::from_utf8(want).unwrap(),
+                    "tree {i}, code_only {code_only}"
+                );
+            }
+        }
+    }
+
+    /// With no meta segments, a record has no position key.
+    #[test]
+    fn a_record_with_no_meta_segments_has_no_position_key() {
+        let node = &trees()[0];
+        let mut sql = String::new();
+        text(node, &mut sql);
+        let tree = sqll_syntax::from_node(node, sql).unwrap().tree;
+        for code_only in [false, true] {
+            let options = RecordOptions {
+                code_only,
+                include_meta: false,
+            };
+            let mut got = Vec::new();
+            write_parse_json(&mut got, "a.sql", Some(&tree), options).unwrap();
+            let got = String::from_utf8(got).unwrap();
+            assert!(POSITION_KEYS.iter().all(|key| !got.contains(key)), "{got}");
+        }
+    }
+
+    /// The position of each byte offset of a text: the line and the line
+    /// position count code points, only "\n" ends a line, and a "\n" is
+    /// the last character of its line.
+    #[test]
+    fn a_point_is_the_line_the_line_position_and_the_file_position() {
+        // "é" has 2 bytes, "😀" has 4 bytes.
+        let text = "a\u{e9}\n\u{1f600}\r\nb";
+        let keyword = kind(Variant::Raw, "keyword", |d| {
+            has(d.instance_types, "keyword")
+        });
+        let tree = sqll_syntax::from_node(&leaf(keyword, text), text.to_string())
+            .unwrap()
+            .tree;
+        let positions = SourcePositions::new(&tree);
+        let points: Vec<(usize, [usize; 3])> = text
+            .char_indices()
+            .map(|(byte, _)| byte)
+            .chain([text.len()])
+            .map(|byte| (byte, positions.point(byte)))
+            .collect();
+        assert_eq!(
+            points,
+            [
+                (0, [1, 1, 0]),
+                (1, [1, 2, 1]),
+                (3, [1, 3, 2]),
+                (4, [2, 1, 3]),
+                (8, [2, 2, 4]),
+                (9, [2, 3, 5]),
+                (10, [3, 1, 6]),
+                (11, [3, 2, 7]),
+            ]
+        );
+        let empty = sqll_syntax::from_node(&Node::Empty, String::new())
+            .unwrap()
+            .tree;
+        assert_eq!(SourcePositions::new(&empty).point(0), [1, 1, 0]);
     }
 
     /// The facts of each kind are those of `Node::is_code` and of the
@@ -800,20 +1122,335 @@ mod fixture_tests {
                         include_meta,
                     };
                     let mut got = Vec::new();
-                    let flag =
-                        write_parse_json(&mut got, "f.sql", parsed.tree.as_ref(), record_options)
-                            .unwrap();
+                    let flag = write_record_json(
+                        &mut got,
+                        "f.sql",
+                        parsed.tree.as_ref(),
+                        record_options,
+                        false,
+                    )
+                    .unwrap();
                     let (want, want_flag) =
                         oracle::parse_json("f.sql", Some(&root), code_only, include_meta);
                     assert!(got == want, "{}", path.display());
                     assert_eq!(flag, want_flag, "{}", path.display());
                     unparsable += usize::from(flag);
                 }
+                // With the meta segments, the output of the command has the
+                // position keys: that of the position oracle.
+                let tree = parsed.tree.as_ref().expect("a tree");
+                let record_options = RecordOptions {
+                    code_only,
+                    include_meta: true,
+                };
+                let mut got = Vec::new();
+                write_parse_json(&mut got, "f.sql", Some(tree), record_options).unwrap();
+                let want = position_oracle::parse_json("f.sql", tree, code_only);
+                assert!(got == want, "{}: positions", path.display());
             }
         }
         // The fixtures have no unparsable segment (S1: 2306 of 2306
         // no_unparsable), so the flag is checked by the trees of the tests
         // module.
         assert_eq!(unparsable, 0);
+    }
+}
+
+#[cfg(test)]
+mod templated_tests {
+    //! The positions of a templated file (S6 T9): the source position of a
+    //! segment in a templated slice is the source of the slice. The
+    //! expected values are the output of the pinned sqlfluff
+    //! (scripts/s6/positions.py).
+
+    use std::ops::Range;
+    use std::path::Path;
+
+    use serde_json::Value;
+    use sqll_source::{RawFileSlice, Slice, TemplatedFile, TemplatedFileSlice};
+    use sqll_syntax::{ParseOptions, Parsed};
+
+    use super::*;
+    use crate::parse::steps as parse;
+
+    /// The record of the templated files of sqlfluff.
+    const RECORD: &str = "../../results/S6/positions-templated.json";
+    const RECORD_KIND: &str = "sqll-s6-positions-templated";
+    /// The cases of the S6 case files that run "parse -f json -m" (the
+    /// placeholder and the python templater of sqlfluff).
+    const CASES: usize = 48;
+    /// The invented files with the jinja templater of sqlfluff
+    /// (EXTRA_CASES of scripts/s6/positions.py).
+    const EXTRA_CASES: usize = 3;
+
+    /// A templated file from the data of sqlfluff: the slices (type,
+    /// source code points, templated code points), and the type, the start
+    /// (a source code point), the block index, and the tag of each raw
+    /// slice.
+    fn templated_file(
+        source: &str,
+        templated: &str,
+        slices: &[(String, Range<usize>, Range<usize>)],
+        raws: &[(String, usize, usize, Option<String>)],
+    ) -> TemplatedFile {
+        let chars: Vec<char> = source.chars().collect();
+        let sliced = slices
+            .iter()
+            .map(|(ty, o, t)| {
+                TemplatedFileSlice::new(ty.clone(), Slice::from(o.clone()), Slice::from(t.clone()))
+            })
+            .collect();
+        let raw_sliced = raws
+            .iter()
+            .enumerate()
+            .map(|(i, (ty, start, block, tag))| {
+                let end = raws.get(i + 1).map_or(chars.len(), |r| r.1);
+                let text: String = chars[*start..end].iter().collect();
+                RawFileSlice::new(text, ty.clone(), *start, Some(*block), tag.clone())
+            })
+            .collect();
+        TemplatedFile::new(
+            source.to_string(),
+            "case.sql".to_string(),
+            Some(templated.to_string()),
+            Some(sliced),
+            Some(raw_sliced),
+        )
+    }
+
+    /// The parse of a templated file, and the output and the exit code of
+    /// `sqll parse -f json -m` (with -c if code_only) for it.
+    fn output(file: &TemplatedFile, dialect: &str, code_only: bool) -> (Vec<u8>, u8) {
+        let dialect = parse::dialect(dialect).expect("a dialect");
+        let parsed: Parsed =
+            sqll_syntax::parse(file, dialect, &ParseOptions::default()).expect("the parse");
+        let options = RecordOptions {
+            code_only,
+            include_meta: true,
+        };
+        let mut out = Vec::new();
+        let unparsable =
+            write_parse_json(&mut out, "case.sql", parsed.tree.as_ref(), options).unwrap();
+        // The exit code of the command (parse/mod.rs).
+        let failed = unparsable || parsed.errors.iter().any(|e| e.node.is_none());
+        (out, u8::from(failed))
+    }
+
+    /// A leaf of a record with positions: the type, the text, and the 6
+    /// position values.
+    type Leaf = (String, String, [u64; 6]);
+
+    /// The position values of a record, in the order of POSITION_KEYS.
+    fn position(record: &serde_json::Map<String, Value>) -> [u64; 6] {
+        POSITION_KEYS.map(|key| record[key].as_u64().expect("a position"))
+    }
+
+    /// The leaves of a record with positions, in order.
+    fn leaves(record: &Value, out: &mut Vec<Leaf>) {
+        let record = record.as_object().expect("a record");
+        let mut segments = record
+            .iter()
+            .filter(|(key, _)| !POSITION_KEYS.contains(&key.as_str()));
+        let (ty, value) = segments.next().expect("a segment");
+        assert!(segments.next().is_none(), "one segment in a record");
+        match value {
+            Value::String(text) => out.push((ty.clone(), text.clone(), position(record))),
+            Value::Array(children) => children.iter().for_each(|c| leaves(c, out)),
+            Value::Object(_) => leaves(value, out),
+            other => panic!("the value {other}"),
+        }
+    }
+
+    /// The position values of the root record of an output, and its leaves.
+    fn leaves_of(output: &[u8]) -> ([u64; 6], Vec<Leaf>) {
+        let json: Value = serde_json::from_slice(output).expect("JSON");
+        let root = &json[0]["segments"];
+        let mut out = Vec::new();
+        leaves(root, &mut out);
+        (position(root.as_object().expect("a record")), out)
+    }
+
+    fn rows(rows: &[(&str, &str, [u64; 6])]) -> Vec<Leaf> {
+        rows.iter()
+            .map(|(ty, text, at)| (ty.to_string(), text.to_string(), *at))
+            .collect()
+    }
+
+    /// The node test__templater_param_style[colon_simple_substitution] of
+    /// test/core/templaters/placeholder_test.py (sqlfluff 4.4.0, MIT): the
+    /// source text, the templated text, and the slices that the placeholder
+    /// templater of sqlfluff gives (param_style colon, user_id 42,
+    /// start_date '2021-10-01').
+    const COLON_SOURCE: &str = "\n            SELECT user_mail, city_id\n            FROM \
+        users_data\n            WHERE userid = :user_id AND date > :start_date\n            ";
+    const COLON_TEMPLATED: &str = "\n            SELECT user_mail, city_id\n            FROM \
+        users_data\n            WHERE userid = 42 AND date > '2021-10-01'\n            ";
+    const COLON_SLICES: [(&str, Range<usize>, Range<usize>); 5] = [
+        ("literal", 0..94, 0..94),
+        ("templated", 94..102, 94..96),
+        ("literal", 102..114, 96..108),
+        ("templated", 114..125, 108..120),
+        ("literal", 125..138, 120..133),
+    ];
+
+    /// The leaves of "sqlfluff parse -f json -m" for that node: the type,
+    /// the text, and the 6 position values. The leaf `42` has the source
+    /// range of `:user_id` (94 to 102), and the leaf `'2021-10-01'` that of
+    /// `:start_date` (114 to 125).
+    const COLON_LEAVES: [(&str, &str, [u64; 6]); 39] = [
+        ("newline", "\n", [1, 1, 0, 2, 1, 1]),
+        ("whitespace", "            ", [2, 1, 1, 2, 13, 13]),
+        ("keyword", "SELECT", [2, 13, 13, 2, 19, 19]),
+        ("indent", "", [2, 19, 19, 2, 19, 19]),
+        ("whitespace", " ", [2, 19, 19, 2, 20, 20]),
+        ("naked_identifier", "user_mail", [2, 20, 20, 2, 29, 29]),
+        ("comma", ",", [2, 29, 29, 2, 30, 30]),
+        ("whitespace", " ", [2, 30, 30, 2, 31, 31]),
+        ("naked_identifier", "city_id", [2, 31, 31, 2, 38, 38]),
+        ("dedent", "", [2, 38, 38, 2, 38, 38]),
+        ("newline", "\n", [2, 38, 38, 3, 1, 39]),
+        ("whitespace", "            ", [3, 1, 39, 3, 13, 51]),
+        ("keyword", "FROM", [3, 13, 51, 3, 17, 55]),
+        ("whitespace", " ", [3, 17, 55, 3, 18, 56]),
+        ("indent", "", [3, 18, 56, 3, 18, 56]),
+        ("naked_identifier", "users_data", [3, 18, 56, 3, 28, 66]),
+        ("dedent", "", [3, 28, 66, 3, 28, 66]),
+        ("newline", "\n", [3, 28, 66, 4, 1, 67]),
+        ("whitespace", "            ", [4, 1, 67, 4, 13, 79]),
+        ("keyword", "WHERE", [4, 13, 79, 4, 18, 84]),
+        ("indent", "", [4, 18, 84, 4, 18, 84]),
+        ("whitespace", " ", [4, 18, 84, 4, 19, 85]),
+        ("naked_identifier", "userid", [4, 19, 85, 4, 25, 91]),
+        ("whitespace", " ", [4, 25, 91, 4, 26, 92]),
+        ("raw_comparison_operator", "=", [4, 26, 92, 4, 27, 93]),
+        ("whitespace", " ", [4, 27, 93, 4, 28, 94]),
+        ("numeric_literal", "42", [4, 28, 94, 4, 36, 102]),
+        ("whitespace", " ", [4, 36, 102, 4, 37, 103]),
+        ("binary_operator", "AND", [4, 37, 103, 4, 40, 106]),
+        ("whitespace", " ", [4, 40, 106, 4, 41, 107]),
+        ("naked_identifier", "date", [4, 41, 107, 4, 45, 111]),
+        ("whitespace", " ", [4, 45, 111, 4, 46, 112]),
+        ("raw_comparison_operator", ">", [4, 46, 112, 4, 47, 113]),
+        ("whitespace", " ", [4, 47, 113, 4, 48, 114]),
+        ("quoted_literal", "'2021-10-01'", [4, 48, 114, 4, 59, 125]),
+        ("dedent", "", [4, 59, 125, 4, 59, 125]),
+        ("newline", "\n", [4, 59, 125, 5, 1, 126]),
+        ("whitespace", "            ", [5, 1, 126, 5, 13, 138]),
+        ("end_of_file", "", [5, 13, 138, 5, 13, 138]),
+    ];
+
+    #[test]
+    fn a_leaf_of_a_templated_slice_has_the_source_range_of_the_slice() {
+        let slices: Vec<(String, Range<usize>, Range<usize>)> = COLON_SLICES
+            .iter()
+            .map(|(ty, o, t)| (ty.to_string(), o.clone(), t.clone()))
+            .collect();
+        let raws: Vec<(String, usize, usize, Option<String>)> = COLON_SLICES
+            .iter()
+            .map(|(ty, o, _)| (ty.to_string(), o.start, 0, None))
+            .collect();
+        let file = templated_file(COLON_SOURCE, COLON_TEMPLATED, &slices, &raws);
+        let (out, exit_code) = output(&file, "ansi", false);
+        assert_eq!(exit_code, 0);
+        let (root, got) = leaves_of(&out);
+        assert_eq!(root, [1, 1, 0, 5, 13, 138]);
+        assert_eq!(got, rows(&COLON_LEAVES));
+        let literal = got.iter().find(|l| l.1 == "'2021-10-01'").unwrap();
+        assert_eq!(literal.2[2..=5], [114, 4, 59, 125]);
+    }
+
+    /// "sqlfluff parse -f json -c -m --templater raw --dialect ansi" (4.4.0)
+    /// for this text: the positions count code points, also after a
+    /// character of 2 or 4 bytes ("é", "😀", "ü").
+    #[test]
+    fn the_positions_count_code_points() {
+        let text = "SELECT '\u{e9}\u{1f600}' AS a,\n  b -- \u{fc}\nFROM t\n";
+        let file = TemplatedFile::from(text.to_string());
+        let (out, exit_code) = output(&file, "ansi", true);
+        assert_eq!(exit_code, 0);
+        let (root, got) = leaves_of(&out);
+        assert_eq!(root, [1, 1, 0, 4, 1, 34]);
+        assert_eq!(
+            got,
+            rows(&[
+                ("keyword", "SELECT", [1, 1, 0, 1, 7, 6]),
+                ("quoted_literal", "'\u{e9}\u{1f600}'", [1, 8, 7, 1, 12, 11]),
+                ("keyword", "AS", [1, 13, 12, 1, 15, 14]),
+                ("naked_identifier", "a", [1, 16, 15, 1, 17, 16]),
+                ("comma", ",", [1, 17, 16, 1, 18, 17]),
+                ("naked_identifier", "b", [2, 3, 20, 2, 4, 21]),
+                ("keyword", "FROM", [3, 1, 27, 3, 5, 31]),
+                ("naked_identifier", "t", [3, 6, 32, 3, 7, 33]),
+            ])
+        );
+    }
+
+    fn range(value: &Value, start: usize) -> Range<usize> {
+        let at = |i: usize| value[i].as_u64().expect("an offset") as usize;
+        at(start)..at(start + 1)
+    }
+
+    /// For the templated file of each case of the record (the 48 cases of
+    /// the S6 case files that run "parse -f json -m", with the placeholder
+    /// and the python templater of sqlfluff, and 3 invented files with the
+    /// jinja templater of sqlfluff): sqll gives the stdout and the exit
+    /// code of "sqlfluff parse -f json -m" and of "sqlfluff parse -f json
+    /// -c -m", byte for byte. sqll runs no templater here: it parses the
+    /// templated file that sqlfluff gives.
+    #[test]
+    fn each_templated_file_gives_the_output_of_sqlfluff() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(RECORD);
+        let record: Value =
+            serde_json::from_str(&std::fs::read_to_string(path).expect("the record")).unwrap();
+        assert_eq!(record["kind"], RECORD_KIND);
+        let cases = record["cases"].as_array().expect("the cases");
+        assert_eq!(cases.len(), CASES + EXTRA_CASES);
+        let text = |value: &Value| value.as_str().expect("a text").to_string();
+        let (mut templated, mut unparsable, mut placeholders) = (0, 0, 0);
+        for case in cases {
+            let node = text(&case["node"]);
+            let slices: Vec<(String, Range<usize>, Range<usize>)> = case["sliced_file"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| (text(&s[0]), range(s, 1), range(s, 3)))
+                .collect();
+            let raws: Vec<(String, usize, usize, Option<String>)> = case["raw_sliced"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| {
+                    let number = |i: usize| r[i].as_u64().expect("a number") as usize;
+                    (
+                        text(&r[0]),
+                        number(1),
+                        number(2),
+                        r[3].as_str().map(str::to_string),
+                    )
+                })
+                .collect();
+            let file = templated_file(
+                &text(&case["source_str"]),
+                &text(&case["templated_str"]),
+                &slices,
+                &raws,
+            );
+            templated += usize::from(slices.iter().any(|s| s.0 == "templated"));
+            let dialect = text(&case["dialect"]);
+            for (run, code_only) in [("meta", false), ("code_only_meta", true)] {
+                let want = &case["runs"][run];
+                let (got, exit_code) = output(&file, &dialect, code_only);
+                let got = String::from_utf8(got).unwrap();
+                assert_eq!(got, text(&want["stdout"]), "{node} ({run})");
+                assert_eq!(u64::from(exit_code), want["exit_code"], "{node} ({run})");
+                unparsable += usize::from(exit_code == 1 && !code_only);
+                // A placeholder segment has its source text.
+                placeholders += usize::from(got.contains("\"placeholder\": \"{"));
+            }
+        }
+        // 46 of the files have a templated slice, 4 have an unparsable
+        // section, and 2 have placeholder segments (a block tag or a
+        // comment of Jinja).
+        assert_eq!((templated, unparsable, placeholders), (46, 4, 2));
     }
 }

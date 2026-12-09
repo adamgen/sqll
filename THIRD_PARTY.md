@@ -155,6 +155,32 @@ writes the output of the case runner and of the trace oracle to
 inputs and outputs of the traced templater and CLI calls
 (`oracle-trace-sqlfluff.json`). No sqlfluff code is copied.
 
+`scripts/s6/positions.py` (track S6; task T9 (sqll `parse -f json -m` gives
+the source position of each leaf, as sqlfluff does) of S6 (templater
+parity: sqll passes 100% of the placeholder and Python format-string
+templater fixtures that do not need a Python runtime)) runs the sqlfluff
+4.4.0 CLI (MIT) of the oracle tools on the dialect fixtures of the
+submodule, in place, and on the cases of `harness/sqll_harness/s6/cases/`
+that run `parse -f json -m`. For these cases, it also imports the installed
+sqlfluff 4.4.0 package (MIT) to read the templated file that the templater
+gives. `results/S6/positions.json` has, for each dialect fixture, its path,
+the sha256 of the file, and the exit code, the sha256, and the size of the
+sqlfluff output. It has no copy of a fixture file.
+`results/S6/positions-templated.json` has, for each case, the node id, the
+SQL text of the case (a derived work of the sqlfluff 4.4.0 tests (MIT)
+`test/core/templaters/placeholder_test.py` and
+`test/core/templaters/python_test.py`), the templated text and the slices
+that sqlfluff gives for it, and the output of the sqlfluff CLI. The two
+records name the sqlfluff version and commit. The check also runs the
+sqlfluff 4.4.0 CLI on the parse inputs of the dialect benchmarks (made at
+run time from the dialect fixtures, in a scratch folder) and on 4 probe
+cases: 3 have the SQL text of a node of the same 2 test files, and 1 is an
+invented text. It writes no record of these runs. The tests of
+`crates/sqll_cli/src/parse/output.rs` have the text, the slices, and the
+sqlfluff output of the node
+`test__templater_param_style[colon_simple_substitution]` of
+`test/core/templaters/placeholder_test.py`. No sqlfluff code is copied.
+
 `scripts/s3/sqlfluffrs_probe.py` (S3 research, task T5) copies the
 submodule into a scratch folder, runs `utils/rustify.py` there, and builds
 the sqlfluffrs crates and the probe there. The generated Rust files stay in

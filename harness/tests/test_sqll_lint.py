@@ -297,10 +297,7 @@ def test_an_output_that_sqll_does_not_give(adapter, tmp_path):
     assert exc.value.item == (
         "output field violations of a fix (sqll fix has no --show-lint-violations)"
     )
-    with pytest.raises(Unsupported) as exc:
-        adapter.parse_file(sql, "ansi", tmp_path / "w", include_meta=True)
-    assert exc.value.item == "output field source positions (sqll parse -m gives none)"
-    assert calls(adapter.log, "fix") == calls(adapter.log, "parse") == []
+    assert calls(adapter.log, "fix") == []
 
 
 def test_the_user_config_of_a_run_as_a_user(adapter, tmp_path):
@@ -422,6 +419,18 @@ def test_parse_file_and_fix_file_run_as_a_user(adapter, tmp_path):
         "-c",
         "--dialect",
         "ansi",
+        str(sql),
+    ]
+    assert parsed.tree == {"file": {}} and parsed.errors == []
+    # With the meta segments: "sqll parse -m" gives the source positions, as
+    # "sqlfluff parse -m" does (S6 T9), thus the adapter runs it.
+    parsed = adapter.parse_file(sql, None, cwd, code_only=True, include_meta=True)
+    assert calls(adapter.log, "parse")[-1] == [
+        "parse",
+        "-f",
+        "json",
+        "-c",
+        "-m",
         str(sql),
     ]
     assert parsed.tree == {"file": {}} and parsed.errors == []
