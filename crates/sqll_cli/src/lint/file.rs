@@ -16,7 +16,9 @@
 //!
 //! The parse is that of `sqll parse` (the raw templater, and the jinja
 //! templater for a text with no Jinja tag); the lint is the fix loop of
-//! sqll_lint. A form that sqll cannot do yet fails closed.
+//! sqll_lint. A form that sqll cannot do yet fails closed. In the default
+//! mode (strict.rs), a selected rule that sqll does not check is no error:
+//! the result of the file names it.
 
 use std::ops::Range;
 use std::time::{Duration, Instant};
@@ -25,13 +27,14 @@ use sqll_config::{
     Config, ConfigError, Env, LoadOptions, Loader, ParseSettings, TemplaterName, Value,
 };
 use sqll_lint::registry::py_repr;
-use sqll_lint::{LintError, LintSettings, Linter, Registry, SourceParser};
+use sqll_lint::{LintError, LintSettings, Linter, NotChecked, Registry, SourceParser};
 use sqll_source::{LineIndex, Templater, TemplaterConfig, TemplaterError};
 use sqll_syntax::{Code, Dialect, ParseOptions, Parsed};
 use sqll_templater::RawTemplater;
 use sqll_tree::{SegmentType, SyntaxTree, Variant};
 
 use crate::parse::steps;
+use crate::strict::{self, Mode};
 use crate::{read_sql, unsupported, Error, Source, SqlText};
 
 /// The kind of a violation (the sqlfluff error class).
@@ -134,6 +137,14 @@ pub struct Linted {
     /// For stdin, the text as read, if universal newlines changed it
     /// ([`SqlText::raw_stdin`]).
     pub raw_stdin: Option<String>,
+    /// The default mode: the codes of the selected rules that sqll did not
+    /// check in this file, sorted (the key `rules_not_checked` of the json
+    /// and yaml records).
+    pub rules_not_checked: Vec<&'static str>,
+    /// The default mode: the stderr lines for the rules that are not
+    /// checked ([`strict::not_checked_lines`]), if this run did not write
+    /// them before.
+    pub notes: Vec<String>,
 }
 
 impl Linted {
@@ -175,17 +186,51 @@ pub struct Run<'e> {
     pub root: Config,
     pub registry: Registry,
     pub fix: bool,
+    pub mode: Mode,
+    /// The default mode: the selection (the count of the selected rules and
+    /// the rules that are not checked) of the last file, and the stderr
+    /// lines that the files of this run gave.
+    last_selection: Option<(usize, Vec<NotChecked>)>,
+    noted: Vec<String>,
 }
 
 impl<'e> Run<'e> {
-    pub fn new(env: &'e Env, options: LoadOptions, root: Config, fix: bool) -> Result<Self, Error> {
+    pub fn new(
+        env: &'e Env,
+        options: LoadOptions,
+        root: Config,
+        fix: bool,
+        mode: Mode,
+    ) -> Result<Self, Error> {
         Ok(Run {
             loader: Loader::new(env),
             options,
             root,
             registry: Registry::new(sqll_rules::rules()).map_err(Error::new)?,
             fix,
+            mode,
+            last_selection: None,
+            noted: Vec::new(),
         })
+    }
+
+    /// The stderr lines for a selection of the default mode: each line one
+    /// time for each run. The config of each file can select other rules.
+    fn notes(&mut self, selected: usize, not_checked: Vec<NotChecked>) -> Vec<String> {
+        let selection = Some((selected, not_checked));
+        if self.last_selection == selection {
+            return Vec::new();
+        }
+        self.last_selection = selection;
+        let (selected, not_checked) = self.last_selection.as_ref().expect("set above");
+        let mut new = Vec::new();
+        for line in strict::not_checked_lines(*selected, not_checked) {
+            if !self.noted.contains(&line) {
+                self.noted.push(line.clone());
+                new.push(line);
+            }
+        }
+        new
     }
 }
 
@@ -471,7 +516,17 @@ fn lint_text(
         TemplaterName::Raw | TemplaterName::Jinja
     ));
     warnings.extend(Registry::selection_warnings(config));
-    let pack = run.registry.select(config).map_err(lint_error)?;
+    let (pack, selected, not_checked) = match run.mode {
+        Mode::Strict => (
+            run.registry.select(config).map_err(lint_error)?,
+            0,
+            Vec::new(),
+        ),
+        Mode::Default => {
+            let s = run.registry.select_lenient(config).map_err(lint_error)?;
+            (s.pack, s.selected, s.not_checked)
+        }
+    };
     let lint_settings = LintSettings::from_config(config).map_err(lint_error)?;
     let linter = Linter {
         pack: &pack,
@@ -608,6 +663,13 @@ fn lint_text(
             .map(|(code, t)| (code.to_string(), t.as_secs_f64())),
     );
     let fixed = linted.fixed;
+    drop(pack);
+    let mut rules_not_checked: Vec<&'static str> = not_checked.iter().map(|n| n.code).collect();
+    rules_not_checked.sort_unstable();
+    let notes = match run.mode {
+        Mode::Strict => Vec::new(),
+        Mode::Default => run.notes(selected, not_checked),
+    };
     Ok(Outcome::Linted(
         Box::new(Linted {
             path: fname.to_string(),
@@ -618,6 +680,8 @@ fn lint_text(
             fixed,
             bom,
             raw_stdin,
+            rules_not_checked,
+            notes,
         }),
         warnings,
     ))

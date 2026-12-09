@@ -38,6 +38,29 @@ impl std::fmt::Debug for RulePack<'_> {
     }
 }
 
+/// A selected rule that the lenient selection does not check
+/// ([`Registry::select_lenient`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NotChecked {
+    pub code: &'static str,
+    /// `None`: sqll does not have the rule. Else why sqll cannot run the
+    /// rule with its config: the message of the [`LintError::Unsupported`]
+    /// of [`Rule::check_config`].
+    pub reason: Option<String>,
+}
+
+/// The lenient selection of the rules of a config
+/// ([`Registry::select_lenient`]).
+#[derive(Debug)]
+pub struct Selection<'r> {
+    /// The selected rules that sqll checks.
+    pub pack: RulePack<'r>,
+    /// The count of the sqlfluff rules that the config selects.
+    pub selected: usize,
+    /// The selected rules that sqll does not check, in code order.
+    pub not_checked: Vec<NotChecked>,
+}
+
 /// The manifest of a sqlfluff rule, by code.
 pub fn sqlfluff_rule(code: &str) -> Option<&'static SqlfluffRule> {
     RULES.iter().find(|r| r.code == code)
@@ -323,6 +346,8 @@ impl Registry {
     /// The sqlfluff `get_rulepack`: the rules that the config selects, with
     /// their config. It fails closed if it selects a rule that sqll does
     /// not have, and fails as sqlfluff for an invalid rule config value.
+    /// This is the selection of the strict mode; the default mode of the
+    /// CLI uses [`Registry::select_lenient`].
     pub fn select(&self, config: &Config) -> Result<RulePack<'_>, LintError> {
         let rules_section = config.section(&["rules"]).cloned().unwrap_or_default();
         validate_options(&rules_section)?;
@@ -345,11 +370,7 @@ impl Registry {
             let rule_config = RuleConfig::new(config, m.name);
             for key in rule.config_keywords() {
                 if rule_config.get(key).is_none() {
-                    return Err(LintError::Invalid(format!(
-                        "Unrecognized config '{key}' for Rule {code}. If this is a new \
-                         option, please add it to `default_config.cfg` or plugin specific \
-                         config."
-                    )));
+                    return Err(unrecognized_config(key, code));
                 }
             }
             rule.check_config(&rule_config)?;
@@ -361,8 +382,76 @@ impl Registry {
         })
     }
 
+    /// The lenient form of [`Registry::select`] (R1 T3;
+    /// docs/decisions/r1-release.md, items 1 and 3): the selected rules
+    /// that sqll has and can run with their config. Each other selected
+    /// rule is in `not_checked`, and is no error. It fails as sqlfluff for
+    /// a config that sqlfluff refuses, also in the section of a rule that
+    /// sqll does not have (in the code order of the selected rules, as the
+    /// sqlfluff `get_rulepack`).
+    pub fn select_lenient(&self, config: &Config) -> Result<Selection<'_>, LintError> {
+        let rules_section = config.section(&["rules"]).cloned().unwrap_or_default();
+        validate_options(&rules_section)?;
+        let map = Registry::reference_map();
+        let codes = Registry::selected_codes(config);
+        let mut rules = Vec::new();
+        let mut not_checked = Vec::new();
+        for &code in &codes {
+            let m = sqlfluff_rule(code).expect("a code of RULES");
+            let section = config.rule_section(m.name);
+            if let Some(section) = section {
+                validate_options(section)?;
+            }
+            let Some(rule) = self.get(code) else {
+                // The keyword check of sqlfluff, with no copy of the config.
+                for key in m.config_keywords {
+                    let in_section = section.is_some_and(|s| s.contains_key(*key));
+                    let in_rules = rules_section
+                        .get(*key)
+                        .is_some_and(|v| !matches!(v, Value::Table(_)));
+                    if !in_section && !in_rules {
+                        return Err(unrecognized_config(key, code));
+                    }
+                }
+                not_checked.push(NotChecked { code, reason: None });
+                continue;
+            };
+            let rule_config = RuleConfig::new(config, m.name);
+            for key in rule.config_keywords() {
+                if rule_config.get(key).is_none() {
+                    return Err(unrecognized_config(key, code));
+                }
+            }
+            match rule.check_config(&rule_config) {
+                Ok(()) => rules.push((rule, rule_config)),
+                Err(LintError::Unsupported(why)) => not_checked.push(NotChecked {
+                    code,
+                    reason: Some(why),
+                }),
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(Selection {
+            pack: RulePack {
+                rules,
+                reference_map: map,
+            },
+            selected: codes.len(),
+            not_checked,
+        })
+    }
+
     /// The rule with this code.
     pub fn get(&self, code: &str) -> Option<&dyn Rule> {
         self.rules().find(|r| r.code() == code)
     }
+}
+
+/// The error of sqlfluff for a rule keyword that the config does not have.
+fn unrecognized_config(key: &str, code: &str) -> LintError {
+    LintError::Invalid(format!(
+        "Unrecognized config '{key}' for Rule {code}. If this is a new \
+         option, please add it to `default_config.cfg` or plugin specific \
+         config."
+    ))
 }

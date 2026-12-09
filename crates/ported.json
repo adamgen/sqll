@@ -575,7 +575,7 @@
   },
   {
    "path": "crates/sqll/tests/cli.rs",
-   "reason": "Tests of the sqll command line on sqlfluff 4.4.0 dialect fixtures (read in place in the submodule). Parts are a port of sqlfluff 4.4.0 code (process_struct of test/conftest.py); the file header names the source (THIRD_PARTY.md, \"Ported code\"). S3b C11: the dialect of the .sqlfluff file of a fixture folder. S3b C13: lint, fix, rules, and dialects against the sqlfluff runs of results/S3b/C13-cli.json, the rules table of each sqlfluff rule, and fix --check on a pseudo terminal."
+   "reason": "Tests of the sqll command line on sqlfluff 4.4.0 dialect fixtures (read in place in the submodule). Parts are a port of sqlfluff 4.4.0 code (process_struct of test/conftest.py); the file header names the source (THIRD_PARTY.md, \"Ported code\"). S3b C11: the dialect of the .sqlfluff file of a fixture folder. S3b C13: lint, fix, rules, and dialects against the sqlfluff runs of results/S3b/C13-cli.json, the rules table of each sqlfluff rule, and fix --check on a pseudo terminal. R1 T2 and T3: each case of results/R1/fail-closed.json and each C13 scenario in the strict mode (the output of main, byte for byte) and in the default mode."
   },
   {
    "path": "crates/sqll/tests/lazy_lexers.rs",
@@ -759,7 +759,7 @@
   },
   {
    "path": "crates/sqll_config/src/parse.rs",
-   "reason": "The settings of \"sqll parse\" (S3b C11): the settings that sqll can do, and fail closed for the others. New sqll code."
+   "reason": "The settings of \"sqll parse\" (S3b C11): the settings that sqll can do, and fail closed for the others. New sqll code. R1 T3: ParseSettings::for_lint does not check core:verbose; the lint command checks it (an error in the strict mode, a warning in the default mode)."
   },
   {
    "path": "crates/sqll_config/tests/defaults.rs",
@@ -791,7 +791,7 @@
   },
   {
    "path": "crates/sqll_lint/src/lib.rs",
-   "reason": "The rule and fix interface (S3b C12): the module list and LintError. New sqll code."
+   "reason": "The rule and fix interface (S3b C12): the module list and LintError. New sqll code. R1 T3: the exports NotChecked and Selection."
   },
   {
    "path": "crates/sqll_lint/src/rule.rs",
@@ -807,7 +807,7 @@
   },
   {
    "path": "crates/sqll_lint/src/registry.rs",
-   "reason": "The rule registry and the rule selection (S3b C12): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/rules/base.py (MIT; THIRD_PARTY.md, \"Ported code\"). S3b C13: selected_codes, selection_warnings (the warnings of get_rulepack), and py_repr."
+   "reason": "The rule registry and the rule selection (S3b C12): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/rules/base.py (MIT; THIRD_PARTY.md, \"Ported code\"). S3b C13: selected_codes, selection_warnings (the warnings of get_rulepack), and py_repr. R1 T3: select_lenient, Selection, and NotChecked, the rule selection of the default mode (new sqll code; docs/decisions/r1-release.md, items 1 and 3)."
   },
   {
    "path": "crates/sqll_lint/src/linter.rs",
@@ -823,7 +823,7 @@
   },
   {
    "path": "crates/sqll_interfaces/tests/rules.rs",
-   "reason": "The interface test of the rule and fix interface (S3b C12)."
+   "reason": "The interface test of the rule and fix interface (S3b C12). R1 T3: the lenient rule selection."
   },
   {
    "path": "crates/sqll_cli/Cargo.toml",
@@ -831,11 +831,11 @@
   },
   {
    "path": "crates/sqll_cli/src/lib.rs",
-   "reason": "The CLI crate (S3b C13): the errors, the exit codes, the dispatch of a command, and the SQL file reader. New sqll code; normpath is a port of CPython v3.13.16 Lib/posixpath.py normpath (PSF-2.0, crates/LICENSE-cpython.txt, THIRD_PARTY.md), moved from crates/sqll/src/main.rs."
+   "reason": "The CLI crate (S3b C13): the errors, the exit codes, the dispatch of a command, and the SQL file reader. New sqll code; normpath is a port of CPython v3.13.16 Lib/posixpath.py normpath (PSF-2.0, crates/LICENSE-cpython.txt, THIRD_PARTY.md), moved from crates/sqll/src/main.rs. R1 T3: the module text gives the 2 modes."
   },
   {
    "path": "crates/sqll_cli/src/args.rs",
-   "reason": "The option reader of lint, fix, rules, and dialects, as click reads options (S3b C13). New sqll code."
+   "reason": "The option reader of lint, fix, rules, and dialects, as click reads options (S3b C13). New sqll code. R1 T3: a verbosity option (not_yet_verbosity) gives a warning in the default mode and stays an error in the strict mode."
   },
   {
    "path": "crates/sqll_cli/src/color.rs",
@@ -843,7 +843,7 @@
   },
   {
    "path": "crates/sqll_cli/src/info.rs",
-   "reason": "The commands rules and dialects (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/cli/commands.py and cli/formatters.py (MIT; THIRD_PARTY.md, \"Ported code\")."
+   "reason": "The commands rules and dialects (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/cli/commands.py and cli/formatters.py (MIT; THIRD_PARTY.md, \"Ported code\"). R1 T3: in the default mode, rules gives the selected rules that sqll has and names each other selected rule on stderr (new sqll code)."
   },
   {
    "path": "crates/sqll_cli/src/pyfmt.rs",
@@ -859,15 +859,15 @@
   },
   {
    "path": "crates/sqll_cli/src/parse/mod.rs",
-   "reason": "The command parse (S3b C13: moved from crates/sqll/src/main.rs). New sqll code."
+   "reason": "The command parse (S3b C13: moved from crates/sqll/src/main.rs). New sqll code. R1 T3: the help text of --strict."
   },
   {
    "path": "crates/sqll_cli/src/lint/mod.rs",
-   "reason": "The commands lint and fix (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/cli/commands.py, cli/outputstream.py, and core/linter (MIT; THIRD_PARTY.md, \"Ported code\")."
+   "reason": "The commands lint and fix (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/cli/commands.py, cli/outputstream.py, and core/linter (MIT; THIRD_PARTY.md, \"Ported code\"). R1 T3: the default mode of lint and fix (the lines on stderr, the notice line of github-annotation-native, and a warning for more than 1 process and for verbose output; new sqll code)."
   },
   {
    "path": "crates/sqll_cli/src/lint/file.rs",
-   "reason": "The lint of one file (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/linter/linter.py, runner.py, linted_file.py, and core/errors.py (MIT; THIRD_PARTY.md, \"Ported code\")."
+   "reason": "The lint of one file (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/linter/linter.py, runner.py, linted_file.py, and core/errors.py (MIT; THIRD_PARTY.md, \"Ported code\"). R1 T3: the lenient rule selection of a file and its lines on stderr (new sqll code)."
   },
   {
    "path": "crates/sqll_cli/src/lint/files.rs",
@@ -875,7 +875,7 @@
   },
   {
    "path": "crates/sqll_cli/src/lint/record.rs",
-   "reason": "The records and the output formats of lint (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/cli/commands.py, cli/formatters.py, core/errors.py, core/rules/fix.py, and core/linter/linted_dir.py (MIT; THIRD_PARTY.md, \"Ported code\")."
+   "reason": "The records and the output formats of lint (S3b C13): a port of parts of sqlfluff 4.4.0 src/sqlfluff/cli/commands.py, cli/formatters.py, core/errors.py, core/rules/fix.py, and core/linter/linted_dir.py (MIT; THIRD_PARTY.md, \"Ported code\"). R1 T3: the key rules_not_checked of a file record and the notice line (new sqll code; no sqlfluff key changes)."
   },
   {
    "path": "crates/sqll_cli/src/lint/yaml.rs",
@@ -931,7 +931,7 @@
   },
   {
    "path": "crates/sqll_cli/src/strict.rs",
-   "reason": "The strict option of R1 T2 (docs/decisions/r1-release.md, item 1): the flag --strict and the environment variable SQLL_STRICT of parse, lint, fix, rules, and dialects. New sqll code."
+   "reason": "The strict option of R1 T2 (docs/decisions/r1-release.md, item 1): the flag --strict and the environment variable SQLL_STRICT of parse, lint, fix, rules, and dialects. New sqll code. R1 T3: the lines of the default mode (not_checked_lines, warning_line, speed_or_verbosity) and the new help text."
   }
  ]
 }
