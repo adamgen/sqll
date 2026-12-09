@@ -168,8 +168,10 @@ impl ParseSettings {
     /// The settings of the parse of a lint or a fix (S3b C13): as
     /// [`ParseSettings::new`] (or [`ParseSettings::for_stdin`] if `stdin`),
     /// but the rule settings (`rules`, `exclude_rules`, the `rules` and
-    /// `layout` sections), `ignore`, and `warnings` are not checked: the
-    /// rule registry and the command read them.
+    /// `layout` sections), `ignore`, `warnings`, and `verbose` are not
+    /// checked: the rule registry and the command read them. The command
+    /// checks `verbose` before each file (an error in the strict mode, a
+    /// warning in the default mode; sqll_cli `lint::setup`).
     pub fn for_lint(
         root: &Config,
         file: &Config,
@@ -204,13 +206,15 @@ impl ParseSettings {
                 root.templater()
             )
         });
-        if let Some(v) = root.core("verbose") {
-            if !v.py_eq(&Value::Int(0)) {
-                return Err(unsupported(
-                    "core:verbose",
-                    v,
-                    "sqll parse writes no log (verbose 0 only)",
-                ));
+        if !lint {
+            if let Some(v) = root.core("verbose") {
+                if !v.py_eq(&Value::Int(0)) {
+                    return Err(unsupported(
+                        "core:verbose",
+                        v,
+                        "sqll parse writes no log (verbose 0 only)",
+                    ));
+                }
             }
         }
         if let Some(v) = root.core("recursion_limit") {

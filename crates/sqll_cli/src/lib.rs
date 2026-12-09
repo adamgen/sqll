@@ -12,14 +12,17 @@
 //! - `rules` and `dialects` ([`info`]).
 //!
 //! Exit codes: 0, no error; 1, a violation (lint, fix) or a lex or parse
-//! error (parse); 2, a usage, input, config, or output error. A rule, a
-//! setting, an option, or an input that sqll does not support yet gives
+//! error (parse); 2, a usage, input, config, or output error. A setting,
+//! an option, or an input that sqll does not support yet gives
 //! "unsupported: <item>" and exit code 2 (fail closed), never a silent
 //! skip.
 //!
-//! The strict option ([`strict`]): `--strict` or `SQLL_STRICT=1` on each
-//! command of this crate. In this version, the default mode is also fail
-//! closed, so the output is the same in the two modes.
+//! The two modes ([`strict`]): `--strict` or `SQLL_STRICT=1` on each
+//! command of this crate gives the strict mode, in which each such point
+//! fails closed. In the default mode, `lint`, `fix`, and `rules` do not
+//! check a selected rule that sqll does not have or cannot run with its
+//! config (they name it on stderr and in the json and yaml records), and a
+//! setting that changes only the speed or the verbosity gives a warning.
 
 pub mod args;
 pub mod color;

@@ -156,20 +156,25 @@ and `dialects`. In 120 (74 lint, 39 fix, 4 rules, 3 dialects), sqll gives
 the stdout, the stderr, the exit code (0, 1, 2), and the changed files of
 sqlfluff. 22 fail closed (16 lint, 4 fix, 2 rules; `unsupported`, exit
 code 2; sqlfluff runs them). 2 are usage errors (lint; exit code 2 for
-both, the texts differ). The time values of a json or yaml record
+both, the texts differ). These numbers are those of the strict mode
+("Strict mode" below), which each run of the harness uses. In the default
+mode, 8 of the 22 do not fail closed ("Default mode" below). The time values of a json or yaml record
 are those of sqll. PATHS are files, folders, or `-` (stdin); no path is the
 working folder. The config is that of `sqll parse` (C11), with the rule
 settings, `ignore`, and `warnings`.
 
 Options: `-d`, `-t`, `-r/--rules`, `-e/--exclude-rules`, `--config`,
 `--ignore-local-config`, `--encoding`, `-i/--ignore`, `--disable-noqa`,
-`--disable-noqa-except`, `-n/--nocolor`, `--color`, `-q`, `-p` (1 only),
+`--disable-noqa-except`, `-n/--nocolor`, `--color`, `-q`, `-p` (1 only
+in the strict mode),
 `--disable-progress-bar` (no effect), `--warn-unused-ignores`,
 `--disregard-sqlfluffignores`, `--strict` (a sqll option; "Strict mode"
 below); lint: `-f`, `--write-output`, `--annotation-level`, `--nofail`;
 fix: `-f/--force`, `--check`, `-x/--fixed-suffix`.
 
-Fail closed (`unsupported`, exit code 2), never a silent skip:
+Fail closed (`unsupported`, exit code 2), never a silent skip. This is the
+strict mode; the default mode changes the first point, `-v`, more than one
+process, and `verbose` ("Default mode" below):
 
 - a rule that the config selects and sqll does not have, also in `sqll
   rules`: the default `rules = all` selects the 79 rules of sqlfluff, so
@@ -234,13 +239,17 @@ version). Design record: `docs/decisions/r1-release.md`, item 1.
   and `Error: SQLL_STRICT must be 1 or 0, not '<value>'.` (also with
   `--strict`). `dialects` has no fail-closed point: the option has no
   effect there.
-- Now the default mode is also fail closed: each command gives the same
-  stdout, stderr, exit code, and changed files in the two modes (tests
-  `the_strict_option_does_not_change_a_c13_scenario`,
-  `the_strict_option_does_not_change_a_fail_closed_point`, and
+- The strict mode gives the output of main before the default mode
+  became lenient (main `c652430`), byte for byte: the record
+  `results/R1/fail-closed.json` has the output of that binary for each
+  case of the list of the fail-closed points and for each C13 scenario
+  that is not the sqlfluff result (tests
+  `the_strict_mode_of_a_c13_scenario_is_the_output_of_main`,
+  `each_case_of_the_fail_closed_list_gives_its_record_in_each_mode`,
+  `the_strict_mode_keeps_each_fail_closed_point_of_the_start_data`, and
   `the_strict_variable_has_only_the_values_1_and_0` of
-  `crates/sqll/tests/cli.rs`). The lenient default mode (R1 T3 and T4) will
-  skip a rule or a file with a message.
+  `crates/sqll/tests/cli.rs`). Only the help text of `--strict` and `-p`
+  changed; a usage error prints the help of its command.
 - The harness sets `SQLL_STRICT=1` in one place: `isolated_env` of
   `sqll_harness/adapters/base.py` (`STRICT_ENV`). Each run of sqll by the
   harness gets its environment from it: the adapter (the S1 suites), the
@@ -253,6 +262,51 @@ version). Design record: `docs/decisions/r1-release.md`, item 1.
   sqlfluff and sqruff do not read the variable. The speed scripts give the
   container no strict option: a base binary from before the option gets the
   same environment, and ignores the variable.
+
+## Default mode
+
+R1 T3 (goal of the task: in the default mode, the default config `rules =
+all` lints with the rules that sqll has and names each other selected
+rule; the strict mode does not change) of R1 (goal in "Strict mode"
+above). Design record: `docs/decisions/r1-release.md`, items 1, 3, and 4,
+and its section "The fail-closed points and the 2 modes", which lists each
+fail-closed point with its behavior in each mode. The default mode is the
+mode of a user. No run of the harness uses it.
+
+- Rule selection (`lint`, `fix`, and `rules`): sqll uses each selected
+  rule that it has. It does not check a selected rule that it does not
+  have, or a rule that it cannot run with its config (for example
+  `ignore_words_regex`), and it names each such rule: one line on stderr
+  for each run (`sqll: not checked: 76 of 79 selected rules (sqll does not
+  have them yet): AL01, ... Use --strict to stop instead.`; `sqll: not
+  checked: CP01 (<why>).`), the sorted key `rules_not_checked` of each file
+  record of the json and yaml formats (only if it is not empty; the last
+  key; no sqlfluff key changes), and the last line `::notice title=sqll
+  rules not checked::<codes>` of github-annotation-native. The exit code
+  is that of the rules that ran (0 or 1). A rule code, a selector, or a
+  setting value that sqlfluff itself refuses keeps the sqlfluff behavior.
+- A setting that changes only speed or verbosity gives one line `sqll:
+  warning: <item>. <why>. Use --strict to stop instead.` on stderr, and
+  sqll continues: more than one process for more than one file
+  (`core:processes`, `-p`), `-v`/`--verbose`, and `core:verbose` of `lint`
+  and `fix`.
+- Each other fail-closed point stays an error with exit code 2 in the 2
+  modes. The per-file points (a Jinja tag, a `noqa` comment, an in-file
+  config line, a templater that sqll does not have) become skips of the
+  file in R1 T4 (goal of the task: in the default mode, each file with a
+  skip reason is skipped with its message on stderr and its record in the
+  machine-readable fields, each other file is linted, and the exit code
+  follows item 4 of the design record; the strict mode does not change; the
+  goal of its stone is that of R1).
+- Tests: `harness/tests/test_r1_fail_closed.py` (the list against the
+  code: a new `unsupported` point that the list does not have fails the
+  test; the lines and the keys), `crates/sqll/tests/cli.rs` (each case of
+  `results/R1/fail-closed.json` in the 2 modes;
+  `each_c13_scenario_in_the_default_mode_is_the_strict_mode_or_its_record`),
+  and `crates/sqll_interfaces/tests/rules.rs`
+  (`the_lenient_selection_names_each_rule_that_is_not_checked`).
+- Speed: `scripts/release/mode_speed.py` compares the 2 modes on the lint
+  and fix benchmark inputs (`results/R1/t3-mode-speed.json`).
 
 ## Adapter
 

@@ -31,6 +31,8 @@ this table.
 | S7 | CLI and config parity: the sqlfluff CLI, config, and Python rule tests as black-box cases; sqll passes 100% of the converted cases; cases that need the Jinja templater move to the Jinja templater stone |
 | S9 | External corpus: large, complex SQL files from public sources, with their source and license; the report shows parse success and speed for each file, for each tool |
 | S11 | Jinja templater: the last stone; decision of the human owner (2026-11-07): do not write a Jinja engine in sqll; decide with data how sqll supports Jinja; sqll passes 100% of the Jinja cases that the decision keeps, and the code generation stone supports Jinja if kept; each other Jinja case is in a known-failure list with its reason |
+| T3 | The task of R1 for the lenient rule selection; goal of the task: in the default mode, the default config `rules = all` lints with the rules that sqll has and names each other selected rule; the strict mode does not change; goal of its stone: the goal of R1 at the top of this record |
+| T4 | The task of R1 for the per-file skips; goal of the task: in the default mode, each file with a skip reason of item 2 is skipped with its message on stderr and its record in the machine-readable fields, each other file is linted, and the exit code follows item 4; the strict mode does not change; goal of its stone: the goal of R1 at the top of this record |
 | T12 | The task of R1 for the CI smoke tests on the built release binaries; goal of the task: each binary of a release and of a dry run passes the smoke tests on its own platform, and a failed test stops the release; goal of its stone: the goal of R1 at the top of this record |
 | G1 | Lint parity with sqlfluff: sqll does all that the pinned sqlfluff version does (dialects, rules, fixes, configuration, templaters), except Python plugins and features that need a Python runtime. Only the human owner approves each version change (the standing delegation keeps it). Parity is the percentage of sqlfluff test cases that sqll passes through a binary. The same harness runs sqlfluff, sqruff, and sqll |
 | G3 | Speed: each command, start time included, is as fast as reasonably possible and has a benchmark that measures sqlfluff, sqruff, and sqll on the same input. sqll is faster than sqlfluff on each benchmark, not slower than sqruff on any benchmark, and faster than sqruff on the total of all benchmarks. A change that makes a benchmark slower gives the reason. Correctness is more important than speed: do not make a result wrong to make it fast |
@@ -172,6 +174,33 @@ Choice (2026-11-30, standing delegation):
 - none format: stderr only.
 - The strict mode writes none of these.
 
+Detail of T3 (goal of the task: in the default mode, the default config
+`rules = all` lints with the rules that sqll has and names each other
+selected rule; the strict mode does not change; goal of its stone: the
+goal of R1 at the top of this record), 2026-12-02: the text of the binary
+for the rules. It does not change the choice above.
+
+- A rule that sqll has but cannot run with its config: the reason is the
+  fail-closed message of the strict mode. Real output:
+  `sqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does
+  not have the Python regex module (S5)).`
+- "Once for each run": sqll writes each different line one time. With
+  nested config files that select other rules, a run has one line for
+  each different selection, before the output of the first file that has
+  it.
+- `rules_not_checked` is the last key of a file record. It has the rules
+  of the 2 kinds (not in sqll; not run with the config). The `::notice`
+  line of github-annotation-native is the last line and has the codes of
+  all files.
+- A setting that changes only speed or verbosity (item 1): `sqll: warning:
+  <item>. <why>. Use --strict to stop instead.` Real output: `sqll:
+  warning: 2 processes. sqll lints one file at a time (processes 1). Use
+  --strict to stop instead.`
+- A rule code, a selector, or a rule setting value that sqlfluff itself
+  refuses keeps the sqlfluff behavior in the 2 modes (a warning for an
+  unknown rule reference; `User Error: Invalid option ...` and exit code 2
+  for a bad value). Such a rule is not in `rules_not_checked`.
+
 Other options: a violation with a new code (for example `SQLL01`) for a
 skip (rejected: it changes the violation counts and the exit code, and
 sqlfluff has no such code); one top-level record (rejected: the json form
@@ -298,3 +327,88 @@ Choice (2026-11-30, standing delegation):
 Other options: the notes from the pull request titles (rejected: the
 titles are long and have the names of tasks, not the changes for a user);
 date versions (rejected: Cargo needs semantic versions).
+
+## The fail-closed points and the 2 modes
+
+The list of item 1, made in T3 (the lenient rule selection; goal in
+"Names") from main `c652430`. A fail-closed point is a place where sqll
+stops with `unsupported: ...` and exit code 2. The scope is the CLI code
+(`crates/sqll_cli/src`, `crates/sqll/src`), `crates/sqll_lint/src`, and
+the rules (`crates/sqll_rules/src`). The source of the list is
+`scripts/release/fail_closed.py` (the points, their code sites, and their
+cases); `python3 scripts/release/fail_closed.py table` prints the table.
+The record `results/R1/fail-closed.json` has the result of each case in
+the 2 modes.
+
+- Strict mode: each point is an error with exit code 2. The result of
+  each case is the output of the binary of main `c652430`, byte for byte.
+  A usage error has the help of its command; T3 changes the help text of
+  `--strict` and `-p`, thus the help is a marker (`<the help of sqll
+  lint>`) in a result.
+- Default mode: 5 points change. Each other point stays the same error
+  (the column "Default mode"). The per-file points change in T4 (the
+  per-file skips of item 2; goal in "Names").
+
+A code site is `<file>:<function>` with no `crates/` prefix. "Cases" is
+the number of cases of the record; a point with 0 cases gives its reason.
+
+| Point | What | Code sites | Strict mode | Default mode | Cases |
+|---|---|---|---|---|---|
+| `rule-not-in-sqll` | A selected rule that sqll does not have | `sqll_lint/src/registry.rs:select`, `sqll_cli/src/info.rs:rules_command` | Error, exit code 2 | The rule is not checked and is named; sqll continues. Item 3 of the design record gives the text of the lines. | 20 |
+| `rule-config` | A rule that sqll has, with a config that sqll cannot use (`ignore_words_regex`; a list or a section as the value of a rule setting) | `sqll_lint/src/registry.rs:select_lenient`, `sqll_lint/src/config.rs:get_str`, `sqll_rules/src/capitalisation.rs:settings` | Error, exit code 2 | The rule is not checked and is named; sqll continues. | 5 |
+| `processes` | More than 1 process (`core:processes`, `-p`, `--processes`): only speed | `sqll_cli/src/strict.rs:speed_or_verbosity` | Error, exit code 2 | A warning on stderr; sqll continues. One file or processes 1: no point, as on main. | 4 |
+| `verbose-option` | The options `-v` and `--verbose` of lint and fix: only verbosity | `sqll_cli/src/lint/mod.rs:common_opts`, `sqll_cli/src/args.rs:not_supported` | Error, exit code 2 | A warning on stderr; sqll continues. With one more option that sqll does not have (for example `--bench`), that option is the error in the default mode. | 3 |
+| `verbose-setting` | `core:verbose` for lint and fix: only verbosity | `sqll_cli/src/strict.rs:speed_or_verbosity` | Error, exit code 2 | A warning on stderr; sqll continues. `sqll parse` with `core:verbose`: the point `config-setting`. | 3 |
+| `option` | An option of sqlfluff that sqll does not have yet (`--bench`, `--logger`, `--library-path`, `--stdin-filename`, `--persist-timing`, `--recursion-limit`, `--version`, `--show-lint-violations`) | `sqll_cli/src/args.rs:not_supported`, `sqll_cli/src/lint/mod.rs:common_opts`, `sqll_cli/src/lint/mod.rs:FIX_OPTS`, `sqll_cli/src/info.rs:OPTS` | Error, exit code 2 | The same error, exit code 2. | 10 |
+| `format` | The lint formats `sarif` and `gitlab` | `sqll_cli/src/lint/mod.rs:lint_command` | Error, exit code 2 | The same error, exit code 2. | 2 |
+| `processes-not-int` | `core:processes` that is not an int | `sqll_cli/src/lint/mod.rs:check_processes` | Error, exit code 2 | The same error, exit code 2. | 1 |
+| `config-setting` | A setting or a config value that sqll_config does not read (for example `encoding`, `recursion_limit`, `library_path`, a TOML date, a working folder that is not UTF-8; `core:verbose` for `sqll parse`) | `sqll_cli/src/info.rs:config_error`, `sqll_cli/src/lint/file.rs:config_error`, `sqll_cli/src/lint/mod.rs:setup`, `sqll_cli/src/parse/config.rs:config_error`, `sqll_lint/src/lib.rs:from` | Error, exit code 2 | The same error, exit code 2. The points of sqll_config have their tests in that crate. They do not read the mode. | 11 |
+| `templater` | The templaters placeholder and python | `sqll_cli/src/parse/config.rs:check_templater` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `templater`). | 4 |
+| `jinja` | The templater jinja for a file with a Jinja tag or an empty file | `sqll_cli/src/lint/file.rs:parse`, `sqll_lint/src/linter.rs:parse` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `jinja`; an empty file is linted). | 5 |
+| `noqa` | A `noqa` comment | `sqll_lint/src/linter.rs:check_noqa`, `sqll_cli/src/lint/file.rs:lint_error` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `noqa`). | 3 |
+| `inline-config` | An in-file config line (`-- sqlfluff:`) | `sqll_cli/src/lint/file.rs:lint_text` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `inline-config`). | 2 |
+| `char-limit` | `large_file_skip_char_limit` (the old name of the byte limit) | `sqll_cli/src/lint/file.rs:lint_text` | Error, exit code 2 | The same error, exit code 2. | 1 |
+| `parse-error-no-position` | A parse error with no position (for example a bracket that does not close) | `sqll_cli/src/lint/file.rs:lint_text` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`). | 1 |
+| `fix-even-unparsable` | `core:fix_even_unparsable` | `sqll_lint/src/config.rs:from_config` | Error, exit code 2 | The same error, exit code 2. | 2 |
+| `runaway-limit` | `core:runaway_limit` that is not an int | `sqll_lint/src/config.rs:from_config` | Error, exit code 2 | The same error, exit code 2. | 0. The config load of sqll_config refuses the value first (a config error of sqlfluff, exit code 2 in the 2 modes); the case `lint, runaway_limit` of the class none shows it. |
+| `ignore-files` | `.sqlfluffignore` files and `ignore_paths` | `sqll_cli/src/lint/files.rs:ignore_error` | Error, exit code 2 | The same error, exit code 2. | 3 |
+| `path-not-utf8` | A file name, an argument, or a working folder that is not UTF-8 | `sqll_cli/src/lint/files.rs:walk`, `sqll_cli/src/lint/mod.rs:expand_paths`, `sqll/src/main.rs:utf8_args` | Error, exit code 2 | The same error, exit code 2. For the working folder, sqll_config gives the error first (the point `config-setting`). | 3 |
+| `encoding-of-file` | A file that is not UTF-8 | `sqll_cli/src/lib.rs:read_sql` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`). | 2 |
+| `file-4-gib` | A file of 4 GiB or more | `sqll_cli/src/lint/file.rs:new` | Error, exit code 2 | The same error, exit code 2. | 0. A case needs a file of 4 GiB. The point does not read the mode (the test of the mode sites). |
+| `output-line-length` | `core:output_line_length` of `sqll rules` that is not an int above 25 | `sqll_cli/src/info.rs:output_line_length` | Error, exit code 2 | The same error, exit code 2. | 1 |
+| `parse-format` | The format `yaml` of `sqll parse` | `sqll_cli/src/parse/mod.rs:parse_args` | Error, exit code 2 | The same error, exit code 2. | 1 |
+| `parse-folder` | A folder as the path of `sqll parse` | `sqll_cli/src/parse/config.rs:load` | Error, exit code 2 | The same error, exit code 2. | 1 |
+| `rule-fix-of-node` | A CP01 fix of a node with children (sqlfluff stops the rule with an exception) | `sqll_rules/src/capitalisation.rs:eval`, `sqll_cli/src/lint/file.rs:lint_error` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`). | 0. No SQL text of a dialect that reaches it is known. The point does not read the mode (the test of the mode sites). |
+| `sqlfluff-refuses` | A value of a rule setting that sqlfluff itself refuses, with the default rules (a user error of sqlfluff, not a point of sqll) | none | Error, exit code 2 | The user error of sqlfluff, exit code 2. Default mode: the error of sqlfluff (`User Error: Invalid option ...`, exit code 2). The rule is not put in `rules_not_checked`. | 1 |
+
+Sites that are not a point:
+
+- `sqll_lint/src/lib.rs:LintError`: The variant `Unsupported` of the error type.
+- `sqll_lint/src/lib.rs:fmt`: The text of the error (`unsupported: ...`).
+
+The places that read the mode (only these can change the behavior):
+
+- `sqll_cli/src/args.rs:read_with`: A verbosity option: a warning in the default mode.
+- `sqll_cli/src/info.rs:rules_command`: The rule selection of `sqll rules`.
+- `sqll_cli/src/lint/file.rs:lint_text`: The rule selection of a file, and the lines on stderr.
+- `sqll_cli/src/strict.rs:speed_or_verbosity`: A speed or verbosity setting: an error or a warning.
+- `sqll_cli/src/strict.rs:mode_of`: The mode from `--strict` and `SQLL_STRICT`.
+
+The points of `sqll_config` (settings and values that it does not read)
+pass through the sites of the point `config-setting`. They do not read the
+mode, and their tests are in that crate.
+
+Tests:
+
+- `harness/tests/test_r1_fail_closed.py`: the scan of the code finds each
+  site (`unsupported(`, `Unsupported`, `not_yet(`, `not_yet_verbosity(`).
+  The test fails if the code has a site that the list does not have, if
+  the count of a site changes, or if a new place reads the mode. It also
+  checks the lines and the keys of item 3 in the record.
+- `crates/sqll/tests/cli.rs`,
+  `each_case_of_the_fail_closed_list_gives_its_record_in_each_mode`: the
+  sqll binary gives the recorded result of each case with `--strict`,
+  with `SQLL_STRICT=1`, and in the default mode.
+  `the_strict_mode_of_a_c13_scenario_is_the_output_of_main` and
+  `each_c13_scenario_in_the_default_mode_is_the_strict_mode_or_its_record`
+  do the same for the 144 scenarios of `results/S3b/C13-cli.json`.

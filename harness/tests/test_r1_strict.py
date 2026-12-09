@@ -357,6 +357,7 @@ SCRIPT_GLOBS = (
     "scripts/s6/*.py",
     "scripts/s7-tests/*.py",
     "scripts/s7-tests/trace/*.py",
+    "scripts/release/*.py",
 )
 
 # The environment of a call that can run sqll. Each comes from isolated_env:
@@ -456,6 +457,18 @@ SITES = {
         "the unit-node lister in the sqlfluff venv",
     ),
     ("scripts/s6/record.py", "main"): (None, "the S7 oracle (scripts/s7-tests)"),
+    # R1 T3: the mode is the subject of these scripts. They run sqll with
+    # `--strict`, with `SQLL_STRICT=1`, and with no option (the default
+    # mode), and they are not runners of the harness: they give no parity
+    # result.
+    ("scripts/release/fail_closed.py", "help_texts"): (
+        "{'PATH': os.environ['PATH']}",
+        "sqll <command> --help (the help has no mode)",
+    ),
+    ("scripts/release/fail_closed.py", "run_case"): (
+        "env",
+        "sqll in each mode (the cases of the fail-closed list)",
+    ),
 }
 
 

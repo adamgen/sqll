@@ -25,9 +25,9 @@ use sqll_interfaces::root;
 use sqll_lint::fix::{check_anchors, result_edits};
 use sqll_lint::{
     apply_edits, CrawlBehaviour, Edit, Fix, FixRefusal, LintError, LintPhase, LintResult,
-    LintSettings, LintedFile, Linter, Memory, Registry, Rule, RuleConfig, RuleContext, RulePack,
-    SourceEdit, SourceParser, SqlfluffRule, TemplaterParser, Valid, Validation, Violation,
-    CONFIG_VALIDATION, RULES,
+    LintSettings, LintedFile, Linter, Memory, NotChecked, Registry, Rule, RuleConfig, RuleContext,
+    RulePack, Selection, SourceEdit, SourceParser, SqlfluffRule, TemplaterParser, Valid,
+    Validation, Violation, CONFIG_VALIDATION, RULES,
 };
 use sqll_source::{
     LinePos, RawFileSlice, Slice, SourceMap, TemplatedFile, TemplatedFileSlice, Templater,
@@ -90,6 +90,16 @@ fn signatures(
 
     let _: fn(Vec<Box<dyn Rule>>) -> Result<Registry, String> = Registry::new;
     let _: Result<RulePack<'_>, LintError> = registry.select(config);
+    // R1 T3: the selection of the default mode.
+    let _: Result<Selection<'_>, LintError> = registry.select_lenient(config);
+    if let Ok(s) = registry.select_lenient(config) {
+        let _: (RulePack<'_>, usize, Vec<NotChecked>) = (s.pack, s.selected, s.not_checked);
+    }
+    let n = NotChecked {
+        code: "CP01",
+        reason: None,
+    };
+    let _: (&'static str, Option<String>) = (n.code, n.reason);
     // S3b C13: the warnings of get_rulepack.
     let _: fn(&Config) -> Vec<String> = Registry::selection_warnings;
     let _: fn(&str) -> String = sqll_lint::registry::py_repr;
@@ -481,6 +491,108 @@ fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
     assert_eq!(
         LintSettings::from_config(&config(&[])).unwrap(),
         LintSettings::default()
+    );
+}
+
+/// R1 T3 (docs/decisions/r1-release.md, items 1 and 3): the selection of
+/// the default mode. It gives the rules that sqll has and can run, and
+/// names each other selected rule. A config that sqlfluff refuses stays
+/// an error.
+#[test]
+fn the_lenient_selection_names_each_rule_that_is_not_checked() {
+    let registry = Registry::new(sqll_rules::rules()).expect("the rules");
+    let s = Value::str;
+    let codes = |sel: &Selection<'_>| -> Vec<&str> {
+        sel.pack.rules.iter().map(|(r, _)| r.code()).collect()
+    };
+    // The default (rules = all): the 3 rules of sqll; each other rule of
+    // sqlfluff is not checked, in the code order, with no reason.
+    let sel = registry.select_lenient(&config(&[])).unwrap();
+    assert_eq!(codes(&sel), ["CP01", "CP03", "CP04"]);
+    assert_eq!(sel.selected, RULES.len());
+    assert_eq!(sel.selected, 79);
+    assert_eq!(sel.not_checked.len(), 76);
+    let want: Vec<&str> = RULES
+        .iter()
+        .map(|r| r.code)
+        .filter(|c| !["CP01", "CP03", "CP04"].contains(c))
+        .collect();
+    let got: Vec<&str> = sel.not_checked.iter().map(|n| n.code).collect();
+    assert_eq!(got, want);
+    assert!(sel.not_checked.iter().all(|n| n.reason.is_none()));
+    // A selection that the strict form gives: the same rules, and no rule
+    // is not checked.
+    for rules in ["CP01", "L040,L010", "CP0[134]", "XX99"] {
+        let c = config(&[("rules", s(rules))]);
+        let sel = registry.select_lenient(&c).unwrap();
+        let strict = registry.select(&c).unwrap();
+        let strict_codes: Vec<&str> = strict.rules.iter().map(|(r, _)| r.code()).collect();
+        assert_eq!(codes(&sel), strict_codes, "{rules}");
+        assert_eq!(sel.selected, strict_codes.len(), "{rules}");
+        assert!(sel.not_checked.is_empty(), "{rules}");
+    }
+    // A group with rules that sqll does not have.
+    let sel = registry
+        .select_lenient(&config(&[("rules", s("capitalisation"))]))
+        .unwrap();
+    assert_eq!(codes(&sel), ["CP01", "CP03", "CP04"]);
+    assert_eq!(sel.selected, 5);
+    let no_reason = |code| NotChecked { code, reason: None };
+    assert_eq!(sel.not_checked, [no_reason("CP02"), no_reason("CP05")]);
+    // A rule that sqll has and cannot run with its config: not checked,
+    // with the fail-closed message of the strict form as the reason.
+    let overrides = table(&[("rules", s("CP01,CP03")), ("dialect", s("ansi"))]);
+    let rule_config = |key: &str, value: Value| {
+        let configs = table(&[(
+            "rules",
+            Value::Table(table(&[(
+                "capitalisation.keywords",
+                Value::Table(table(&[(key, value)])),
+            )])),
+        )]);
+        Config::new(configs, &overrides).unwrap()
+    };
+    let c = rule_config("ignore_words_regex", s("^S"));
+    let Err(LintError::Unsupported(strict)) = registry.select(&c).map(|_| ()) else {
+        panic!("the strict form must fail closed");
+    };
+    assert_eq!(
+        strict,
+        "setting ignore_words_regex = '^S': sqll does not have the Python regex module (S5)"
+    );
+    let sel = registry.select_lenient(&c).unwrap();
+    assert_eq!(codes(&sel), ["CP03"]);
+    assert_eq!(sel.selected, 2);
+    assert_eq!(
+        sel.not_checked,
+        [NotChecked {
+            code: "CP01",
+            reason: Some(strict)
+        }]
+    );
+    // A config value that sqlfluff refuses is an error, also for a rule
+    // that sqll does not have.
+    let c = rule_config("capitalisation_policy", s("title"));
+    assert!(matches!(
+        registry.select_lenient(&c),
+        Err(LintError::Invalid(_))
+    ));
+    assert_eq!(registry.select_lenient(&c).err(), registry.select(&c).err());
+    let configs = table(&[(
+        "rules",
+        Value::Table(table(&[(
+            "layout.long_lines",
+            Value::Table(table(&[("ignore_comment_lines", s("maybe"))])),
+        )])),
+    )]);
+    let c = Config::new(configs, &table(&[("dialect", s("ansi"))])).unwrap();
+    assert_eq!(
+        registry.select_lenient(&c).err(),
+        Some(LintError::Invalid(
+            "Invalid option 'maybe' for ignore_comment_lines configuration. Must be one of \
+             [True, False]"
+                .into()
+        ))
     );
 }
 

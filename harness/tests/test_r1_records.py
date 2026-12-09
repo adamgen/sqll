@@ -188,3 +188,30 @@ def test_item_6_builds_each_macos_binary_on_its_own_cpu():
     ]
     assert "Intel x86_64" in row[1] and "cross" not in row[1]
     assert "Rosetta 2" in row[2]
+
+
+def test_the_status_file_has_the_pull_request_and_the_data_of_t2_and_t3():
+    assert "PRNUM" not in STATUS
+    table = {r[0]: r for r in rows(section(STATUS, "Tasks"))[1:]}
+    assert table["T2"][3].startswith("Done (PR #125, merged")
+    assert re.match(r"(In review|Done) \(PR #\d+", table["T3"][3]), table["T3"][3]
+    t2 = words(section(STATUS, "T2 data"))
+    for part in (
+        "main `dc360b7`",
+        "`21 passed in 7.49s`",
+        "`test result: ok. 29 passed; 0 failed; 0 ignored`",
+        "| `dialects` | 2306 | 2306 (exact 2306, no unparsable 2306) | 0 |",
+        "| `rules` | 2527 | 38 | 2489 |",
+        "`known_failures/sqll.txt` has no change.",
+        "`sqll: 0 of 26 nodes passed, 26 failed, 0 error`",
+        "16 `ok`, 55 `unparsable`, 19 `unsupported`",
+    ):
+        assert part in t2, part
+    t3 = words(section(STATUS, "T3 data"))
+    for part in (
+        "`results/R1/fail-closed.json`",
+        "76 of 79",
+        "`rules_not_checked`",
+        "`results/R1/t3-mode-speed.json`",
+    ):
+        assert part in t3, part
