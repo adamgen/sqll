@@ -23,16 +23,16 @@
  },
  "counts": {
   "in_scope": 643,
-  "converted": 123,
+  "converted": 125,
   "excluded": 237,
-  "not_yet_converted": 283,
+  "not_yet_converted": 281,
   "needs_jinja": 16,
   "groups": {
    "cli": {
     "in_scope": 295,
-    "converted": 10,
+    "converted": 12,
     "excluded": 2,
-    "not_yet_converted": 283
+    "not_yet_converted": 281
    },
    "rules": {
     "in_scope": 208,
@@ -62,27 +62,27 @@
  },
  "parity": {
   "sqlfluff": {
-   "nodes": 107,
-   "passed": 107,
+   "nodes": 109,
+   "passed": 109,
    "failed": 0,
    "error": 0,
    "percent_of_converted": 100.0,
-   "percent_of_in_scope": 16.64
+   "percent_of_in_scope": 16.95
   },
   "sqlfluff-rs": {
-   "nodes": 107,
-   "passed": 106,
+   "nodes": 109,
+   "passed": 108,
    "failed": 1,
    "error": 0,
-   "percent_of_converted": 99.07,
-   "percent_of_in_scope": 16.49
+   "percent_of_converted": 99.08,
+   "percent_of_in_scope": 16.8
   },
   "sqruff": {
-   "nodes": 107,
+   "nodes": 109,
    "passed": 8,
-   "failed": 99,
+   "failed": 101,
    "error": 0,
-   "percent_of_converted": 7.48,
+   "percent_of_converted": 7.34,
    "percent_of_in_scope": 1.24
   }
  },
@@ -309,6 +309,33 @@
    }
   },
   {
+   "id": "test/cli/commands_test.py::test__cli__command_lint_parse[command20]",
+   "group": "cli",
+   "case_file": "cli/commands_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "processes",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
    "id": "test/cli/commands_test.py::test__cli__command_version",
    "group": "cli",
    "case_file": "cli/commands_test.yml",
@@ -335,6 +362,33 @@
        "name": "version_verbose",
        "status": "fail",
        "reason": "unsupported: sqlfluff CLI command 'version' (the case has no sqruff translation)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]",
+   "group": "cli",
+   "case_file": "cli/commands_test.yml",
+   "cases": 1,
+   "needs_jinja": false,
+   "results": {
+    "sqlfluff": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqlfluff-rs": {
+     "status": "pass",
+     "failed_cases": []
+    },
+    "sqruff": {
+     "status": "fail",
+     "failed_cases": [
+      {
+       "name": "lint",
+       "status": "fail",
+       "reason": "unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)"
       }
      ]
     }

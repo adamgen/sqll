@@ -4,6 +4,8 @@
 # "sqll-harness s7 known-failures REPORT --tool sqruff".
 test/cli/commands_test.py::test__cli__command_dialect  # unknown_dialect: exit_code: 1, not 2 (sqruff gives exit code 1 for an unknown dialect)
 test/cli/commands_test.py::test__cli__command_directed  # directed: sqruff writes the lint output to stderr, not to stdout: stdout.startswith: the text starts with ''; stdout.contains[0]: 'L: 2 | P: 1 | LT02' is not in the text; stdout.contains[1]: 'ndentation' is not in the text
+test/cli/commands_test.py::test__cli__command_lint_parse[command20]  # processes: unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)
+test/cli/commands_test.py::test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]  # lint: unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)
 test/cli/commands_test.py::test__cli__command_no_dialect[command0]  # no_dialect_render: unsupported: sqlfluff CLI command 'render' (the case has no sqruff translation)
 test/cli/commands_test.py::test__cli__command_no_dialect[command1]  # no_dialect_parse: unsupported: sqlfluff CLI command 'parse' (the case has no sqruff translation)
 test/cli/commands_test.py::test__cli__command_no_dialect[command2]  # no_dialect_lint: unsupported: sqlfluff CLI command 'lint' (the case has no sqruff translation)

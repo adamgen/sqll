@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import tomli_w
+import yaml
 
 from ..adapters import ADAPTERS, Adapter
 from ..adapters.base import EmptyHome, Unsupported, isolated_env
@@ -37,7 +38,17 @@ from ..adapters.sqlfluff_rs import (
 from ..adapters.sqruff import sqruff_env
 from ..cases import ERROR, FAIL, PASS, UNSUPPORTED
 from ..paths import SQLFLUFF_ROOT
-from .caseformat import SQLFLUFF_MARK, TMP_MARK, Case, Node
+from .caseformat import (
+    SQLFLUFF_MARK,
+    TMP_MARK,
+    Case,
+    FileContent,
+    Node,
+    file_bytes,
+    file_content,
+    is_file_matcher,
+    value_path,
+)
 from .suites import TOOLS
 
 TIMEOUT_S = 600
@@ -90,6 +101,27 @@ class CheckFailed(Exception):
     """The output of a case does not agree with its checks."""
 
 
+# T21: the files that sqlfluff reads in a folder as config or ignore files.
+OUTER_FILES = (*CONFIG_FILES, ".sqlfluffignore")
+
+
+class OuterConfig(RuntimeError):
+    """A folder above the temporary folder of a case in the sqlfluff root has
+    a config or ignore file (T21)."""
+
+
+def outer_config_files(folder: Path) -> list[Path]:
+    """The config and ignore files of the folders above a folder (each
+    parent, to the root of the file system). For a path in a temporary
+    folder and the working folder in the sqlfluff root, sqlfluff reads the
+    config files of each folder from their common folder (the root of the
+    file system) to the path, so such a file changes the run of a case."""
+    found = []
+    for parent in folder.resolve().parents:
+        found += [parent / n for n in OUTER_FILES if (parent / n).is_file()]
+    return found
+
+
 # Check evaluation. Each function returns the list of failed checks.
 
 
@@ -98,7 +130,19 @@ def _short(value: Any) -> str:
     return text if len(text) <= 80 else text[:77] + "..."
 
 
-def match_text(where: str, text: str, matcher: dict[str, Any]) -> list[str]:
+def python_text(text: str) -> str:
+    """The text of a file as Python open() in text mode reads it (universal
+    newlines: "\r\n" and "\r" are "\n"). A source test reads a file so,
+    but reads the stdout of CliRunner with no change."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def match_text(
+    where: str, text: str, matcher: dict[str, Any], *, is_file: bool = False
+) -> list[str]:
+    """The failed checks of a text matcher. With is_file, `lines` counts the
+    lines of the text as Python open() in text mode reads the file
+    (python_text); each other check reads the text as it is."""
     out = []
     if "equals" in matcher and text != matcher["equals"]:
         out.append(f"{where}.equals: the text is {_short(text)}")
@@ -118,7 +162,62 @@ def match_text(where: str, text: str, matcher: dict[str, Any]) -> list[str]:
         else:
             if value != matcher["json"]:
                 out.append(f"{where}.json: the value is {_short(value)}")
+    if "parsed" in matcher:
+        try:
+            parsed_length(text, matcher["parsed"])
+        except CheckFailed as exc:
+            out.append(f"{where}.parsed: {exc}")
+    if "lines" in matcher:
+        count = len((python_text(text) if is_file else text).split("\n"))
+        if count != matcher["lines"]:
+            out.append(f"{where}.lines: the text has {count} lines")
     return out
+
+
+def parsed_length(text: str, matcher: dict[str, Any]) -> None:
+    """The structural matcher (T21). It does what these Python statements of
+    a source test do, and fails where they raise or the assert fails:
+    value = json.loads(text) (or yaml.safe_load(text)); then, for the path
+    "[*].file", values = [r["file"] for r in value]; with distinct, the set
+    of the values; assert len(...) == length. With no [*] in the path, the
+    length is that of the value at the path (len(value["runs"])). Each step
+    is the Python operation, so a key that is not there, an item that is not
+    a mapping, or an unhashable value of a distinct set fails the check."""
+    if matcher["format"] == "json":
+        try:
+            value = json.loads(text)
+        except ValueError as exc:
+            raise CheckFailed("the text is not JSON") from exc
+    else:
+        try:
+            value = yaml.safe_load(text)
+        except yaml.YAMLError as exc:
+            raise CheckFailed("the text is not YAML") from exc
+    values = [value]
+    each = False
+    for kind, arg in value_path(matcher.get("path", "")):
+        out: list[Any] = []
+        for item in values:
+            try:
+                out += list(item) if kind == "each" else [item[arg]]
+            except (KeyError, IndexError, TypeError) as exc:
+                step = "[*]" if kind == "each" else f"[{arg!r}]"
+                raise CheckFailed(
+                    f"{step} of {_short(item)}: {type(exc).__name__}"
+                ) from exc
+        values = out
+        each = each or kind == "each"
+    try:
+        if not each:
+            length = len(values[0])
+        elif matcher.get("distinct", False):
+            length = len(set(values))
+        else:
+            length = len(values)
+    except TypeError as exc:
+        raise CheckFailed(f"no length: {exc}") from exc
+    if length != matcher["length"]:
+        raise CheckFailed(f"the length is {length}, not {matcher['length']}")
 
 
 def _value_matches(actual: Any, want: Any) -> bool:
@@ -296,26 +395,37 @@ def tree_failures(checks: dict[str, Any], stdout: str | None) -> list[str]:
     return out
 
 
-def read_tree(root: Path) -> dict[str, str]:
+def read_tree(root: Path) -> dict[str, FileContent]:
+    """Each file of a folder with its content in the form of the case format:
+    a text, or {base64: ...} for bytes that are not UTF-8 text (T21)."""
     return {
-        p.relative_to(root).as_posix(): p.read_bytes().decode("utf8", "replace")
+        p.relative_to(root).as_posix(): file_content(p.read_bytes())
         for p in sorted(root.rglob("*"))
         if p.is_file()
     }
 
 
-def check_files(case: Case, after: dict[str, str]) -> list[str]:
-    """The files of a tmp case after the run: each changed or new file must
-    be in checks.files with its content; each other file must not change."""
-    want = {**case.files, **case.checks.get("files", {})}
+def check_files(case: Case, after: dict[str, FileContent]) -> list[str]:
+    """The files of the temporary folder of a case after the run: each
+    changed or new file must be in checks.files, with its content or with a
+    text matcher on its content (T21); each other file must not change."""
+    checks = case.checks.get("files", {})
+    want = {**case.files, **checks}
     out = []
     for name in sorted(set(want) | set(after)):
         if name not in after:
             out.append(f"files.{name}: the file does not exist")
         elif name not in want:
             out.append(f"files.{name}: a new file that the case does not give")
+        elif is_file_matcher(want[name]):
+            if isinstance(after[name], str):
+                out += match_text(
+                    f"files.{name}", after[name], want[name], is_file=True
+                )
+            else:
+                out.append(f"files.{name}: the content is not UTF-8 text")
         elif after[name] != want[name]:
-            what = "changed" if name in case.checks.get("files", {}) else "unchanged"
+            what = "changed" if name in checks else "unchanged"
             out.append(f"files.{name}: not the {what} content: {_short(after[name])}")
     return out
 
@@ -357,7 +467,7 @@ def case_sets_the_layer(case: Case) -> bool:
     puts the layer under the settings of each test config (force_rust), so
     the layer then changes nothing, and the run gets no layer."""
     text = case.files.get(".sqlfluff") if case.cwd == "tmp" else None
-    if text is None:
+    if not isinstance(text, str):
         return False
     parser = configparser.ConfigParser(interpolation=None)
     parser.optionxform = str  # keep the case of the keys
@@ -410,6 +520,9 @@ def _check_rust_inputs(case: Case, argv: list[str], cwd: Path) -> bool:
         for p in files
         if p.is_file() and p.resolve() != own
     ]
+    # T21: a file that is not UTF-8 text (for example UTF-16 or UTF-32) has a
+    # zero byte between the letters of a key.
+    texts += [text.replace("\x00", "") for text in texts if "\x00" in text]
     if any(RUST_KEY.search(text) for text in texts):
         raise RustConfigConflict("an input of the case has a sqlfluff-rs layer key")
     return own is None
@@ -538,10 +651,21 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             raise Unsupported("violations check on the sqruff CLI output")
     with contextlib.ExitStack() as stack:
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="sqll-s7-")))
-        for rel, text in case.files.items():
+        for rel, content in case.files.items():
             path = tmp / rel
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(text.encode("utf8"))
+            path.write_bytes(file_bytes(content))
+        if case.tmp_folder and case.files:
+            # T21: the case runs in the sqlfluff root with files in its
+            # folder, so sqlfluff reads the config files of the folders above
+            # the folder. The trace checks these folders only for the folder
+            # of the node; a file above the folder of the runner is an error.
+            outer = outer_config_files(tmp)
+            if outer:
+                raise OuterConfig(
+                    "a folder above the temporary folder has a config or ignore"
+                    f" file: {', '.join(str(p) for p in outer)}"
+                )
         cwd = tmp if case.cwd == "tmp" else SQLFLUFF_ROOT
         argv = _substitute(case.sqruff if run.name == "sqruff" else case.argv, tmp)
         copy_folder: Path | None = None
@@ -583,7 +707,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
                         " case, which has the sqlfluff-rs layer; the output of"
                         " the case names the file of the case"
                     )
-        if case.cwd == "tmp":
+        if case.has_tmp:
             # The checks give the temporary folder as {tmp}, as the trace
             # oracle does.
             for folder in {str(tmp.resolve()), str(tmp)}:
@@ -593,7 +717,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             for warning in (FALLBACK_WARNING, ARENA_WARNING):
                 if warning in stdout + stderr:
                     raise RustParserNotUsed(f"sqlfluff logged '{warning}'")
-        after = read_tree(tmp) if case.cwd == "tmp" else {}
+        after = read_tree(tmp) if case.has_tmp else {}
     failed = []
     checks = case.checks
     if proc.returncode != checks["exit_code"]:
@@ -601,7 +725,7 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
     for stream, text in (("stdout", stdout), ("stderr", stderr)):
         if stream in checks:
             failed += match_text(stream, text, checks[stream])
-    if case.cwd == "tmp":
+    if case.has_tmp:
         failed += check_files(case, after)
     for i, check in enumerate(checks.get("violations", [])):
         try:

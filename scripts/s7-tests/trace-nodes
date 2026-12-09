@@ -91,6 +91,19 @@ oracles do. It records, for each node:
 - processes: each program start, fork, and new Python process (the audit
   events and trace/sitecustomize.py, as scripts/s7-tests/config-readers).
   The trace does not record calls in another process.
+- T21 (trace oracle and case runner, extension 6): a new Python process that
+  starts in a CLI call (CliRunner.invoke) is a part of that call. The call
+  records "processes": the kind of each one (trace/s7trace.py: "worker", a
+  process of a multiprocessing pool with the start method "spawn";
+  "tracker", the resource tracker of multiprocessing; else "other"), and
+  "pools": the size of each worker pool that the sqlfluff runner made in the
+  call (MultiProcessRunner, for example "lint --processes 2"). With --rust,
+  each worker process gets the Rust parser and rules as the main process
+  ("rust": true), and its parse runs count in the parse runs of the trace.
+  A program start, a fork, and a new Python process outside a CLI call are
+  still in "processes" of the node.
+- T21: the content of a file of a temporary folder that is not UTF-8 text is
+  {"base64": <the bytes>} (file_content), as in the case format.
 
 Calls, untraced runs, and processes outside a node are under "outside".
 The trace also records the sqlfluff config of the root folder (it must be
@@ -110,6 +123,7 @@ a templater outside each traced call is an untraced call.
 
 import argparse
 import atexit
+import base64
 import contextlib
 import functools
 import inspect
@@ -169,11 +183,17 @@ TEMPLATER_CASES = {
 # The dialect of the case of a call with no config: the CLI needs a dialect.
 # The templater output does not use it; the proof shows this for each call.
 NO_CONFIG_DIALECT = "ansi"
+# T21: the environment variable with the id of the current traced CLI call.
+# A new Python process that starts in the call writes it to the process log
+# (trace/s7trace.py), and --rust sets RUST_ENV for the worker processes.
+CALL_ENV = "S7_TRACE_CALL"
+RUST_ENV = "S7_TRACE_RUST"
 # The files that the CLI reads as config or ignore files in a folder.
 CONFIG_FILES = (
     ".sqlfluff",
     "setup.cfg",
     "tox.ini",
+    "pep8.ini",
     "pyproject.toml",
     ".sqlfluffignore",
 )
@@ -252,16 +272,23 @@ def plain(value):
     return json.loads(json.dumps(value, default=lambda v: f"<{v!r}>"))
 
 
-def read_tree(folder: str) -> dict[str, str]:
-    """Each file of a folder as UTF-8 text (ValueError if one is not)."""
-    out = {}
-    for path in sorted(Path(folder).rglob("*")):
-        if path.is_file():
-            try:
-                out[path.relative_to(folder).as_posix()] = path.read_bytes().decode()
-            except UnicodeDecodeError as exc:
-                raise ValueError(f"the file {path.name} is not UTF-8 text") from exc
-    return out
+def file_content(data: bytes) -> str | dict[str, str]:
+    """The content of a file in the form of the case format
+    (sqll_harness/s7_tests/caseformat.py has the same function): the UTF-8
+    text, or {"base64": ...} for bytes that are not UTF-8 text (T21)."""
+    try:
+        return data.decode("utf8")
+    except UnicodeDecodeError:
+        return {"base64": base64.b64encode(data).decode("ascii")}
+
+
+def read_tree(folder: str) -> dict[str, str | dict[str, str]]:
+    """Each file of a folder with its content (file_content)."""
+    return {
+        path.relative_to(folder).as_posix(): file_content(path.read_bytes())
+        for path in sorted(Path(folder).rglob("*"))
+        if path.is_file()
+    }
 
 
 class Tracer:
@@ -285,6 +312,27 @@ class Tracer:
         # The configs of the get_config calls of the CLI run of the proof of a
         # get_config call (T20).
         self.proof_configs: list[dict] | None = None
+        # T21: the record of each traced CLI call by its id (S7_TRACE_CALL),
+        # and the sizes of the worker pools of the current CLI call.
+        self.cli_calls: dict[str, dict] = {}
+        self.pools: list[int] | None = None
+
+    def open_cli_call(self) -> str:
+        """Start a traced CLI call: a new Python process that starts in it
+        gets its id (trace/s7trace.py), and a worker pool of the sqlfluff
+        runner records its size."""
+        call_id = str(len(self.cli_calls) + 1)
+        self.cli_calls[call_id] = {}
+        self.pools = []
+        os.environ[CALL_ENV] = call_id
+        return call_id
+
+    def close_cli_call(self, call_id: str, record: dict) -> None:
+        os.environ.pop(CALL_ENV, None)
+        if self.pools:
+            record["pools"] = self.pools
+        self.pools = None
+        self.cli_calls[call_id] = record
 
     def add_tmp(self, folder) -> None:
         """A temporary folder of the current node."""
@@ -395,6 +443,7 @@ class Tracer:
                     sink = self.bucket()["calls"]
                 call = {"kind": kind}
                 context: dict = {}
+                call_id = self.open_cli_call() if kind == "cli" else None
                 try:
                     call["inputs"] = inputs(context, *args, **kwargs)
                 except Exception as exc:
@@ -425,6 +474,8 @@ class Tracer:
                     if "proof_run" in context:
                         # The CLI run of the proof of the call (T19).
                         record["cli"] = plain(context["proof_run"])
+                    if call_id is not None:
+                        self.close_cli_call(call_id, record)
                     sink.append(record)
 
             return wrapper
@@ -736,7 +787,21 @@ def install(tracer: Tracer, config_sig: inspect.Signature) -> None:
     from sqlfluff.core.config.loader import load_config_at_path
     from sqlfluff.core.helpers.dict import nested_combine
     from sqlfluff.core.linter import Linter
+    from sqlfluff.core.linter.runner import MultiProcessRunner
     from sqlfluff.core.rules.base import RuleSet
+
+    # T21: the worker pools of the sqlfluff runner in a traced CLI call (for
+    # example "lint --processes 2"). The oracle maps a CLI call that starts
+    # Python processes only if they are the workers of these pools.
+    create_pool = MultiProcessRunner._create_pool.__func__
+
+    @functools.wraps(create_pool)
+    def recorded_pool(cls, processes, *args, **kwargs):
+        if tracer.pools is not None:
+            tracer.pools.append(processes)
+        return create_pool(cls, processes, *args, **kwargs)
+
+    MultiProcessRunner._create_pool = classmethod(recorded_pool)
 
     # The temporary folders of the nodes.
     @functools.wraps(MKDTEMP)
@@ -1901,6 +1966,11 @@ def run(
             "S7_TRACE_NODE": s7trace.OUTSIDE,
         }
     )
+    os.environ.pop(CALL_ENV, None)
+    os.environ.pop(RUST_ENV, None)
+    if rust:
+        # A worker process of a traced CLI call gets the Rust settings too.
+        os.environ[RUST_ENV] = "1"
     s7trace.install()
     sys.addaudithook(audit)
     recorder = Recorder(tracer)
@@ -1925,7 +1995,24 @@ def run(
         if kind == "program":
             programs.setdefault(node, []).append(f"program ({rest[0]})")
         elif kind == "start":
-            programs.setdefault(node, []).append("new Python process")
+            info = rest[0] if rest and isinstance(rest[0], dict) else {}
+            call = tracer.cli_calls.get(info.get("call"))
+            if call is None:
+                programs.setdefault(node, []).append("new Python process")
+            else:
+                # T21: a process that started in a traced CLI call.
+                call.setdefault("processes", []).append(
+                    {"kind": info.get("kind"), "rust": info.get("rust")}
+                )
+        elif kind == "parse" and runs is not None:
+            # A parse run of a worker process (--rust).
+            runs[rest[0]] += 1
+    for call in tracer.cli_calls.values():
+        if "processes" in call:
+            # The workers first: the order of the start lines can change.
+            call["processes"].sort(
+                key=lambda p: (p["kind"] != s7trace.WORKER, p["kind"])
+            )
     for node, count in forks.items():
         programs.setdefault(node, []).extend(["fork"] * count)
 
