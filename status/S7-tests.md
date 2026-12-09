@@ -2219,6 +2219,67 @@ templater stone).
   more than at `6048026`: the new tests). `scripts/check-submodule`: exit
   code 0. No tool code, adapter, bench code, or benchmark input changes.
 
+### Independent review of T21, round 2
+
+The fixes of the independent review of PR #128 ("Review round 2", 2026-12-09,
+at `7ee8377`) for T21 (trace oracle and case runner, extension 6; goal: the
+trace oracle maps and proves the other calls of the CLI nodes, and fails
+closed on each other call) of S7 (CLI and config parity: the sqlfluff CLI,
+config, and Python rule tests as black-box cases; sqll passes 100% of the
+converted cases; cases that need the Jinja templater move to the Jinja
+templater stone).
+
+- B1 (blocking): the merge commit `ae24ab8` adds main `8fb714c` (PR #127 of
+  R1 (first usable release: a released, installable sqll binary that the
+  human owner can run on real SQL projects now, and a release process for
+  each later version), T3). The merge had no conflict and changes no path
+  of the track S7-tests.
+- B2 (blocking): the PR body is new and gives the state of the head.
+- B3 (blocking): `pep8.ini` was not in `CONFIG_FILES` of `oracle.py` and of
+  `trace-nodes`, but the config loader of the pinned sqlfluff reads it in a
+  folder (`loader.py`, `filename_options`). Thus a call in the sqlfluff root
+  with only a `pep8.ini` file in its temporary folder gave a `cwd: tmp` case
+  with no run of the call in the folder (fail-open). Fix: the 2 lists have
+  `pep8.ini`. Tests: the new tree node `test_tmp_pep8_root_other_outputs`
+  of `test_trace_step_maps_the_calls_of_t18` (a `pep8.ini` with
+  `output_line_length = 30`): the trace has the run in the folder
+  (`cwd_outputs`), a `cwd: tmp` case is an error ("the run of the call in
+  the folder gives other outputs: ['stdout']"), and the case in the root
+  with the folder (`tmp_folder`) passes. The new test
+  `test_config_file_names_are_those_of_the_pinned_sqlfluff` reads
+  `filename_options` of the pinned loader, compares it and the ignore file
+  with the 2 lists, and checks `oracle._in_root` for each of the 6 names.
+  Without the fix, both tests fail (`'cwd_outputs' in ...` and "Extra items
+  in the right set: 'pep8.ini'").
+- N1: `lines` split the text only at `\n`, but a source test reads a file
+  with `open()` in text mode (universal newlines). Fix: for a file,
+  `lines` counts the lines of the text as `open()` reads it
+  (`runner.python_text`: `\r\n` and `\r` are `\n`); a stream (the stdout
+  of CliRunner) does not change, and each other matcher of a file reads the
+  text as it is. Test: `test_lines_matcher_of_a_file_reads_as_python_open`
+  (5 byte inputs, each count compared with `open()`), and 2 stream inputs
+  in `test_lines_matcher`.
+- N2: the statement of round 1 is now exact. `parsed` and `lines` only
+  count. For `outfile-sarif`, `parsed` gives `len(result["runs"]) == 1` and
+  the number of the different `uri` values, but not the asserts on values
+  (`$schema`, `version`, the driver name): these need `json`, `equals`, or
+  a weaker text matcher. For `outfile-github-annotation-native`, the test
+  deletes only an empty last line before it counts, so one `lines` check
+  is not that assert. T11 (convert the CLI tests, part 2; goal: the CLI
+  nodes of output formats are black-box cases) records each difference
+  (limit 3). The design record ("Case format", "Limits of the oracle")
+  has this text.
+- Proof (this machine, machine lock, 2026-12-09, clean worktree at
+  `80645a4`): `scripts/verify --s7`: 8 of 8 checks PASS, exit code 0
+  (`s7-run` 38.8 s, `s7-oracle` 20.3 s). `report.json`, `summary.json`,
+  `oracle.json`, and the 2 traces of the run are the recorded files (`cmp`
+  of each of the 5 files): no recorded result changes. The harness tests of
+  the track and of the protocol documents (`-k "s7_tests or protocol or
+  ownership or names or status"`): 981 passed, 3236 deselected in 281 s (9
+  more than at `7ee8377`: the 6 new tests, and 3 status tests of R1 from
+  main `8fb714c`). `scripts/check-submodule`: exit code 0. No tool code,
+  adapter, bench code, or benchmark input changes.
+
 ### Plan data (T21)
 
 The plan data of T10 to T14 (convert the CLI tests, parts 1 to 5; goal of
