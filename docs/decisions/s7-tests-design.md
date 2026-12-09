@@ -200,9 +200,14 @@ nodes:
   fails closed on each other call; added for the review finding B1): a text
   matcher can also have `parsed` and `lines`, for an assert that counts the
   records, the values, or the lines of an output. `lines: N` is
-  `len(text.split("\n")) == N`. `parsed` has `format` (`json`:
-  `json.loads`, or `yaml`: `yaml.safe_load`), `length` (an integer >= 0),
-  and optional `path` and `distinct`. The `path` selects values in the
+  `len(text.split("\n")) == N`. For a stream, the text is the stdout or
+  stderr as it is (a source test reads `result.stdout` of CliRunner with
+  no change). For a file, the text is as Python `open()` in text mode reads
+  it: universal newlines, so `\r\n` and `\r` are `\n` (review finding N1
+  of T21, round 2). Each other matcher of a file reads the text as it is.
+  `parsed` has `format` (`json`: `json.loads`, or `yaml`:
+  `yaml.safe_load`), `length` (an integer >= 0), and optional `path` and
+  `distinct`. The `path` selects values in the
   parsed value: `.key` and `[key]` are a key of a mapping, `[n]` an index,
   and `[*]` each item. With no `[*]`, the check is `len(value) == length`
   for the value at the path; with `[*]`, `length` is the number of the
@@ -546,16 +551,18 @@ with the original sqlfluff tests. T3 made it.
     root, the `cwd: tmp` case runs in the folder and the call did not. Thus
     the case is a `cwd: tmp` case only if that run is the call: no other
     argument is a path in the root, and, if the folder has a config or
-    ignore file (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pyproject.toml`,
-    `.sqlfluffignore`), the run of the call in the folder gives each output
-    of the call. The CLI reads a config file in the working folder for
-    each file (for example `output_line_length`). Thus the trace runs the
-    call again in a copy of the folder, with the copy as the working folder,
-    in process (`cwd_outputs`; T18 (convert the rule tests, part 3, the
-    Jinja rule nodes; goal: each rule node that needs the Jinja templater is
-    a black-box case marked for the Jinja templater stone)), and the oracle
-    compares each output: exit code, stdout, stderr, files, and exception.
-    Each other call in the submodule root with a temporary folder is a case
+    ignore file (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pep8.ini`,
+    `pyproject.toml`, `.sqlfluffignore`: the files that the config loader
+    of the pinned sqlfluff reads in a folder, and the ignore file; review
+    finding B3 of T21, round 2), the run of the call in the folder gives
+    each output of the call. The CLI reads a config file in the working
+    folder for each file (for example `output_line_length`). Thus the trace
+    runs the call again in a copy of the folder, with the copy as the
+    working folder, in process (`cwd_outputs`; T18 (convert the rule
+    tests, part 3, the Jinja rule nodes; goal: each rule node that needs
+    the Jinja templater is a black-box case marked for the Jinja templater
+    stone)), and the oracle compares each output: exit code, stdout,
+    stderr, files, and exception. Each other call in the submodule root with a temporary folder is a case
     in the root with the folder (see "Maps of T21").
   - Templater call (scope `s6`, `trace-nodes --templaters`):
     `<Templater>(override_context=C).process(in_str=S, fname=N, config=F)`
@@ -1166,7 +1173,13 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      only its text, so it can be weaker than the content (limit 3): for
      example `startswith` and `contains` do not prove the number of records
      of a JSON file; the structural matcher `parsed` does (see "Case
-     format"). The file mode and the file times are not in the case.
+     format"). `parsed` and `lines` only count: an assert on a value (for
+     example the `version` of a SARIF file) needs `json`, `equals`, or a
+     weaker text matcher, and an assert that changes the text before it
+     counts (for example `outfile-github-annotation-native`, which deletes
+     only an empty last line) is not one `lines` check. The task that
+     converts such a node records each difference (limit 3). The file mode
+     and the file times are not in the case.
    - State of the node that the trace does not see: the trace marks a
      `unittest.mock` patch and `NO_COLOR` only for a command call (T20). A
      `monkeypatch` of the node, or a mock patch in a node with a CLI call,

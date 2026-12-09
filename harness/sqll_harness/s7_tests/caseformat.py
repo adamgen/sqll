@@ -71,7 +71,9 @@ MATCHERS = (
 )
 # The structural matcher "parsed" (T21): the text is JSON or YAML, and the
 # length of the value at a path has a number. "lines" is the number of the
-# parts of the text split at each "\n" (len(text.split("\n")) in Python).
+# parts of the text split at each "\n" (len(text.split("\n")) in Python). For
+# a file, the text is as Python open() in text mode reads it: "\r\n" and "\r"
+# are "\n" (runner.python_text).
 PARSED_FORMATS = ("json", "yaml")
 _PARSED_KEYS = {"format", "path", "distinct", "length"}
 # The parts of a value path of a "parsed" matcher: ".key" and "[key]" are a

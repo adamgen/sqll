@@ -167,6 +167,31 @@ def test_lines_matcher():
     assert match_text("f", "a\nb\n", {"lines": 3}) == []
     assert match_text("f", "a\nb\n", {"lines": 2}) == ["f.lines: the text has 3 lines"]
     assert match_text("f", "\n", {"lines": 1}) == ["f.lines: the text has 2 lines"]
+    # A stream (the stdout of CliRunner) is not changed: only "\n" splits.
+    assert match_text("f", "a\rb\r", {"lines": 1}) == []
+    assert match_text("f", "a\r\nb", {"lines": 2}) == []
+
+
+@pytest.mark.parametrize(
+    "data", [b"a\rb\r", b"a\r\nb\r\n", b"a\nb\n", b"a\r\nb\rc", b"a\r\r\nb"]
+)
+def test_lines_matcher_of_a_file_reads_as_python_open(tmp_path, data):
+    # A source test reads a file with open() in text mode (universal
+    # newlines), so `lines` of a file counts the lines of that text.
+    path = tmp_path / "out.txt"
+    path.write_bytes(data)
+    with open(path) as handle:
+        count = len(handle.read().split("\n"))
+    after = {"out.txt": file_content(data)}
+    case = cli_case(tmp_folder=True, checks={"files": {"out.txt": {"lines": count}}})
+    assert check_files(case, after) == []
+    case.checks["files"]["out.txt"] = {"lines": count + 1}
+    assert check_files(case, after) == [
+        f"files.out.txt.lines: the text has {count} lines"
+    ]
+    # The other matchers of a file read the text as it is.
+    case.checks["files"]["out.txt"] = {"equals": data.decode("utf8")}
+    assert check_files(case, after) == []
 
 
 # Violation checks.

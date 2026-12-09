@@ -7,6 +7,7 @@ not-reproduced record that the oracle must refuse. The tests of the trace
 step run trace-nodes on a small test tree with the oracle tools.
 """
 
+import ast
 import copy
 import dataclasses
 import importlib.machinery
@@ -3156,6 +3157,20 @@ def test_tmp_config_root_other_outputs():
     assert CliRunner().invoke(lint, args).exit_code == 1
 
 
+PEP8 = (
+    "[sqlfluff]\\noutput_line_length = 30\\n\\n"
+    "[sqlfluff:templater:jinja:context]\\nx = a\\n"
+)
+
+
+def test_tmp_pep8_root_other_outputs():
+    folder = tempfile.mkdtemp()
+    write(folder, "pep8.ini", PEP8)
+    write(folder, "a.sql", SQL)
+    args = ["--dialect=ansi", "--rules", "LT01", os.path.join(folder, "a.sql")]
+    assert CliRunner().invoke(lint, args).exit_code == 1
+
+
 def test_function_in_context():
     cfg = FluffConfig.from_kwargs(dialect="ansi", rules=["LT01"])
     cfg._configs["templater"]["jinja"].setdefault("context", {})["x"] = lambda: "a"
@@ -3169,6 +3184,9 @@ def test_other_jinja_key():
 """
 TREE_T18_SQL = "SELECT {{ x }}  FROM b\n"
 TREE_T18_FIXED = "SELECT {{ x }} FROM b\n"
+TREE_T18_PEP8 = (
+    "[sqlfluff]\noutput_line_length = 30\n\n[sqlfluff:templater:jinja:context]\nx = a\n"
+)
 TREE_T18_ALIGN = "select\n    {{ x }} as a,\n    bbbbbbbb as b\n"
 TREE_T18_ALIGNED = "select\n    {{ x }}  as a,\n    bbbbbbbb as b\n"
 TREE_T18_LAYOUT = (
@@ -3321,6 +3339,63 @@ def test_trace_step_maps_the_calls_of_t18(tmp_path):
     node = _tree_node(root, name + test, [case])
     result = oracle.check_node(node, traced[name + test], "pass", root, [])
     assert result.errors == [] and result.trace == "pass", result.errors
+    # The review finding B3 of T21: the pinned sqlfluff reads pep8.ini (the
+    # config loader), so a pep8.ini file in the folder also needs the run of
+    # the call in the folder. A case in the folder (cwd: tmp) is an error, and
+    # the call maps to a case in the sqlfluff root with the folder.
+    test = "test_tmp_pep8_root_other_outputs"
+    pep8 = {"pep8.ini": TREE_T18_PEP8, "a.sql": TREE_T18_SQL}
+    (call,) = traced[name + test]["calls"]
+    assert "cwd_outputs" in call["outputs"]
+    in_folder = _cli_case("lint", ["lint", *args], 1, cwd="tmp", files=pep8)
+    node = _tree_node(root, name + test, [in_folder])
+    errors = oracle.check_node(node, traced[name + test], "pass", root, []).errors
+    error = (
+        "the temporary folder has the config or ignore files ['pep8.ini'];"
+        " the run of the call in the folder gives other outputs: ['stdout']"
+    )
+    assert any(error in e for e in errors), errors
+    case = _cli_case("lint", ["lint", *args], 1, tmp_folder=True, files=pep8)
+    node = _tree_node(root, name + test, [case])
+    result = oracle.check_node(node, traced[name + test], "pass", root, [])
+    assert result.errors == [] and result.trace == "pass", result.errors
+
+
+def test_config_file_names_are_those_of_the_pinned_sqlfluff():
+    # The review finding B3 of T21: the config files of the oracle and of
+    # the trace are the files that the config loader of the pinned sqlfluff
+    # reads in a folder, and the ignore file.
+    loader = SQLFLUFF_ROOT / "src" / "sqlfluff" / "core" / "config" / "loader.py"
+    tree = ast.parse(loader.read_text("utf8"))
+    lists = [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and [getattr(t, "id", None) for t in node.targets] == ["filename_options"]
+    ]
+    assert len(lists) == 1
+    names = {ast.literal_eval(e) for e in lists[0].elts}
+    assert names == {"setup.cfg", "tox.ini", "pep8.ini", ".sqlfluff", "pyproject.toml"}
+    want = names | {".sqlfluffignore"}
+    assert oracle.CONFIG_FILES == want
+    script = ast.parse((SCRIPTS / "trace-nodes").read_text("utf8"))
+    (traced,) = [
+        node.value
+        for node in script.body
+        if isinstance(node, ast.Assign)
+        and [getattr(t, "id", None) for t in node.targets] == ["CONFIG_FILES"]
+    ]
+    assert set(ast.literal_eval(traced)) == want
+    # A call in the sqlfluff root with each of these files in its temporary
+    # folder, and no run of the call in the folder, is no case in the folder.
+    for config in sorted(want):
+        call = {"outputs": {"exit_code": 0, "stdout": "", "stderr": ""}}
+        tmp = {"cwd_paths": [], "files": {config: "", "a.sql": "SELECT 1\n"}}
+        assert oracle._in_root(call, tmp) == (
+            f"the temporary folder has the config or ignore files [{config!r}];"
+            " the case runs in the folder, the call did not, and the trace has"
+            " no run of the call in the folder"
+        )
 
 
 # T8 (Rust dispatch tests cp01, cp03, cp04: classification and conversion):

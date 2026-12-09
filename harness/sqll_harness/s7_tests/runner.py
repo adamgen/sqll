@@ -130,7 +130,19 @@ def _short(value: Any) -> str:
     return text if len(text) <= 80 else text[:77] + "..."
 
 
-def match_text(where: str, text: str, matcher: dict[str, Any]) -> list[str]:
+def python_text(text: str) -> str:
+    """The text of a file as Python open() in text mode reads it (universal
+    newlines: "\r\n" and "\r" are "\n"). A source test reads a file so,
+    but reads the stdout of CliRunner with no change."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def match_text(
+    where: str, text: str, matcher: dict[str, Any], *, is_file: bool = False
+) -> list[str]:
+    """The failed checks of a text matcher. With is_file, `lines` counts the
+    lines of the text as Python open() in text mode reads the file
+    (python_text); each other check reads the text as it is."""
     out = []
     if "equals" in matcher and text != matcher["equals"]:
         out.append(f"{where}.equals: the text is {_short(text)}")
@@ -156,7 +168,7 @@ def match_text(where: str, text: str, matcher: dict[str, Any]) -> list[str]:
         except CheckFailed as exc:
             out.append(f"{where}.parsed: {exc}")
     if "lines" in matcher:
-        count = len(text.split("\n"))
+        count = len((python_text(text) if is_file else text).split("\n"))
         if count != matcher["lines"]:
             out.append(f"{where}.lines: the text has {count} lines")
     return out
@@ -407,7 +419,9 @@ def check_files(case: Case, after: dict[str, FileContent]) -> list[str]:
             out.append(f"files.{name}: a new file that the case does not give")
         elif is_file_matcher(want[name]):
             if isinstance(after[name], str):
-                out += match_text(f"files.{name}", after[name], want[name])
+                out += match_text(
+                    f"files.{name}", after[name], want[name], is_file=True
+                )
             else:
                 out.append(f"files.{name}: the content is not UTF-8 text")
         elif after[name] != want[name]:

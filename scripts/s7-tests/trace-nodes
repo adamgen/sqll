@@ -193,6 +193,7 @@ CONFIG_FILES = (
     ".sqlfluff",
     "setup.cfg",
     "tox.ini",
+    "pep8.ini",
     "pyproject.toml",
     ".sqlfluffignore",
 )

@@ -2192,9 +2192,11 @@ templater stone).
   file, the text that is not JSON, and the record with no `file` gave no
   error; with `parsed`, each of the 4 changes gives "check 2: the checks on
   the traced outputs give fail, pytest gives passed", and the traces with no
-  change give pass with no error. The 7 other `outfile-*` nodes of T11
+  change give pass with no error. For the 7 other `outfile-*` nodes of T11
   (convert the CLI tests, part 2; goal: the CLI nodes of output formats are
-  black-box cases) can use `parsed` and `lines`.
+  black-box cases), `parsed` and `lines` give only some asserts (made exact
+  for the review finding N2 of round 2, see "Independent review of T21,
+  round 2").
 - N1: a `tmp_folder` case with `files` runs in the sqlfluff root with paths
   in its folder, so sqlfluff reads the config files of each folder from `/`
   to the path. The runner now fails closed (status error, `OuterConfig`) if

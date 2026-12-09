@@ -168,7 +168,14 @@ def has_pointer(text: str, name: str) -> bool:
 # of the files that the CLI reads as config or ignore files in a folder.
 CONFIG_FILE = ".sqlfluff"
 CONFIG_FILES = frozenset(
-    {".sqlfluff", "setup.cfg", "tox.ini", "pyproject.toml", ".sqlfluffignore"}
+    {
+        ".sqlfluff",
+        "setup.cfg",
+        "tox.ini",
+        "pep8.ini",
+        "pyproject.toml",
+        ".sqlfluffignore",
+    }
 )
 # The file name of a Linter string call with no name, and the name that the
 # CLI gives to stdin.
