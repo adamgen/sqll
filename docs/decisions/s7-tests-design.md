@@ -162,9 +162,7 @@ nodes:
   temporary folder and `{sqlfluff}` the submodule root. Config files are
   `files` (for example `.sqlfluff`). `sqruff` is the sqruff translation of
   `argv`.
-- A case in the submodule root with a temporary folder (T21: trace oracle
-  and case runner, extension 6; goal: the trace oracle maps and proves the
-  other calls of the CLI nodes, and fails closed on each other call):
+- A case in the submodule root with a temporary folder (T21):
   `cwd: sqlfluff` with `tmp_folder: true`. The case runs in the submodule
   root, and `{tmp}` in its `argv` is a new temporary folder with `files`,
   for example the folder of an output file (`--write-output
@@ -195,9 +193,7 @@ nodes:
   source test does not read; `violations` (cli `lint -f json` output, or api
   `lint`); `fixed` (api `fix`). A file with no `files` check must not change,
   and a text matcher fails on a file that is not UTF-8 text.
-- Structural matchers (T21: trace oracle and case runner, extension 6; goal:
-  the trace oracle maps and proves the other calls of the CLI nodes, and
-  fails closed on each other call; added for the review finding B1): a text
+- Structural matchers (T21; added for the review finding B1): a text
   matcher can also have `parsed` and `lines`, for an assert that counts the
   records, the values, or the lines of an output. `lines: N` is
   `len(text.split("\n")) == N`. For a stream, the text is the stdout or
@@ -532,9 +528,7 @@ with the original sqlfluff tests. T3 made it.
   (`Command.main`, kind `command`) and each `get_config` call of the CLI
   module (kind `config`) outside each traced call, with the CLI run of the
   proof of a `get_config` call (`cli`). It also restores the progress bar
-  setting of sqlfluff after the CLI run of each proof (limit 5). T21 (trace
-  oracle and case runner, extension 6; goal: the trace oracle maps and proves
-  the other calls of the CLI nodes, and fails closed on each other call)
+  setting of sqlfluff after the CLI run of each proof (limit 5). T21
   records the content of a file that is not UTF-8 text as its bytes
   (`{base64: ...}`, as the case format), and each new Python process that
   starts in a CLI call (`CliRunner.invoke`) as a part of that call
@@ -571,10 +565,7 @@ with the original sqlfluff tests. T3 made it.
     each output of the call. The CLI reads a config file in the working
     folder for each file (for example `output_line_length`). Thus the trace
     runs the call again in a copy of the folder, with the copy as the
-    working folder, in process (`cwd_outputs`; T18 (convert the rule
-    tests, part 3, the Jinja rule nodes; goal: each rule node that needs
-    the Jinja templater is a black-box case marked for the Jinja templater
-    stone)), and the oracle compares each output: exit code, stdout,
+    working folder, in process (`cwd_outputs`; T18), and the oracle compares each output: exit code, stdout,
     stderr, files, and exception. Each other call in the submodule root with a temporary folder is a case
     in the root with the folder (see "Maps of T21").
   - Templater call (scope `s6`, `trace-nodes --templaters`):
@@ -783,9 +774,7 @@ with the original sqlfluff tests. T3 made it.
     test/fixtures/config/toml/pyproject.toml --ignore-local-config -`:
     verbose 2 from the config file, thus the command prints the config, with
     `nocolor: True` and `verbose: 2`; exit code 2, no dialect).
-  - Maps of T21 (trace oracle and case runner, extension 6; goal: the trace
-    oracle maps and proves the other calls of the CLI nodes, and fails closed
-    on each other call):
+  - Maps of T21:
   - Call in the submodule root with a temporary folder (a CLI call or a
     command call; `oracle._in_root`): if the `cwd: tmp` case is not the call
     (another argument is a path in the root; or the folder has a config or
@@ -1036,8 +1025,8 @@ with the original sqlfluff tests. T3 made it.
   each refused file (6 files with a path key, a file that is not INI, a
   `[sqlfluff]` line that is the text of a value, and a value at a table of
   `tool.sqlfluff.core`), an output that names the copy (stdout and stderr),
-  and 2 files with a path key of another tool, which get the layer. For T21
-  (trace oracle and case runner, extension 6), a test runs trace-nodes on an
+  and 2 files with a path key of another tool, which get the layer. For T21,
+  a test runs trace-nodes on an
   eighth test tree with each tool: 7 nodes that map (2 paths in the root and
   an output file in the folder, with a text matcher on the file; the format
   `none`, which writes no file; a `pyproject.toml` in the folder that
@@ -1167,8 +1156,7 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      temporary folder that pytest or the test makes in another way (for
      example `tmp_path_factory`) is not `{tmp}`, so the case inputs do not
      agree.
-   - Call in the submodule root with a temporary folder (T21: trace oracle
-     and case runner, extension 6): the case has the working folder, the
+   - Call in the submodule root with a temporary folder (T21): the case has the working folder, the
      argv, and the files of the call, but the folder is a new folder with
      another name: the trace and the runner write `{tmp}` for it in the
      outputs. The map does not check the folders above the folder of the
@@ -1318,7 +1306,7 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
    does not run for one parameter.
 5. Processes. The trace does not record calls in another process. A node
    that starts a process is an error, so the oracle cannot prove it, but
-   for this map of T21 (trace oracle and case runner, extension 6): the
+   for this map of T21: the
    worker processes of the sqlfluff runner in a CLI call (`CliRunner.invoke`)
    are a part of the call. The trace knows a worker by the command line of
    the process (a multiprocessing child with the start method `spawn`), and
@@ -1413,6 +1401,140 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
     `SQLTemplaterError`) runs the default rules of its config; its checks
     are the exit code and the violations that `select` gives with the code
     `TMP`.
+
+## Data of T21
+
+This data was in the status file before the review of PR #128 (finding
+B1, PROCESS.md rule 5). The maps and their limits are in "Trace oracle"
+and "Limits of the oracle".
+
+### The 12 nodes of T21
+
+Data before T21 (status/S7-tests.md, "Plan data (T20)"): 12 refused `cli`
+nodes that are not `test__cli__command_lint_nocolor` nodes, with 4 call
+types: (a) paths in the sqlfluff root and an output file in a temporary
+folder in one CLI call, (b) new Python processes, (c) a config file in a
+temporary folder whose run in the folder gives other outputs, and (d) an
+input file that is not UTF-8 text. A fresh trace with each tool
+(2026-12-02): each of the 12 nodes maps with sqlfluff and with
+`sqlfluff[rs]` ("Maps, maps": the column "each call maps" for the 2 tools).
+No node gets an exclusion class.
+
+| Node (`commands_test.py`) | Call type | Case of the map | Trace | Next |
+|---|---|---|---|---|
+| `test__cli__command_lint_serialize_multiple_files[outfile-github-annotation]` | (a) | In the root with the folder | Maps, maps | Converted (proof node) |
+| `...serialize_multiple_files[outfile-human]` | (a) | In the root with the folder | Maps, maps | T11 |
+| `...serialize_multiple_files[outfile-yaml]` | (a) | In the root with the folder | Maps, maps | T11 |
+| `...serialize_multiple_files[outfile-json]` | (a) | In the root with the folder | Maps, maps | T11 |
+| `...serialize_multiple_files[outfile-sarif]` | (a) | In the root with the folder | Maps, maps | T11 |
+| `...serialize_multiple_files[outfile-github-annotation-native]` | (a) | In the root with the folder | Maps, maps | T11 |
+| `...serialize_multiple_files[outfile-gitlab]` | (a) | In the root with the folder | Maps, maps | T11 |
+| `...serialize_multiple_files[outfile-none]` | (a) | In the root with the folder (the format writes no file) | Maps, maps | T11 |
+| `test__cli__command_lint_parse[command20]` | (b) | In the root; 1 pool of 2 workers | Maps, maps | Converted (proof node) |
+| `test__cli__lint_quiet_preserves_rule_diagnostics[extra_args2-1-paths2-expected_codes2]` | (b) | In the root; 1 pool of 2 workers | Maps, maps | T14 |
+| `test__cli__command_invalid_pyproject_toml_user_error` | (c) | In the root with the folder | Maps, maps | T10 |
+| `test_encoding[utf-32-utf-32]` | (d) | 3 cases in the folder, with the bytes of the file | Maps, maps | T13 |
+
+- With sqlfluff, each of the 12 nodes passes in the trace. With
+  `sqlfluff[rs]`, 11 pass and `outfile-human` fails: the CP01 description
+  of `use_rust_rules` is shorter, so the output file has 24 lines, not 25
+  (a known failure of sqlfluff-rs in T11, with a check that gives that
+  outcome).
+- The input `fail_many.sql` of the node of T14 has Jinja tags: T14 decides
+  `needs_jinja`. The output of that node has the 2 files in the order in
+  which the workers end: its checks must not need the order.
+- The resource tracker is in the record of the first call with a pool of a
+  trace run only (it is a process of the pytest process).
+- The 12 maps through the binaries (2026-12-02, not recorded cases): the
+  inputs of each map of the sqlfluff trace as cases, with a check of the
+  exit code, of the 2 SQL paths in each new text file (a text matcher), of
+  the bytes of the UTF-32 file after the fix, and of the stderr and stdout
+  texts that the asserts of the nodes of (b) and (c) read: sqlfluff 12 of
+  12, `sqlfluff-rs` 12 of 12, sqruff 0 of 12 (`unsupported: sqlfluff CLI
+  command '<command>'`). These checks do not read the number of lines of
+  the `human` file.
+- A call with a worker pool and a config or ignore file in the folder is
+  always a case in the root. Data (2026-12-02): `lint --processes 2
+  {tmp}/a.sql {tmp}/b.sql` with a `.sqlfluff` file in the folder, 12 traces
+  with sqlfluff: in 3 of them, the call and its run in the folder gave the
+  2 files in a different order. No node of the 12 has this pattern.
+
+### Fail-closed checks of T21
+
+Each check gives exit code 1 with a message.
+
+- The loader: `tmp_folder` that is not a bool, with `cwd: tmp`, or with no
+  `{tmp}` in argv; `files`, a `files` check, or `{tmp}` with no temporary
+  folder; a file content that is not a text or `{base64: <text>}`; a
+  `base64` value that is not base64 text, that is UTF-8 text, or that is
+  not the standard text of its bytes; a text matcher of a file with no
+  matcher or with an unknown key.
+- The oracle: a `cwd: tmp` case of a call in the root that such a case
+  cannot give (the message gives the reason: paths in the root, other
+  outputs of the run in the folder, or a worker pool with a config file in
+  the folder); a case in the root with no `tmp_folder` for a call with a
+  temporary folder; a CLI call with a Python process that is not a pool
+  worker or the resource tracker, with more workers than its pools have
+  (also a pool of the node in the call), with pool sizes that are not
+  counts, or with 2 resource trackers; a new Python process of a command
+  call or outside each CLI call, a program, and a fork (as before T21); a
+  worker whose Rust settings are not those of the tool of the trace, or
+  that had an error of them; a text matcher on a file that is not UTF-8
+  text (a failed check).
+- The runner: for `sqlfluff-rs`, a layer key in a file that is not UTF-8
+  text (UTF-16 and UTF-32 have a zero byte between the letters of a key;
+  the check also reads such a file without its zero bytes) and in the
+  folder of a case in the root are an `error`. The runner compares the
+  bytes of each file of the folder; before T21, it read each file as text
+  and replaced the bytes that are not UTF-8.
+
+### Plan data (T21)
+
+The plan data of T10 to T14. A fresh trace with the oracle of T21
+(`trace-nodes`, then `oracle.map_call` on each traced call), on 2026-12-02,
+of the 281 `cli` nodes that are not converted after T21, with sqlfluff and
+with `sqlfluff[rs]`, in one run for each tool (with no `NO_COLOR` in the
+environment). The columns are those of status/S7-tests.md, "Plan data
+(T17)". The 2 traces give the same column and the same details for each
+node. With sqlfluff, each of the 281 nodes passed; with `sqlfluff[rs]`, 275
+passed and 6 failed. Each of the 6 is now in the column "each call maps"
+("Plan data (T20)": 5 and 1 refused node), and each has the CP01
+description of `use_rust_rules` in an output that its test reads: 2
+`test__cli__command_lint_serialize_from_stdin` nodes (`yaml` and `json`),
+`test__cli__command_lint_serialize_multiple_files[outfile-human]`,
+`test__cli__command_lint_serialize_github_annotation`, 1
+`test__cli__command_lint_serialize_github_annotation_native` node, and
+`test__cli__command_lint_serialize_gitlab`. They will be known failures of
+sqlfluff-rs. 2 new traces of the same 281 nodes on 2026-12-08 (at `5aa100e`
+and at `f1d6fc7`) give the same result: the same counts with each tool, the
+same column and the same details for each node with the 2 tools, and the
+13 refused nodes are the 13 `test__cli__command_lint_nocolor` nodes.
+
+The columns "No traced call" and "Untraced" overlap: the 53 nodes of "No
+traced call" include the 3 nodes of "Untraced". Thus "Each call maps", "No
+traced call", and "Refused" give each node 1 time: 215 + 53 + 13 = 281.
+
+| Group | Tool | Nodes | Each call maps | No traced call | Untraced | Refused |
+|---|---|---|---|---|---|---|
+| `cli` | sqlfluff | 281 | 215 | 53 | 3 | 13 |
+| `cli` | sqlfluff-rs | 281 | 215 | 53 | 3 | 13 |
+
+- Each call maps (215): the 205 nodes of "Plan data (T20)" and the 10 nodes
+  of T21 that are not converted (the 2 proof nodes are not in this set):
+  for T10 to T14.
+- No traced call (53): 50 nodes with no call, and the 3 nodes with an
+  untraced Linter render and parse (the column "untraced";
+  `python-internal` candidates).
+- Refused (13): the 13 `test__cli__command_lint_nocolor` nodes: command
+  calls in a node that patches `sys.stdout.isatty` and
+  `click.utils.should_strip_ansi` with `unittest.mock` (8 of them also set
+  `NO_COLOR`). The checks of the node need a terminal; candidates for the
+  class `environment`. T14 decides their class; T21 does not change them.
+  No other node is refused.
+- The trace wrote the 4 ignored files of limit 9 in the submodule (with
+  each tool); they were removed before the next run, and
+  `scripts/check-submodule` gave exit code 0 (also in the 2 traces of
+  2026-12-08).
 
 ## Results and ownership
 
