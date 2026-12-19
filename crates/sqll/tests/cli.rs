@@ -1468,16 +1468,62 @@ fn in_each_mode(dir: &Path, files: &[(&str, &str)], args: &[&str]) -> (RunResult
     (strict, results.swap_remove(0))
 }
 
+/// The codes of the rules of a `sqll rules` table: a rule line is
+/// "CP01: [name] ...".
+fn table_codes(stdout: &str) -> Vec<&str> {
+    stdout
+        .lines()
+        .filter_map(|line| line.split_once(": ").map(|(code, _)| code))
+        .filter(|code| {
+            let b = code.as_bytes();
+            b.len() == 4
+                && b[..2].iter().all(u8::is_ascii_uppercase)
+                && b[2..].iter().all(u8::is_ascii_digit)
+        })
+        .collect()
+}
+
 /// The fail-closed points of the start data of R1 (status/R1.md, "Start
 /// data", point 3): each gives exit code 2 and its message in the strict
 /// mode. In the default mode, only the default rules (`rules = all`) and
 /// 2 processes do not stop sqll; each other point gives the result of the
 /// strict mode (T4 changes the per-file points). Also a lint with a
 /// violation, a fix, a parse, and the dialects, which do not fail closed.
+///
+/// The test calculates the rules that sqll does not have: the 79 codes of
+/// `RULES` less the rules of the `sqll rules` table. Thus a new rule does
+/// not change this test.
 #[test]
 fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
     let dir = scratch("strict-fail-closed");
     let config = (".sqlfluff", "[sqlfluff]\ndialect = ansi\n");
+    let all: Vec<&str> = sqll_lint::RULES.iter().map(|r| r.code).collect();
+    assert_eq!(all.len(), 79);
+    let (_, table) = in_each_mode(&dir, &[config], &["rules"]);
+    let has = table_codes(&table.1);
+    // The table has only sqlfluff rules, in the code order, each one time,
+    // and the rules of the start data.
+    let in_order: Vec<&str> = all.iter().copied().filter(|c| has.contains(c)).collect();
+    assert_eq!(has, in_order, "{}", table.1);
+    for code in ["CP01", "CP03", "CP04"] {
+        assert!(has.contains(&code), "{code}: {}", table.1);
+    }
+    let missing: Vec<&str> = all.iter().copied().filter(|c| !has.contains(c)).collect();
+    assert!(
+        !missing.is_empty(),
+        "sqll has each rule: the default rules are not a fail-closed point"
+    );
+    let unsupported = format!(
+        "Error: unsupported: rules {}: sqll does not have them yet (S5)\n",
+        missing.join(", ")
+    );
+    let not_checked = format!(
+        "sqll: not checked: {} of {} selected rules (sqll does not have them yet): {}. \
+         Use --strict to stop instead.\n",
+        missing.len(),
+        all.len(),
+        missing.join(", ")
+    );
     let rules = ["--rules", "CP01,CP03,CP04"];
     let with_rules = |command: &str, file: &str| -> Vec<String> {
         let mut v = vec![command.to_string()];
@@ -1498,24 +1544,14 @@ fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
     // strict mode.
     let cases: Vec<(Vec<String>, i32, &str, Option<i32>)> = vec![
         // The default config: rules = all.
-        (
-            vec!["rules".into()],
-            2,
-            "unsupported: rules AL01, AL02",
-            Some(0),
-        ),
+        (vec!["rules".into()], 2, &unsupported, Some(0)),
         (
             vec!["lint".into(), "a.sql".into()],
             2,
-            "unsupported: rules AL01, AL02",
+            &unsupported,
             Some(1),
         ),
-        (
-            vec!["fix".into(), "a.sql".into()],
-            2,
-            "unsupported: rules AL01, AL02",
-            Some(0),
-        ),
+        (vec!["fix".into(), "a.sql".into()], 2, &unsupported, Some(0)),
         // A Jinja tag and an empty file with the templater jinja.
         (with_rules("lint", "j.sql"), 2, jinja, None),
         (with_rules("fix", "j.sql"), 2, jinja, None),
@@ -1589,8 +1625,6 @@ fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
         ),
         (vec!["dialects".into()], 0, "ansi", None),
     ];
-    let not_checked = "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): \
-                       AL01, AL02, ";
     for (args, want_code, want_text, default_code) in &cases {
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
         let (strict, default) = in_each_mode(&dir, &files, &args);
@@ -1605,17 +1639,10 @@ fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
             None => assert_eq!(default, strict, "{args:?}: the default mode"),
             Some(c) => {
                 assert_eq!(default.0, *c, "{args:?}: {}{}", default.1, default.2);
-                assert!(
-                    default.2.starts_with(not_checked),
-                    "{args:?}: {}",
-                    default.2
-                );
-                assert!(
-                    default.2.ends_with("TQ04. Use --strict to stop instead.\n"),
-                    "{args:?}: {}",
-                    default.2
-                );
-                assert_eq!(default.2.lines().count(), 1, "{args:?}: {}", default.2);
+                // One line: the count and the code of each rule that sqll
+                // does not have.
+                assert_eq!(default.2, not_checked, "{args:?}");
+                assert_eq!(strict.2, unsupported, "{args:?}");
             }
         }
     }
