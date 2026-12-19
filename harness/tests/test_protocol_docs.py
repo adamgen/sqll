@@ -90,7 +90,7 @@ def test_each_canonical_document_is_a_5_minute_read(name):
 
 
 def names_table() -> dict[str, str]:
-    part = read("AGENTS.md").split("\n## Names: write the goal with each name\n", 1)[1]
+    part = read("AGENTS.md").split("\n## Names: the goal of each name\n", 1)[1]
     rows = re.findall(r"(?m)^\| (.+?) \| (.+?) \|$", part)
     return {name: goal for name, goal in rows if name not in ("Name", "---")}
 
