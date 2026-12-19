@@ -101,7 +101,8 @@ def test_sqll_passes_each_dialect_case_and_each_other_failure_is_unsupported():
     ids = {c.id for c in SUITES["rules"].discover(SQLFLUFF_ROOT)}
     passed = ids - set(known)
     assert len(passed) == 104
-    assert all(i.split("/")[1] in ("CP01", "CP02", "CP03", "CP04", "CP05") for i in passed)
+    have = ("CP01", "CP02", "CP03", "CP04", "CP05")
+    assert all(i.split("/")[1] in have for i in passed)
     assert not [i for i in known if i.startswith("dialects/")]
     assert RECORDED["tools"]["sqll"]["preflight"] == {
         "fresh_build": True,

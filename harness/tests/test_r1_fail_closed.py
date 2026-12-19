@@ -190,10 +190,12 @@ def test_the_rule_codes_after_base_leave_a_list_of_the_base_output():
     got = fc.less_rules(base, ["CP02", "CP05"])
     assert got == {
         **base,
-        "stderr": "Error: unsupported: rules AL01, CV01: sqll does not have them yet (S5)\n",
+        "stderr": "Error: unsupported: rules AL01, CV01: sqll does not have them "
+        "yet (S5)\n",
     }
     # Only a list of the strict error changes.
-    other = {**base, "stderr": "sqll: not checked: CP02 (a reason).\n", "stdout": "CP02"}
+    line = "sqll: not checked: CP02 (a reason).\n"
+    other = {**base, "stderr": line, "stdout": "CP02"}
     assert fc.less_rules(other, ["CP02"]) == other
 
 
@@ -244,7 +246,8 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
     missing = [c for c in codes if c not in SQLL_RULES]
     line = (
         f"sqll: not checked: {len(missing)} of 79 selected rules "
-        "(sqll does not have them yet): " + ", ".join(missing)
+        "(sqll does not have them yet): "
+        + ", ".join(missing)
         + ". Use --strict to stop instead.\n"
     )
     for name, code in (
