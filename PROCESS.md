@@ -87,3 +87,17 @@ Stones that do not need each other run in parallel, one track for each.
 8. One orchestrator starts and stops the tracks. It is the only editor of
    PROCESS.md, STONES.md, and the STATUS.md index. It makes these changes
    in Core track pull requests.
+
+## Velocity
+
+Request of the human owner (2026-12-18): track the speed of the work and
+what each feature costs. `scripts/velocity` keeps the log in
+`results/velocity/`.
+
+1. After each merge, the merge step runs `scripts/velocity log <PR>`
+   (size, time open, reviews, and the passing rule, autofix, and
+   templater cases before and after) and commits the line with the next
+   change of the track.
+2. After each workflow run, the orchestrator runs `scripts/velocity tokens
+   <run folder>` (the tokens of each agent, by feature and task).
+3. `scripts/velocity report` sums the log by feature and by week.
