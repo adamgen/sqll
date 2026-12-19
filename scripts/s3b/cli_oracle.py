@@ -316,7 +316,7 @@ SCENARIOS = [
     ),
     sc(
         "lint a group with rules that sqll does not have",
-        ["lint", "--dialect", "ansi", "--rules", "capitalisation", "a.sql"],
+        ["lint", "--dialect", "ansi", "--rules", "core", "a.sql"],
         sqll="unsupported",
     ),
     sc(
