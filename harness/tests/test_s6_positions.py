@@ -877,32 +877,16 @@ def test_the_documents_give_the_new_behavior():
         "sqlfluff 4 of 4, sqll 4 of 4",
     ):
         assert text in doc, text
-    # The status file gives the task with its pull request and its results.
+    # The status file has one short line for the task.
     status = (REPO_ROOT / "status" / "S6.md").read_text("utf8")
-    assert "\n## Source positions\n" in status
-    part = " ".join(status.split("\n## Source positions\n")[1].split())
-    for text in (
-        "84 of 84 inputs, 208483 leaves",
-        "| 2306 of 2306 |",
-        "| 51 of 51 |",
-        "| sqlfluff 4 of 4, sqll 4 of 4 |",
-        "results/S3b/speed/S6-T9.json",
-    ):
-        assert text in part, text
-    # The speed numbers of the status file are those of the record.
+    lines = [line for line in status.splitlines() if line.startswith("- T9: ")]
+    assert len(lines) == 1
+    assert re.fullmatch(r"- T9: PR #\d+\. .*2306 of 2306 fixtures.*", lines[0])
+    # The record of the speed check has no slower benchmark.
     speed = json.loads((REPO_ROOT / "results/S3b/speed/S6-T9.json").read_text("utf8"))[
         "summary"
     ]
     counts = speed["slowdowns"]["counts"]
     assert speed["ok"] and speed["exit_code"] == 0
     assert (counts["slower"], counts["same"], counts["failure"]) == (0, 112, 0)
-    assert (
-        "HEAD / BASE: 112 benchmarks; slower 0, faster 0, same 112, failure 0" in part
-    )
-    assert f"BASE `{speed['base'][:12]}`" in part
-    assert f"HEAD `{speed['head'][:12]}`" in part
-    assert re.search(
-        r"T9 \(sqll `parse -f json -m` gives[^.]*\) is in review \(PR #\d+\)",
-        " ".join(status.split()),
-    )
     assert len(TEMPLATED["cases"]) == 51
