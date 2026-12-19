@@ -150,8 +150,8 @@ jobs:
           # (harness/tests/test_s6_ci.py checks it).
           S6_SCRIPTS: scripts/s6
         run: |
-          uv run --frozen --project harness ruff check harness ci $ORACLES scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S6_SCRIPTS $S4_SCRIPTS
-          uv run --frozen --project harness ruff format --check harness ci $ORACLES scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S6_SCRIPTS $S4_SCRIPTS
+          uv run --frozen --project harness ruff check harness ci $ORACLES scripts/build-sqll scripts/velocity scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S6_SCRIPTS $S4_SCRIPTS
+          uv run --frozen --project harness ruff format --check harness ci $ORACLES scripts/build-sqll scripts/velocity scripts/speed-check scripts/s3 scripts/s3b $S7_SCRIPTS $S6_SCRIPTS $S4_SCRIPTS
 
       - name: Unit tests
         env:

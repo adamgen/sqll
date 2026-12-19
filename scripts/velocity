@@ -1,0 +1,459 @@
+#!/usr/bin/env python3
+"""Velocity log of sqll: one record for each merged pull request, the token
+use of the agents for each feature, and a report by feature and by week.
+
+Request of the human owner (2026-12-18): track the speed of the work and
+what each feature costs. PROCESS.md, "Velocity".
+
+Commands:
+  scripts/velocity log PR [PR ...]   add or replace the record of each
+                                     merged pull request
+  scripts/velocity backfill          add a record for each merged pull
+                                     request that has no record
+  scripts/velocity tokens DIR [...]  add the token use of each agent of
+                                     the workflow transcript folders DIR
+  scripts/velocity report [--by feature|week|both] [--json]
+
+Files (one JSON object on each line, sorted, no duplicates):
+  results/velocity/prs.jsonl     the merged pull requests
+  results/velocity/tokens.jsonl  the token use of each workflow agent
+
+A record of a pull request has: pr, title, branch, feature (the track of
+tracks.yml whose branch glob matches the branch; "core" if no glob
+matches), created, merged, week (ISO), hours_open, additions, deletions,
+changed_files, commits, reviews, and the passing fixture cases before
+(first parent of the merge commit) and after (the merge commit):
+rules_before, rules_after, autofix_before, autofix_after,
+templater_before, templater_after. The number of passing cases is the
+total of the suite less the lines of known_failures/sqll.txt for that
+suite. A value is null only if that commit has no known_failures/sqll.txt
+(the pull requests before the file was added). If the merge commit is not
+in the local clone, `log` fetches it from origin, and stops with an error
+if it cannot. Only `gh api` REST calls and `git` are used.
+
+The reviews are the reviews of pulls/N/reviews and the issue comments
+whose first line starts with "## Review" (this repository posts most
+reviews as issue comments).
+
+A token record has: run, agent, label (for example "author:S5:T9:1"),
+role, feature, task, start, end, week, requests, input, output,
+cache_read, cache_write. It has no model name. The feature is a track of
+tracks.yml: a stone of the label gives its track (R1: release), and a part
+of a stone or track (S9-sqll) gives the track before the "-" (S9). The
+task is a task name (T9, C3) or null (for example "plan:S5:1", where 1 is
+the attempt).
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import fnmatch
+import json
+import re
+import subprocess
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "results" / "velocity"
+PRS = OUT / "prs.jsonl"
+TOKENS = OUT / "tokens.jsonl"
+REPO = "adamgen/sqll"
+KNOWN = "known_failures/sqll.txt"
+# The number of cases of each suite of the pinned sqlfluff (STATUS.md,
+# S3b: rules 2527, autofix 61, templater 43).
+TOTALS = {"rules": 2527, "autofix": 61, "templater": 43}
+
+
+def run(cmd: list[str], check: bool = True) -> str:
+    done = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if check and done.returncode != 0:
+        sys.exit(f"velocity: {' '.join(cmd)} failed: {done.stderr.strip()}")
+    return done.stdout
+
+
+def gh(path: str) -> object:
+    return json.loads(run(["gh", "api", path]))
+
+
+def gh_all(path: str) -> list:
+    """All the pages of a GitHub REST list."""
+    rows, page = [], 1
+    sep = "&" if "?" in path else "?"
+    while True:
+        batch = gh(f"{path}{sep}per_page=100&page={page}")
+        rows += batch
+        if len(batch) < 100:
+            return rows
+        page += 1
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [
+        json.loads(line) for line in path.read_text("utf8").splitlines() if line.strip()
+    ]
+
+
+def write_jsonl(path: Path, rows: list[dict], key) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = sorted(rows, key=key)
+    path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), "utf8")
+
+
+def track_globs(text: str | None = None) -> list[tuple[str, list[str]]]:
+    """The branch globs of each track of tracks.yml, in file order."""
+    text = text if text is not None else (ROOT / "tracks.yml").read_text("utf8")
+    found, track = [], None
+    for line in text.splitlines():
+        m = re.match(r"^  ([A-Za-z0-9-]+):\s*$", line)
+        if m:
+            track = m.group(1)
+            continue
+        m = re.match(r"^    branches:\s*\[(.*)\]\s*$", line)
+        if m and track:
+            found.append(
+                (track, [b.strip() for b in m.group(1).split(",") if b.strip()])
+            )
+    return found
+
+
+def track_stones(text: str | None = None) -> dict[str, str]:
+    """The track of each stone of tracks.yml (for example R1: release)."""
+    text = text if text is not None else (ROOT / "tracks.yml").read_text("utf8")
+    found, track = {}, None
+    for line in text.splitlines():
+        m = re.match(r"^  ([A-Za-z0-9-]+):\s*$", line)
+        if m:
+            track = m.group(1)
+            continue
+        m = re.match(r"^    stones:\s*\[(.*)\]\s*$", line)
+        if m and track:
+            for stone in m.group(1).split(","):
+                found.setdefault(stone.strip(), track)
+    return found
+
+
+def feature_of(branch: str, globs: list[tuple[str, list[str]]]) -> str:
+    # A track other than core first: core has the widest globs.
+    for track, patterns in sorted(globs, key=lambda t: t[0] == "core"):
+        if any(fnmatch.fnmatchcase(branch, p) for p in patterns):
+            return track
+    return "core"
+
+
+def week_of(stamp: str) -> str:
+    day = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    year, week, _ = day.isocalendar()
+    return f"{year}-W{week:02d}"
+
+
+def passing(known: str | None) -> dict[str, int | None]:
+    if known is None:
+        return {s: None for s in TOTALS}
+    fails = defaultdict(int)
+    for line in known.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            fails[line.split("/", 1)[0]] += 1
+    return {s: TOTALS[s] - fails[s] for s in TOTALS}
+
+
+def ensure_commit(sha: str, cwd: Path = ROOT) -> None:
+    """Fetch the commit from origin if it is not in the clone; else stop."""
+
+    def have() -> bool:
+        return (
+            subprocess.run(
+                ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                cwd=cwd,
+                capture_output=True,
+            ).returncode
+            == 0
+        )
+
+    if have():
+        return
+    subprocess.run(
+        ["git", "fetch", "--quiet", "origin", sha], cwd=cwd, capture_output=True
+    )
+    if not have():
+        sys.exit(f"velocity: commit {sha} is not in the clone and git fetch failed")
+
+
+def known_at(sha: str | None) -> str | None:
+    if not sha:
+        return None
+    done = subprocess.run(
+        ["git", "show", f"{sha}:{KNOWN}"], cwd=ROOT, capture_output=True, text=True
+    )
+    return done.stdout if done.returncode == 0 else None
+
+
+def parent_of(sha: str) -> str | None:
+    out = run(["git", "rev-list", "--parents", "-n", "1", sha], check=False).split()
+    return out[1] if len(out) > 1 else None
+
+
+def pr_record(pr: dict, reviews: int, globs) -> dict:
+    created, merged = pr["created_at"], pr["merged_at"]
+    hours = (
+        dt.datetime.fromisoformat(merged.replace("Z", "+00:00"))
+        - dt.datetime.fromisoformat(created.replace("Z", "+00:00"))
+    ).total_seconds() / 3600
+    after_sha = pr.get("merge_commit_sha")
+    before = passing(known_at(parent_of(after_sha))) if after_sha else passing(None)
+    after = passing(known_at(after_sha))
+    rec = {
+        "pr": pr["number"],
+        "title": pr["title"],
+        "branch": pr["head"]["ref"],
+        "feature": feature_of(pr["head"]["ref"], globs),
+        "created": created,
+        "merged": merged,
+        "week": week_of(merged),
+        "hours_open": round(hours, 2),
+        "additions": pr["additions"],
+        "deletions": pr["deletions"],
+        "changed_files": pr["changed_files"],
+        "commits": pr["commits"],
+        "reviews": reviews,
+    }
+    for suite in TOTALS:
+        rec[f"{suite}_before"] = before[suite]
+        rec[f"{suite}_after"] = after[suite]
+    return rec
+
+
+def review_count(reviews: list[dict], comments: list[dict]) -> int:
+    """The pull request reviews plus the issue comments that are reviews
+    (first line starts with "## Review", for example "## Review round 2")."""
+    posted = sum(
+        1 for c in comments if (c.get("body") or "").lstrip().startswith("## Review")
+    )
+    return len(reviews) + posted
+
+
+def fetch(number: int, globs) -> dict | None:
+    pr = gh(f"repos/{REPO}/pulls/{number}")
+    if not pr.get("merged_at"):
+        print(f"velocity: #{number} is not merged; no record", file=sys.stderr)
+        return None
+    reviews = review_count(
+        gh_all(f"repos/{REPO}/pulls/{number}/reviews"),
+        gh_all(f"repos/{REPO}/issues/{number}/comments"),
+    )
+    if pr.get("merge_commit_sha"):
+        ensure_commit(pr["merge_commit_sha"])
+    return pr_record(pr, reviews, globs)
+
+
+def upsert_prs(records: list[dict]) -> None:
+    rows = {r["pr"]: r for r in read_jsonl(PRS)}
+    for r in records:
+        rows[r["pr"]] = r
+    write_jsonl(PRS, list(rows.values()), key=lambda r: r["pr"])
+
+
+def merged_numbers() -> list[int]:
+    numbers, page = [], 1
+    while True:
+        batch = gh(f"repos/{REPO}/pulls?state=closed&per_page=100&page={page}")
+        numbers += [p["number"] for p in batch if p.get("merged_at")]
+        if len(batch) < 100:
+            return sorted(numbers)
+        page += 1
+
+
+# --- Tokens -----------------------------------------------------------------
+
+LABEL = re.compile(
+    r"^(?P<role>[A-Za-z0-9-]+)(?::(?P<feature>[A-Za-z0-9-]+))?(?::(?P<task>[A-Za-z0-9-]+))?"
+)
+# A task name of STONES.md (T9) or of the Core track (C3). Not the attempt
+# number of "plan:S5:1".
+TASK = re.compile(r"^[TC]\d+$")
+
+
+def feature_track(name: str, tracks: list[str], stones: dict[str, str]) -> str:
+    """The track of a label feature: a track, a stone (R1: release), or a
+    part of a track or stone (S9-sqll: S9). Else the name itself."""
+    if name in tracks:
+        return name
+    if name in stones:
+        return stones[name]
+    head = name.split("-", 1)[0]
+    if head != name:
+        if head in tracks:
+            return head
+        if head in stones:
+            return stones[head]
+    return name
+
+
+def agent_tokens(jsonl: Path, meta: dict, run_id: str) -> dict | None:
+    last: dict[str, dict] = {}
+    stamps = []
+    for line in jsonl.read_text("utf8").splitlines():
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if d.get("timestamp"):
+            stamps.append(d["timestamp"])
+        msg = d.get("message") if d.get("type") == "assistant" else None
+        if isinstance(msg, dict) and msg.get("usage"):
+            # One request can write more than one line with the same usage.
+            last[d.get("requestId") or d.get("uuid")] = msg["usage"]
+    if not stamps:
+        return None
+    label = meta.get("description", "")
+    m = LABEL.match(label)
+    role, feature, task = (
+        (m.group("role"), m.group("feature"), m.group("task"))
+        if m
+        else ("", None, None)
+    )
+    if task and not TASK.match(task):
+        task = None
+    tot = defaultdict(int)
+    for u in last.values():
+        tot["input"] += u.get("input_tokens", 0)
+        tot["output"] += u.get("output_tokens", 0)
+        tot["cache_read"] += u.get("cache_read_input_tokens", 0)
+        tot["cache_write"] += u.get("cache_creation_input_tokens", 0)
+    return {
+        "run": run_id,
+        "agent": jsonl.stem.removeprefix("agent-"),
+        "label": label,
+        "role": role,
+        "feature": feature or "other",
+        "task": task,
+        "start": min(stamps),
+        "end": max(stamps),
+        "week": week_of(min(stamps)),
+        "requests": len(last),
+        **{k: tot[k] for k in ("input", "output", "cache_read", "cache_write")},
+    }
+
+
+def tokens(dirs: list[Path]) -> int:
+    rows = {(r["run"], r["agent"]): r for r in read_jsonl(TOKENS)}
+    stones = track_stones()
+    names = [t for t, _ in track_globs()]
+    added = 0
+    for d in dirs:
+        for jsonl in sorted(d.glob("agent-*.jsonl")):
+            meta_path = jsonl.with_suffix(".meta.json")
+            meta = json.loads(meta_path.read_text("utf8")) if meta_path.exists() else {}
+            rec = agent_tokens(jsonl, meta, d.name)
+            if rec:
+                # The labels of the workflow use the stone (R1) or a part
+                # (S9-sqll); the pull request records use the track.
+                rec["feature"] = feature_track(rec["feature"], names, stones)
+                rows[(rec["run"], rec["agent"])] = rec
+                added += 1
+    write_jsonl(
+        TOKENS, list(rows.values()), key=lambda r: (r["run"], r["start"], r["agent"])
+    )
+    return added
+
+
+# --- Report -----------------------------------------------------------------
+
+
+def summarize(prs: list[dict], toks: list[dict], by: str) -> dict[str, dict]:
+    out: dict[str, dict] = defaultdict(lambda: defaultdict(float))
+    for r in prs:
+        g = out[r[by]]
+        g["prs"] += 1
+        g["lines"] += r["additions"] + r["deletions"]
+        g["hours_open"] += r["hours_open"]
+        if r["rules_before"] is not None and r["rules_after"] is not None:
+            g["rules_gained"] += r["rules_after"] - r["rules_before"]
+    for t in toks:
+        g = out[t[by]]
+        g["agents"] += 1
+        g["output_tokens"] += t["output"]
+        g["input_tokens"] += t["input"] + t["cache_read"] + t["cache_write"]
+    result = {}
+    for key in sorted(out):
+        g = dict(out[key])
+        n = g.get("prs", 0)
+        g["mean_hours_open"] = round(g.pop("hours_open", 0) / n, 1) if n else None
+        result[key] = {
+            k: (int(v) if isinstance(v, float) and v.is_integer() else v)
+            for k, v in g.items()
+        }
+    return result
+
+
+def table(title: str, data: dict[str, dict]) -> str:
+    cols = [
+        "prs",
+        "lines",
+        "mean_hours_open",
+        "rules_gained",
+        "agents",
+        "input_tokens",
+        "output_tokens",
+    ]
+    lines = [
+        f"## {title}",
+        "",
+        "| key | " + " | ".join(cols) + " |",
+        "|" + "---|" * (len(cols) + 1),
+    ]
+    for key, g in data.items():
+        lines.append(
+            f"| {key} | "
+            + " | ".join(
+                str(g.get(c, 0) if g.get(c) is not None else "-") for c in cols
+            )
+            + " |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="velocity")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("log")
+    p.add_argument("prs", type=int, nargs="+")
+    sub.add_parser("backfill")
+    p = sub.add_parser("tokens")
+    p.add_argument("dirs", type=Path, nargs="+")
+    p = sub.add_parser("report")
+    p.add_argument("--by", choices=["feature", "week", "both"], default="both")
+    p.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+
+    if a.cmd in ("log", "backfill"):
+        globs = track_globs()
+        if a.cmd == "log":
+            numbers = a.prs
+        else:
+            have = {r["pr"] for r in read_jsonl(PRS)}
+            numbers = [n for n in merged_numbers() if n not in have]
+        recs = [r for r in (fetch(n, globs) for n in numbers) if r]
+        upsert_prs(recs)
+        print(f"velocity: {len(recs)} pull request records in {PRS.relative_to(ROOT)}")
+    elif a.cmd == "tokens":
+        n = tokens(a.dirs)
+        print(f"velocity: {n} agent records in {TOKENS.relative_to(ROOT)}")
+    else:
+        prs, toks = read_jsonl(PRS), read_jsonl(TOKENS)
+        keys = ["feature", "week"] if a.by == "both" else [a.by]
+        data = {k: summarize(prs, toks, k) for k in keys}
+        if a.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("\n".join(table(f"By {k}", data[k]) for k in keys))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

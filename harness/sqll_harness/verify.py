@@ -511,8 +511,8 @@ S4_SCRIPTS = "scripts/s4 scripts/s4/parity"
 S6_SCRIPTS = "scripts/s6"
 # The Python files that the lint job checks with ruff, after harness and ci.
 LINTED = (
-    f"{ORACLES} scripts/build-sqll scripts/speed-check scripts/s3 scripts/s3b"
-    f" {S7_SCRIPTS} {S6_SCRIPTS} {S4_SCRIPTS}"
+    f"{ORACLES} scripts/build-sqll scripts/velocity scripts/speed-check"
+    f" scripts/s3 scripts/s3b {S7_SCRIPTS} {S6_SCRIPTS} {S4_SCRIPTS}"
 )
 ORACLE_PY = '"$SQLL_TOOLS_DIR/sqlfluff-oracle/bin/python"'
 RS_PY = '"$SQLL_TOOLS_DIR/sqlfluff-rs-oracle/bin/python"'

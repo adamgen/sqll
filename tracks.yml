@@ -53,6 +53,8 @@ tracks:
       - status/S2.md
       - status/S3b.md
       - results/S3b/**
+      # The velocity log (PROCESS.md, "Velocity"; scripts/velocity).
+      - results/velocity/**
       # The sqll code and its live CI gates. S3 made them; S3b (task C3)
       # moved them to core when S3 was approved (STONES.md, S3b exit 3).
       # scripts/**, harness/**, ci/**, and known_failures/** above also
