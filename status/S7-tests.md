@@ -62,6 +62,7 @@ The S7-tests track writes this file (PROCESS.md, "Tracks").
   - T21 (trace oracle and case runner, extension 6; goal: the trace oracle
     maps and proves the other calls of the CLI nodes, and fails closed on
     each other call), PR #128.
+  - T21, PR #128: done. The 4 refused call types map. 2 proof nodes.
 
   The other 6 tasks are not started. The table "S7-tests tasks"
   gives each task with its goal, in the order of the plan.
@@ -2202,9 +2203,10 @@ templater stone).
   to the path. The runner now fails closed (status error, `OuterConfig`) if
   a folder above its temporary folder has a config or ignore file
   (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pep8.ini`, `pyproject.toml`,
-  `.sqlfluffignore`). A `cwd: tmp` case and a `tmp_folder` case with no
-  `files` do not read these folders (`load_config_up_to_path` reads from the
-  common folder of the path and the working folder). Test:
+  `.sqlfluffignore`). Correction of 2026-12-19: the check is for each
+  `tmp_folder` case, because a case with no `files` that gives its folder
+  as a path to lint also reads these folders (design record, "Case
+  runner"). A `cwd: tmp` case does not read them. Test:
   `test_a_config_file_above_the_temporary_folder_is_an_error` (each of the 6
   names in 2 folders above the folder).
 - N2: "Plan data (T21)" now says that the columns "No traced call" and

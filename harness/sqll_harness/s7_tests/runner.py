@@ -115,9 +115,15 @@ def outer_config_files(folder: Path) -> list[Path]:
     parent, to the root of the file system). For a path in a temporary
     folder and the working folder in the sqlfluff root, sqlfluff reads the
     config files of each folder from their common folder (the root of the
-    file system) to the path, so such a file changes the run of a case."""
+    file system) to the path, so such a file changes the run of a case.
+    sqlfluff reads the parents of the path as given, so the parents of the
+    path as given and of the resolved path are examined (a link in the path
+    gives 2 sets of parents)."""
+    parents: dict[Path, None] = {}
+    for path in (folder.absolute(), folder.resolve()):
+        parents.update(dict.fromkeys(path.parents))
     found = []
-    for parent in folder.resolve().parents:
+    for parent in parents:
         found += [parent / n for n in OUTER_FILES if (parent / n).is_file()]
     return found
 
@@ -655,11 +661,13 @@ def run_cli(run: ToolRun, case: Case) -> list[str]:
             path = tmp / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(file_bytes(content))
-        if case.tmp_folder and case.files:
-            # T21: the case runs in the sqlfluff root with files in its
-            # folder, so sqlfluff reads the config files of the folders above
-            # the folder. The trace checks these folders only for the folder
-            # of the node; a file above the folder of the runner is an error.
+        if case.tmp_folder:
+            # T21: the case runs in the sqlfluff root with its folder in the
+            # argv, so sqlfluff reads the config files of the folders above
+            # the folder for a path to lint in it (a file of the case, or
+            # the folder: also a case with no files can give it). The trace
+            # checks these folders only for the folder of the node; a file
+            # above the folder of the runner is an error.
             outer = outer_config_files(tmp)
             if outer:
                 raise OuterConfig(

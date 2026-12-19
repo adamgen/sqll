@@ -539,30 +539,49 @@ def test_a_config_file_above_the_temporary_folder_is_an_error(tmp_path, monkeypa
     # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
     # maps and proves the other calls of the CLI nodes, and fails closed on
     # each other call), review finding N1: a case in the sqlfluff root with
-    # files in its temporary folder. sqlfluff reads the config files of each
-    # folder from the root of the file system to a path in the folder, so a
-    # config or ignore file above the folder of the runner is an error.
+    # its temporary folder in the argv. sqlfluff reads the config files of
+    # each folder from the root of the file system to a path in the folder,
+    # so a config or ignore file above the folder of the runner is an error.
     run = fake_run(tmp_path, script=FILE_SCRIPT)
     temp = tmp_path / "outer" / "temp"
     temp.mkdir(parents=True)
     monkeypatch.setattr(runner.tempfile, "tempdir", str(temp))
-    case = cli_case(
-        argv=["show", "{tmp}/a.sql"],
-        tmp_folder=True,
-        files={"a.sql": "s"},
-        checks={"exit_code": 0},
+    ok = {"exit_code": 0}
+    with_file = cli_case(
+        argv=["show", "{tmp}/a.sql"], tmp_folder=True, files={"a.sql": "s"}, checks=ok
     )
-    assert runner.run_case(run, case).status == PASS
+    # A case with no files can also give its folder as a path to lint
+    # (sqlfluff then reads the folders above it), so the check is for each
+    # case in the sqlfluff root with a folder, also for a case with only an
+    # output file in the folder.
+    no_files = cli_case(argv=["lint", "{tmp}"], tmp_folder=True, checks=ok)
+    output_only = cli_case(
+        argv=["out", "{tmp}/out.json"],
+        tmp_folder=True,
+        checks={"exit_code": 0, "files": {"out.json": {"lines": 1}}},
+    )
+    root_cases = (with_file, no_files, output_only)
+    # A case that runs in its folder does not read the folders above it:
+    # sqlfluff reads the config files from the working folder to the path,
+    # and between the path and the common folder of the path and the home
+    # (the home of the runner and the folder of the case are in one folder).
+    in_folder = cli_case(
+        argv=["show", "{tmp}/a.sql"], cwd="tmp", files={"a.sql": "s"}, checks=ok
+    )
+    for case in (*root_cases, in_folder):
+        assert runner.run_case(run, case) == CaseOutcome("c", PASS)
     for name in runner.OUTER_FILES:
         for folder in (tmp_path / "outer", temp):
             config = folder / name
             config.write_text("[sqlfluff]\n")
-            out = runner.run_case(run, case)
-            assert out.status == ERROR, (name, out)
-            assert out.reason == (
-                "OuterConfig: a folder above the temporary folder has a config"
-                f" or ignore file: {config}"
-            )
+            for case in root_cases:
+                out = runner.run_case(run, case)
+                assert out.status == ERROR, (name, case.argv, out)
+                assert out.reason == (
+                    "OuterConfig: a folder above the temporary folder has a config"
+                    f" or ignore file: {config}"
+                )
+            assert runner.run_case(run, in_folder) == CaseOutcome("c", PASS)
             config.unlink()
     assert set(runner.OUTER_FILES) == {
         ".sqlfluff",
@@ -574,24 +593,42 @@ def test_a_config_file_above_the_temporary_folder_is_an_error(tmp_path, monkeypa
     }
     # A config folder (not a file) is not a config file.
     (temp / ".sqlfluff").mkdir()
-    assert runner.run_case(run, case).status == PASS
-    (temp / ".sqlfluff").rmdir()
-    (temp / ".sqlfluff").write_text("[sqlfluff]\n")
-    # A case with no files in its folder (for example an output file only)
-    # and a case that runs in its folder do not read the folders above it:
-    # sqlfluff reads the config files from the working folder to the path.
-    case = cli_case(
-        argv=["out", "{tmp}/out.json"],
-        tmp_folder=True,
-        checks={"exit_code": 0, "files": {"out.json": {"lines": 1}}},
-    )
-    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    for case in root_cases:
+        assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+
+
+def test_a_config_file_above_a_link_to_the_temporary_folder_is_an_error(
+    tmp_path, monkeypatch
+):
+    # T21: sqlfluff reads the parents of a path as given, not of the
+    # resolved path (data of 2026-12-19: with a/link -> b/real, "lint
+    # a/link/temp/q.sql" in the sqlfluff root reads a/pyproject.toml and not
+    # b/pyproject.toml). The runner examines the parents of the two paths.
+    run = fake_run(tmp_path, script=FILE_SCRIPT)
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b" / "real" / "temp").mkdir(parents=True)
+    (tmp_path / "a" / "link").symlink_to(tmp_path / "b" / "real")
+    temp = tmp_path / "a" / "link" / "temp"
+    monkeypatch.setattr(runner.tempfile, "tempdir", str(temp))
     case = cli_case(
         argv=["show", "{tmp}/a.sql"],
-        cwd="tmp",
+        tmp_folder=True,
         files={"a.sql": "s"},
         checks={"exit_code": 0},
     )
+    assert runner.run_case(run, case) == CaseOutcome("c", PASS)
+    for folder in (tmp_path / "a", tmp_path / "b", tmp_path / "b" / "real"):
+        config = folder / "pyproject.toml"
+        config.write_text("[tool.other]\n")
+        out = runner.run_case(run, case)
+        assert out.status == ERROR, (folder, out)
+        assert out.reason.startswith(
+            "OuterConfig: a folder above the temporary folder has a config or"
+            " ignore file: "
+        )
+        found = out.reason.partition("file: ")[2].split(", ")
+        assert {Path(p).resolve() for p in found} == {config.resolve()}
+        config.unlink()
     assert runner.run_case(run, case) == CaseOutcome("c", PASS)
 
 

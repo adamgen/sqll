@@ -309,16 +309,29 @@ run the S7 suites.
   `{tmp}`, as the trace oracle does. The runner writes the bytes of each
   file of the case, and reads the files of the folder after the run in the
   form of the case format (T21: before, it read each file as text and
-  replaced the bytes that are not UTF-8). A `tmp_folder` case with `files`
+  replaced the bytes that are not UTF-8). A `tmp_folder` case
   runs in the sqlfluff root with paths in its folder, so sqlfluff reads the
-  config files of each folder from the root of the file system to the path
-  (`load_config_up_to_path`: the common folder of the path and the working
+  config files of each folder from the root of the file system to a path
+  that it lints (`load_config_up_to_path` and the ignore files of
+  `paths_from_path`: the common folder of the path and the working
   folder is `/`). Thus the runner fails closed (status error,
   `OuterConfig`) if a folder above its temporary folder has a config or
   ignore file (`.sqlfluff`, `setup.cfg`, `tox.ini`, `pep8.ini`,
-  `pyproject.toml`, `.sqlfluffignore`) (T21, review finding N1). A `cwd:
-  tmp` case and a `tmp_folder` case with no `files` (for example only an
-  output file in the folder) do not read these folders.
+  `pyproject.toml`, `.sqlfluffignore`) (T21, review finding N1). The check
+  is for each `tmp_folder` case: a case with no `files` can also give its
+  folder as a path to lint (data of 2026-12-19: `lint --dialect ansi
+  <empty folder>` in the sqlfluff root gives exit code 0, and exit code 2
+  with a `pyproject.toml` that is not TOML in the folder above). A case
+  with only an output file in its folder does not read these folders, but
+  the check does not read the argv, so it is also for that case. sqlfluff
+  reads the parents of a path as given, not of the resolved path, so the
+  runner examines the parents of the 2 paths (a link in the path of the
+  temporary folder). A `cwd: tmp` case does not read these folders:
+  sqlfluff reads the config files of the folders from the working folder
+  to the path, and of the folders between the path and the common folder of
+  the path and the home, without these 2 ends. The home of the runner (an
+  empty folder) and the folder of the case are in the same temp folder, so
+  no folder is between them.
   `sqlfluff-rs` gets the layer of its adapter
   (`harness/sqlfluff-rs.md`) as `--config <file>` after the command, for
   `lint`, `fix`, `format`, `parse`, and `render`. A case that gives
@@ -1160,7 +1173,7 @@ defaults (`FluffConfig.from_root` in the folder, with an empty home).
      another name: the trace and the runner write `{tmp}` for it in the
      outputs. The map does not check the folders above the folder of the
      runner (the trace checks those of the node); the runner checks them
-     for a `tmp_folder` case with `files` and fails closed on a config or
+     for each `tmp_folder` case and fails closed on a config or
      ignore file there (see "Case runner"). The trace reads the
      folder before and after the call, not the submodule: a call that
      writes a file in the submodule root (for example `--write-output
