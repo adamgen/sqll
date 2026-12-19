@@ -4,30 +4,37 @@ A speed change must not change a tree (CONSTITUTION.md, "Conflicts"). The
 guard runs sqll on each of the 84 S2 parse inputs (harness/bench.md,
 "Inputs"), with no option and with -m (the meta segments), and compares the
 stdout (sha256 and size), the stderr, and the exit code with RECORD_FILE.
-The record is the output of the sqll of main at REFERENCE_COMMIT: the T11
-port with the T12 limit changes, before any speed change. Thus a change of a
-tree, of a meta segment, or of the JSON output fails the guard.
+The record of the runs with no option is the output of the sqll of main at
+REFERENCE_COMMIT: the T11 port with the T12 limit changes, before any speed
+change. The record of the runs with -m is the output of the build of S6 T9
+("meta_reference" in the record): from S6 T9, sqll parse -m gives the 6
+source position keys and the record shape of sqlfluff parse -m, thus the -m
+output of each earlier build is different. Thus a change of a tree, of a
+meta segment, of a position, or of the JSON output fails the guard.
 
 Commands (run them with the harness Python from the repository root):
 
     uv run --frozen --project harness python scripts/s3/tree_guard.py check [--binary B]
-    uv run --frozen --project harness python scripts/s3/tree_guard.py record --binary B
+    uv run --frozen --project harness python scripts/s3/tree_guard.py record --binary B [--runs meta]
 
 "check" (CI job build, scripts/verify) fails if the binary is not a fresh
 build of the worktree (sqll-harness tools), if the inputs are not those of
 the S2 definitions, or if an input is missing, extra, or different. The
 default binary is out/sqll/bin/sqll (SQLL_BIN). "record" writes RECORD_FILE
 with the output of B. It also runs sqlfluff 4.4.0 (the tool venv) on each
-input and records where the sqll output equals the sqlfluff output: with no
-option, the stdout bytes and the exit code; with -m, the tree after the
-position keys of sqlfluff are removed (process_struct of the sqlfluff
-test). A change of RECORD_FILE needs a reason in the pull request: it
-changes what the guard protects.
+input and records where the sqll output equals the sqlfluff output: the
+stdout bytes and the exit code, with no option and with -m. "record --runs
+meta" changes only the -m records (and "meta_reference", the -m argv, and
+the -m counts): it fails if the output of B with no option is not that of
+RECORD_FILE, and it does not change a record of a run with no option. A
+change of RECORD_FILE needs a reason in the pull request: it changes what
+the guard protects.
 
 Exit code: 0 pass, 1 a difference, 2 a usage or setup error.
 """
 
 import argparse
+import copy
 import hashlib
 import json
 import subprocess
@@ -43,7 +50,6 @@ from sqll_harness.adapters.base import EmptyHome, isolated_env
 from sqll_harness.bench import definitions as bench_definitions
 from sqll_harness.bench import run as bench_run
 from sqll_harness.bench.inputs import SIZES
-from sqll_harness.compare import record_to_tuple, strip_positions
 from sqll_harness.paths import SQLFLUFF_ROOT, sqlfluff_ref, tools_dir
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +61,18 @@ REFERENCE_COMMIT = "1a2219c4d8bfd3df8db76ef885183f2f7782fdf8"
 RUNS = {"default": [], "meta": ["-m"]}
 PARSE_INPUTS = 84
 TIMEOUT_S = 120
+# The keys of the record that "record --runs meta" does not change.
+HEAD_KEYS = ("kind", "format", "task", "about", "sqlfluff_ref", "reference")
 SQLFLUFF_ARGS = ["parse", "-f", "json", "--templater", "raw", "--ignore-local-config"]
+# The build that gives the -m records: S6 T9 (sqll parse -m gives the source
+# positions, as sqlfluff parse -m does).
+META_REFERENCE_WHAT = (
+    "the sqll build that gave the -m records (scripts/s3/tree_guard.py record "
+    "--runs meta): S6 T9, the first build where sqll parse -m gives the 6 "
+    "source position keys and the record shape of sqlfluff parse -m. The "
+    "output of this build with no option is that of the reference"
+)
+SQLFLUFF_COMPARE = "the stdout bytes and the exit code"
 
 
 class GuardError(Exception):
@@ -161,8 +178,15 @@ def guard(binary: Path, record: dict, folder: Path) -> list[str]:
 # record
 
 
-def sqlfluff_tree(stdout: bytes) -> Any:
-    return record_to_tuple(strip_positions(json.loads(stdout)[0]["segments"]))
+def sqlfluff_argv(run: str) -> list[str]:
+    return [
+        "sqlfluff",
+        *SQLFLUFF_ARGS,
+        *RUNS[run],
+        "--dialect",
+        "D",
+        "DIALECT/SIZE.sql",
+    ]
 
 
 def sqlfluff_equality(
@@ -171,67 +195,109 @@ def sqlfluff_equality(
     inputs: dict[str, str],
     stdouts: dict[tuple[str, str], bytes],
     records: dict[str, dict],
+    runs: tuple[str, ...] = tuple(RUNS),
     runner: Callable[[list[str], Path], subprocess.CompletedProcess] = run_one,
-) -> dict:
-    """Run sqlfluff on each input and add where sqll gives the same output."""
+) -> dict[str, list[str]]:
+    """Run sqlfluff on each input with each of the runs. Write into the
+    record of each input where sqll gives the stdout bytes and the exit code
+    of sqlfluff ("<run>_equal"). Return the inputs that are not equal, for
+    each run."""
     sqlfluff = str(python.parent / "sqlfluff")
-    not_equal = {"default": [], "meta": []}
+    not_equal = {run: [] for run in runs}
     for name in inputs:
         dialect = name.split("/")[0]
-        sql = f"{name}.sql"
-        plain = runner([sqlfluff, *SQLFLUFF_ARGS, "--dialect", dialect, sql], folder)
-        meta = runner(
-            [sqlfluff, *SQLFLUFF_ARGS, "-m", "--dialect", dialect, sql], folder
-        )
         rec = records[name]
-        default_equal = (
-            plain.stdout == stdouts[(name, "default")]
-            and plain.returncode == rec["default"]["exit_code"]
-        )
-        meta_equal = meta.returncode == rec["meta"]["exit_code"] and sqlfluff_tree(
-            meta.stdout
-        ) == record_to_tuple(json.loads(stdouts[(name, "meta")])[0]["segments"])
-        rec["sqlfluff"] = {
-            "default_equal": default_equal,
-            "meta_tree_equal": meta_equal,
-        }
-        if not default_equal:
-            not_equal["default"].append(name)
-        if not meta_equal:
-            not_equal["meta"].append(name)
-    version = subprocess.run(
-        [sqlfluff, "--version"], capture_output=True, text=True, check=True
+        for run in runs:
+            proc = runner(
+                [
+                    sqlfluff,
+                    *SQLFLUFF_ARGS,
+                    *RUNS[run],
+                    "--dialect",
+                    dialect,
+                    f"{name}.sql",
+                ],
+                folder,
+            )
+            equal = (
+                proc.stdout == stdouts[(name, run)]
+                and proc.returncode == rec[run]["exit_code"]
+            )
+            rec.setdefault("sqlfluff", {})[f"{run}_equal"] = equal
+            if not equal:
+                not_equal[run].append(name)
+    return not_equal
+
+
+def sqlfluff_version(python: Path) -> str:
+    return subprocess.run(
+        [str(python.parent / "sqlfluff"), "--version"],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
-    return {
-        "version": version,
-        "argv": [
-            ["sqlfluff", *SQLFLUFF_ARGS, "--dialect", "D", "DIALECT/SIZE.sql"],
-            ["sqlfluff", *SQLFLUFF_ARGS, "-m", "--dialect", "D", "DIALECT/SIZE.sql"],
-        ],
-        "compare": {
-            "default": "the stdout bytes and the exit code",
-            "meta": "the exit code, and the tree (process_struct of the sqlfluff "
-            "test) after the position keys of sqlfluff are removed",
-        },
-        "default_equal": len(inputs) - len(not_equal["default"]),
-        "meta_tree_equal": len(inputs) - len(not_equal["meta"]),
-        "not_equal": not_equal,
-    }
 
 
-def make_record(binary: Path, folder: Path, python: Path) -> dict:
+def build_of(binary: Path) -> dict:
+    """The version, the source hash, and the hash of a sqll binary."""
     build = json.loads(
         subprocess.run(
             [str(binary), "version", "--build"], capture_output=True, check=True
         ).stdout
     )
+    return {
+        "version": build["version"],
+        "source_sha256": build["source_sha256"],
+        "binary_sha256": sha256(binary.read_bytes()),
+    }
+
+
+def finish(record: dict, records: dict[str, dict], version: str) -> dict:
+    """Write the inputs, the argv, and the counts into the record."""
+    not_equal = {
+        run: [n for n, rec in records.items() if not rec["sqlfluff"][f"{run}_equal"]]
+        for run in RUNS
+    }
+    record["argv"] = {
+        run: [
+            "sqll",
+            "parse",
+            "-f",
+            "json",
+            *args,
+            "--dialect",
+            "D",
+            "DIALECT/SIZE.sql",
+        ]
+        for run, args in RUNS.items()
+    }
+    record["summary"] = {
+        "inputs": len(records),
+        "exit_code_0": {
+            r: sum(rec[r]["exit_code"] == 0 for rec in records.values()) for r in RUNS
+        },
+        **{f"sqlfluff_{run}_equal": len(records) - len(not_equal[run]) for run in RUNS},
+    }
+    record["sqlfluff"] = {
+        "version": version,
+        "argv": [sqlfluff_argv(run) for run in RUNS],
+        "compare": {run: SQLFLUFF_COMPARE for run in RUNS},
+        **{f"{run}_equal": len(records) - len(not_equal[run]) for run in RUNS},
+        "not_equal": not_equal,
+    }
+    record["inputs"] = records
+    return record
+
+
+def make_record(binary: Path, folder: Path, python: Path) -> dict:
+    """The record of all runs of one binary."""
+    build = build_of(binary)
     inputs = build_inputs(folder)
     records, stdouts = observe(binary, folder, inputs)
-    sqlfluff = sqlfluff_equality(python, folder, inputs, stdouts, records)
-    exits = {r: sum(rec[r]["exit_code"] == 0 for rec in records.values()) for r in RUNS}
-    return {
+    sqlfluff_equality(python, folder, inputs, stdouts, records)
+    record = {
         "kind": KIND,
-        "format": 1,
+        "format": 2,
         "task": "T14",
         "about": "The sqll output of each S2 parse input. scripts/s3/tree_guard.py "
         "check compares a build with it (CI job build).",
@@ -240,32 +306,40 @@ def make_record(binary: Path, folder: Path, python: Path) -> dict:
             "commit": REFERENCE_COMMIT,
             "what": "the sqll binary of main at the commit (scripts/build-sqll): the "
             "T11 port with the T12 limit changes, before any speed change",
-            "version": build["version"],
-            "source_sha256": build["source_sha256"],
-            "binary_sha256": sha256(binary.read_bytes()),
+            **build,
         },
-        "argv": {
-            run: [
-                "sqll",
-                "parse",
-                "-f",
-                "json",
-                *args,
-                "--dialect",
-                "D",
-                "DIALECT/SIZE.sql",
-            ]
-            for run, args in RUNS.items()
-        },
-        "summary": {
-            "inputs": len(records),
-            "exit_code_0": exits,
-            "sqlfluff_default_equal": sqlfluff["default_equal"],
-            "sqlfluff_meta_tree_equal": sqlfluff["meta_tree_equal"],
-        },
-        "sqlfluff": sqlfluff,
-        "inputs": records,
+        "meta_reference": {"what": "the build of the reference", **build},
     }
+    return finish(record, records, sqlfluff_version(python))
+
+
+def record_meta(old: dict, binary: Path, folder: Path, python: Path) -> dict:
+    """The record with new -m records from the binary. Each other record
+    stays: the output of the binary with no option must be that of the
+    record."""
+    inputs = build_inputs(folder)
+    observed, stdouts = observe(binary, folder, inputs)
+    kept = copy.deepcopy(observed)
+    for name, entry in old.get("inputs", {}).items():
+        if name in kept:
+            kept[name]["meta"] = entry["meta"]
+    errors = compare(old, kept)
+    if errors:
+        raise GuardError(
+            "the binary does not give the records of the runs with no option: "
+            + "; ".join(errors)
+        )
+    records = copy.deepcopy(old["inputs"])
+    for name, entry in observed.items():
+        records[name]["meta"] = entry["meta"]
+        records[name]["sqlfluff"] = {
+            "default_equal": records[name]["sqlfluff"]["default_equal"]
+        }
+    sqlfluff_equality(python, folder, inputs, stdouts, records, runs=("meta",))
+    record = {key: copy.deepcopy(old[key]) for key in HEAD_KEYS}
+    record["format"] = 2
+    record["meta_reference"] = {"what": META_REFERENCE_WHAT, **build_of(binary)}
+    return finish(record, records, sqlfluff_version(python))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -275,6 +349,13 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--binary", type=Path, default=None)
     r = sub.add_parser("record", help="Write the record with the output of a binary.")
     r.add_argument("--binary", type=Path, required=True)
+    r.add_argument(
+        "--runs",
+        choices=["all", "meta"],
+        default="all",
+        help="meta: change only the -m records (the output of the binary with "
+        "no option must be that of the record).",
+    )
     r.add_argument(
         "--python",
         type=Path,
@@ -287,7 +368,11 @@ def main(argv: list[str] | None = None) -> int:
             folder = Path(tmp) / "inputs"
             if args.command == "record":
                 python = args.python or tools_dir() / "sqlfluff" / "bin" / "python"
-                record = make_record(args.binary.resolve(), folder, python)
+                if args.runs == "meta":
+                    old = json.loads(RECORD_FILE.read_text("utf8"))
+                    record = record_meta(old, args.binary.resolve(), folder, python)
+                else:
+                    record = make_record(args.binary.resolve(), folder, python)
                 RECORD_FILE.write_text(dump(record), encoding="utf8")
                 print(f"wrote {RECORD_FILE.relative_to(ROOT)}: {record['summary']}")
                 return 0

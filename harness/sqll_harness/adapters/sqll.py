@@ -390,15 +390,13 @@ class SqllAdapter(Adapter):
     ) -> ParseResult:
         self._check()
         self._user_checks(sql_path, cwd)
-        if include_meta:
-            # "sqlfluff parse -m" also gives the source position of each
-            # segment, and thus another record shape (harness/sqll.md).
-            raise Unsupported(
-                "output field source positions (sqll parse -m gives none)"
-            )
         cmd = [str(self.binary), "parse", "-f", "json"]
         if code_only:
             cmd.append("-c")
+        if include_meta:
+            # As "sqlfluff parse -m", sqll gives the source position of each
+            # segment in its record (S6 T9; harness/sqll.md).
+            cmd.append("-m")
         if dialect is not None:
             cmd += ["--dialect", dialect]
         cmd.append(str(sql_path))

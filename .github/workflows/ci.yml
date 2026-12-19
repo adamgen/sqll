@@ -251,10 +251,29 @@ jobs:
         run: scripts/check-submodule "after the Rust tests"
 
       # The S2 tree guard (S3 T14): the output of sqll on each S2 parse input
-      # must be that of results/s3/tree-guard.json, the output of main
-      # before any speed change. A speed change must not change a tree.
+      # must be that of results/s3/tree-guard.json: with no option, the
+      # output of main before any speed change; with -m, the output of the
+      # build of S6 T9 (the source positions). A speed change must not change
+      # a tree.
       - name: Check the sqll trees of the S2 parse inputs
         run: uv run --frozen --project harness python scripts/s3/tree_guard.py check
+
+      # S6 T9: with -m, and with -c and -m, the stdout and the exit code of
+      # "sqll parse -f json" on each of the 2306 dialect fixtures must be
+      # those of the pinned sqlfluff (results/S6/positions.json: the source
+      # position keys and the record shape). A difference with no reason in
+      # results/S6/positions-differences.txt fails. The step also runs
+      # sqlfluff again on 65 of the fixtures, and it makes the record of the
+      # templated files (results/S6/positions-templated.json) again. Then it
+      # runs sqll and sqlfluff with -m on each of the 84 parse inputs of the
+      # dialect benchmarks (the 6 position values of each leaf must be
+      # equal), and it runs the probe cases of the case runner for the 2
+      # tools (the check "source_slices" must pass with the raw templater).
+      - name: Check the source positions of sqll with sqlfluff
+        run: uv run --frozen --project harness python scripts/s6/positions.py check
+
+      - name: Check that the sqlfluff submodule is clean after the positions check
+        run: scripts/check-submodule "after the positions check"
 
       # S3b C7: the conversion of the parser tree of each S2 parse input to
       # the SyntaxTree is lossless and equal to the parser tree, node for
