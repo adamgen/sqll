@@ -7,19 +7,15 @@ Read these documents before you start work. They are the law of this repository.
 3. PROCESS.md: how to do the work.
 4. STATUS.md: the current state.
 
-## Names: write the goal with each name
+## Names: the goal of each name
 
-Request of the human owner (2026-11-11). Each time that you write the name
-of a stone (S1 to S11, S3b, R1), a goal (G1 to G4), a track, or a task (for
-example C16 or T1), also write its full goal. This applies to messages to
-the human owner, pull requests, commit messages, and status files. Write
-the name, then the goal in parentheses. Example: "S4 (parser parity: sqll
-passes 100% of the dialect parse fixtures with an exact tree match)". For a
-task, write the goal of the task and the goal of its stone. In a table, a
-column with the goal is sufficient. A track of tracks.yml that is not in
-this table has the name of its stone and the goal of that stone. The
-source of each goal is CONSTITUTION.md (G1 to G4) and STONES.md (the
-stones). If this table and a source do not agree, the source is correct.
+Request of the human owner (2026-12-18), to make the work faster: write
+only the name of a stone (S1 to S11, S3b, R1), a goal (G1 to G4), a
+track, or a task (for example T1). Do not write its full goal next to it.
+This replaces the request of 2026-11-11. Records that are already merged
+do not change. This table gives the goal of each name. The source of
+each goal is CONSTITUTION.md (G1 to G4) and STONES.md (the stones). If
+this table and a source do not agree, the source is correct.
 
 | Name | Goal |
 |---|---|
