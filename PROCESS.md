@@ -86,7 +86,8 @@ Stones that do not need each other run in parallel, one track for each.
    matrix entries in `ci/matrix.d/<track>.json`, and its results in
    `results/<track>/`. The Core track writes `status/S3b.md`,
    `ci/matrix.d/core.json`, and `results/S3b/`. The old `results/s1/` and
-   `results/s2/` stay.
+   `results/s2/` stay. The Core track also writes the velocity log
+   `results/velocity/` (Velocity).
 6. Merge the newest main into the branch only if it has a conflict or if
    main changed a file that the pull request also changes. Then push and
    wait for CI on that head. CI must pass on the head that merges. If the
@@ -105,10 +106,16 @@ Request of the human owner (2026-12-18): track the speed of the work and
 what each feature costs. `scripts/velocity` keeps the log in
 `results/velocity/`.
 
-1. After each merge, the merge step runs `scripts/velocity log <PR>`
-   (size, time open, reviews, and the passing rule, autofix, and
-   templater cases before and after) and commits the line with the next
-   change of the track.
+1. After each batch of merges, the orchestrator runs `scripts/velocity
+   backfill`: one record for each merged pull request that has no record
+   (size, time open, reviews, and the passing rule, autofix, and templater
+   cases before and after). `scripts/velocity log <PR>` writes the record
+   of one pull request again.
 2. After each workflow run, the orchestrator runs `scripts/velocity tokens
    <run folder>` (the tokens of each agent, by feature and task).
-3. `scripts/velocity report` sums the log by feature and by week.
+3. The Core track owns `results/velocity/` (`tracks.yml`). Only a Core
+   track pull request on a branch `claude/core-velocity-<tag>` changes it,
+   and that pull request changes only `results/velocity/`. Thus the track
+   pull requests do not change it and have no conflict in it. It needs no
+   review round, because it changes only the log.
+4. `scripts/velocity report` sums the log by feature and by week.

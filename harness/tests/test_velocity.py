@@ -7,6 +7,9 @@ that has the form of the GitHub REST data and of the workflow transcripts.
 import importlib.machinery
 import importlib.util
 import json
+import subprocess
+
+import pytest
 
 from sqll_harness.paths import REPO_ROOT
 
@@ -86,6 +89,59 @@ def test_a_pr_record_has_the_size_the_time_open_and_the_week(monkeypatch):
     assert rec["week"] == "2026-W51"
     assert (rec["rules_before"], rec["rules_after"]) == (2525, 2526)
     assert rec["reviews"] == 1
+
+
+def test_reviews_count_the_review_comments_of_the_issue():
+    # This repository posts most reviews as issue comments ("## Review
+    # round N"); a fix comment or another comment is not a review.
+    comments = [
+        {"body": "## Review round 1\n\nBLOCKING 1: ..."},
+        {"body": "## Fix of review round 1\n..."},
+        {"body": "Fixer, review round 2 of task C17 ..."},
+        {"body": "## Review round 2\n..."},
+        {"body": "## Review\n..."},
+        {"body": None},
+    ]
+    assert V.review_count([], comments) == 3
+    assert V.review_count([{"state": "COMMENTED"}], []) == 1
+    assert V.review_count([{"state": "APPROVED"}], comments) == 4
+
+
+def test_a_missing_merge_commit_stops_the_log(tmp_path):
+    repo = tmp_path / "clone"
+    repo.mkdir()
+    subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
+    # No origin and no such commit: fetch fails, and log must not write null.
+    with pytest.raises(SystemExit, match="is not in the clone"):
+        V.ensure_commit("0" * 40, cwd=repo)
+    # A commit that is in the clone passes.
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True
+    ).stdout.strip()
+    V.ensure_commit(head)
+
+
+def test_the_task_is_a_task_name_and_the_feature_is_a_track(tmp_path):
+    for label, task in (
+        ("author:S6:T9:1", "T9"),
+        ("author:core:C3:2", "C3"),
+        ("plan:S5:1", None),
+        ("plan:S3b:1", None),
+        ("velocity:b1", None),
+    ):
+        jsonl = tmp_path / "agent-a.jsonl"
+        jsonl.write_text(json.dumps({"timestamp": "2026-12-14T10:00:00Z"}), "utf8")
+        rec = V.agent_tokens(jsonl, {"description": label}, "wf")
+        assert rec["task"] == task, label
+    names = [t for t, _ in V.track_globs(TRACKS)]
+    stones = V.track_stones(TRACKS)
+    assert V.feature_track("S5", names, stones) == "S5"
+    assert V.feature_track("R1", names, stones) == "release"
+    assert V.feature_track("S3b", names, stones) == "core"
+    # A part of a track or a stone gives that track.
+    assert V.feature_track("S5-sqll", names, stones) == "S5"
+    assert V.feature_track("R1-docs", names, stones) == "release"
+    assert V.feature_track("other", names, stones) == "other"
 
 
 def test_tokens_count_each_request_once_and_name_no_model(tmp_path):
@@ -196,11 +252,17 @@ def test_the_report_sums_by_feature_and_by_week():
 
 
 def test_the_records_in_the_repository_are_valid():
+    names = {t for t, _ in V.track_globs()}
     for name, key in (("prs.jsonl", "pr"), ("tokens.jsonl", "agent")):
         path = REPO_ROOT / "results" / "velocity" / name
-        if not path.exists():
-            continue
+        assert path.exists(), name
         rows = [json.loads(line) for line in path.read_text("utf8").splitlines()]
         assert rows, name
         keys = [r[key] if key == "pr" else (r["run"], r["agent"]) for r in rows]
         assert len(keys) == len(set(keys)), name
+        for r in rows:
+            # A record has no model name (scripts/velocity): no "model" key.
+            assert not any("model" in k for k in r), (name, r.get(key))
+            assert r["feature"] in names | {"other"}, (name, r["feature"])
+            if name == "tokens.jsonl":
+                assert r["task"] is None or V.TASK.match(r["task"]), r["label"]

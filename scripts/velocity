@@ -26,11 +26,22 @@ changed_files, commits, reviews, and the passing fixture cases before
 rules_before, rules_after, autofix_before, autofix_after,
 templater_before, templater_after. The number of passing cases is the
 total of the suite less the lines of known_failures/sqll.txt for that
-suite. Only `gh api` REST calls and `git` are used.
+suite. A value is null only if that commit has no known_failures/sqll.txt
+(the pull requests before the file was added). If the merge commit is not
+in the local clone, `log` fetches it from origin, and stops with an error
+if it cannot. Only `gh api` REST calls and `git` are used.
+
+The reviews are the reviews of pulls/N/reviews and the issue comments
+whose first line starts with "## Review" (this repository posts most
+reviews as issue comments).
 
 A token record has: run, agent, label (for example "author:S5:T9:1"),
 role, feature, task, start, end, week, requests, input, output,
-cache_read, cache_write. It has no model name.
+cache_read, cache_write. It has no model name. The feature is a track of
+tracks.yml: a stone of the label gives its track (R1: release), and a part
+of a stone or track (S9-sqll) gives the track before the "-" (S9). The
+task is a task name (T9, C3) or null (for example "plan:S5:1", where 1 is
+the attempt).
 """
 
 from __future__ import annotations
@@ -65,6 +76,18 @@ def run(cmd: list[str], check: bool = True) -> str:
 
 def gh(path: str) -> object:
     return json.loads(run(["gh", "api", path]))
+
+
+def gh_all(path: str) -> list:
+    """All the pages of a GitHub REST list."""
+    rows, page = [], 1
+    sep = "&" if "?" in path else "?"
+    while True:
+        batch = gh(f"{path}{sep}per_page=100&page={page}")
+        rows += batch
+        if len(batch) < 100:
+            return rows
+        page += 1
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -139,6 +162,28 @@ def passing(known: str | None) -> dict[str, int | None]:
     return {s: TOTALS[s] - fails[s] for s in TOTALS}
 
 
+def ensure_commit(sha: str, cwd: Path = ROOT) -> None:
+    """Fetch the commit from origin if it is not in the clone; else stop."""
+
+    def have() -> bool:
+        return (
+            subprocess.run(
+                ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                cwd=cwd,
+                capture_output=True,
+            ).returncode
+            == 0
+        )
+
+    if have():
+        return
+    subprocess.run(
+        ["git", "fetch", "--quiet", "origin", sha], cwd=cwd, capture_output=True
+    )
+    if not have():
+        sys.exit(f"velocity: commit {sha} is not in the clone and git fetch failed")
+
+
 def known_at(sha: str | None) -> str | None:
     if not sha:
         return None
@@ -183,12 +228,26 @@ def pr_record(pr: dict, reviews: int, globs) -> dict:
     return rec
 
 
+def review_count(reviews: list[dict], comments: list[dict]) -> int:
+    """The pull request reviews plus the issue comments that are reviews
+    (first line starts with "## Review", for example "## Review round 2")."""
+    posted = sum(
+        1 for c in comments if (c.get("body") or "").lstrip().startswith("## Review")
+    )
+    return len(reviews) + posted
+
+
 def fetch(number: int, globs) -> dict | None:
     pr = gh(f"repos/{REPO}/pulls/{number}")
     if not pr.get("merged_at"):
         print(f"velocity: #{number} is not merged; no record", file=sys.stderr)
         return None
-    reviews = len(gh(f"repos/{REPO}/pulls/{number}/reviews?per_page=100"))
+    reviews = review_count(
+        gh_all(f"repos/{REPO}/pulls/{number}/reviews"),
+        gh_all(f"repos/{REPO}/issues/{number}/comments"),
+    )
+    if pr.get("merge_commit_sha"):
+        ensure_commit(pr["merge_commit_sha"])
     return pr_record(pr, reviews, globs)
 
 
@@ -214,6 +273,25 @@ def merged_numbers() -> list[int]:
 LABEL = re.compile(
     r"^(?P<role>[A-Za-z0-9-]+)(?::(?P<feature>[A-Za-z0-9-]+))?(?::(?P<task>[A-Za-z0-9-]+))?"
 )
+# A task name of STONES.md (T9) or of the Core track (C3). Not the attempt
+# number of "plan:S5:1".
+TASK = re.compile(r"^[TC]\d+$")
+
+
+def feature_track(name: str, tracks: list[str], stones: dict[str, str]) -> str:
+    """The track of a label feature: a track, a stone (R1: release), or a
+    part of a track or stone (S9-sqll: S9). Else the name itself."""
+    if name in tracks:
+        return name
+    if name in stones:
+        return stones[name]
+    head = name.split("-", 1)[0]
+    if head != name:
+        if head in tracks:
+            return head
+        if head in stones:
+            return stones[head]
+    return name
 
 
 def agent_tokens(jsonl: Path, meta: dict, run_id: str) -> dict | None:
@@ -239,6 +317,8 @@ def agent_tokens(jsonl: Path, meta: dict, run_id: str) -> dict | None:
         if m
         else ("", None, None)
     )
+    if task and not TASK.match(task):
+        task = None
     tot = defaultdict(int)
     for u in last.values():
         tot["input"] += u.get("input_tokens", 0)
@@ -263,6 +343,7 @@ def agent_tokens(jsonl: Path, meta: dict, run_id: str) -> dict | None:
 def tokens(dirs: list[Path]) -> int:
     rows = {(r["run"], r["agent"]): r for r in read_jsonl(TOKENS)}
     stones = track_stones()
+    names = [t for t, _ in track_globs()]
     added = 0
     for d in dirs:
         for jsonl in sorted(d.glob("agent-*.jsonl")):
@@ -270,9 +351,9 @@ def tokens(dirs: list[Path]) -> int:
             meta = json.loads(meta_path.read_text("utf8")) if meta_path.exists() else {}
             rec = agent_tokens(jsonl, meta, d.name)
             if rec:
-                # The labels of the workflow use the stone (R1); the pull
-                # request records use the track (release).
-                rec["feature"] = stones.get(rec["feature"], rec["feature"])
+                # The labels of the workflow use the stone (R1) or a part
+                # (S9-sqll); the pull request records use the track.
+                rec["feature"] = feature_track(rec["feature"], names, stones)
                 rows[(rec["run"], rec["agent"])] = rec
                 added += 1
     write_jsonl(
