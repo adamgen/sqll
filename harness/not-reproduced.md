@@ -182,7 +182,8 @@ from invented inputs ([docs/interfaces/rules.md](../docs/interfaces/rules.md),
   implicit: sqll does not apply it), and the positions of the violations in
   a fix with more than one rule (`tsql/select.sql`, explicit: `sqll fix`
   stops with a panic; [s5-rules.md](../docs/decisions/s5-rules.md), section
-  7, need 8). Each rule case runs one rule, thus no rule case shows them.
+  7, need 8; issue #136). Each rule case runs one rule, thus no rule case
+  shows them.
 
 ### sqll in the rule and autofix suites (S3b C14)
 
