@@ -40,6 +40,14 @@ stderr), and a get_config call that returns to "lint [options] -", if each
 get_config call of the CLI run of the trace gives the same config. Each other
 command or get_config call is an error.
 
+T21 (trace oracle and case runner, extension 6) maps a CLI or command call in
+the sqlfluff root with a temporary folder that the case cannot run in the
+folder (other arguments are paths in the root, or a config file in the folder
+gives other outputs there) to a cwd: sqlfluff case with the folder
+(tmp_folder), a file that is not UTF-8 text to its bytes, and a CLI call that
+starts the worker processes of the sqlfluff runner (for example "lint
+--processes 2") to the CLI case of its argv. Each other process is an error.
+
 A node of the class python-internal must pass and have no traced CLI,
 simple-API, command, or get_config call; a Linter or test helper call is
 allowed only in a mock or spy node (decision 3), and with the tool sqlfluff
@@ -160,7 +168,14 @@ def has_pointer(text: str, name: str) -> bool:
 # of the files that the CLI reads as config or ignore files in a folder.
 CONFIG_FILE = ".sqlfluff"
 CONFIG_FILES = frozenset(
-    {".sqlfluff", "setup.cfg", "tox.ini", "pyproject.toml", ".sqlfluffignore"}
+    {
+        ".sqlfluff",
+        "setup.cfg",
+        "tox.ini",
+        "pep8.ini",
+        "pyproject.toml",
+        ".sqlfluffignore",
+    }
 )
 # The file name of a Linter string call with no name, and the name that the
 # CLI gives to stdin.
@@ -239,6 +254,10 @@ class Mapped:
     outputs_error: str | None = None
     required: str | None = None
     templated: str | None = None
+    # Why the case of a call in the sqlfluff root with a temporary folder
+    # runs in the root and not in the folder (T21): the error of a cwd: tmp
+    # case of the call.
+    in_root: str | None = None
 
 
 def case_inputs(case: Case) -> dict[str, Any]:
@@ -249,6 +268,7 @@ def case_inputs(case: Case) -> dict[str, Any]:
             "argv": list(case.argv),
             "stdin": case.stdin or "",
             "cwd": case.cwd,
+            "tmp_folder": case.tmp_folder,
             "files": dict(case.files),
         }
     return {
@@ -325,13 +345,59 @@ def _cli_outputs(out: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# The kinds of a new Python process that starts in a CLI call (T21;
+# scripts/s7-tests/trace/s7trace.py): a worker process of a multiprocessing
+# pool, and the resource tracker of multiprocessing, which the first pool of
+# a Python process starts.
+WORKER = "worker"
+TRACKER = "tracker"
+
+
+def _pool_processes(call: dict[str, Any]) -> None:
+    """The new Python processes of a CLI call (T21). The sqlfluff runner
+    makes a pool of worker processes for more than one process (for example
+    "lint --processes 2"); they are a part of the command, as in a run of
+    the binary. The trace records the size of each such pool of the call
+    (pools) and the kind of each new Python process that started in the call
+    (processes). The map holds only if each process is a pool worker or the
+    resource tracker, and the call has no more workers than its pools have
+    (a worker that the pool stops before it starts Python has no record).
+    Thus a process of the node that is not of the command is an error."""
+    processes = call.get("processes") or []
+    if not processes:
+        return
+    kinds = [p.get("kind") if isinstance(p, dict) else None for p in processes]
+    other = [k for k in kinds if k not in (WORKER, TRACKER)]
+    if other:
+        raise OracleError(
+            f"the CLI call starts {len(other)} Python processes that are not"
+            " worker processes of a pool of the sqlfluff runner"
+        )
+    pools = call.get("pools") or []
+    if not isinstance(pools, list) or not all(type(n) is int and n > 0 for n in pools):
+        raise OracleError(f"the worker pools {pools!r} of the CLI call")
+    workers = kinds.count(WORKER)
+    if workers > sum(pools):
+        raise OracleError(
+            f"the CLI call starts {workers} worker processes, but the pools of the"
+            f" sqlfluff runner in the call have {sum(pools)} processes"
+        )
+    if kinds.count(TRACKER) > 1:
+        raise OracleError(
+            f"the CLI call starts {kinds.count(TRACKER)} resource trackers, not 1"
+        )
+
+
 def _cli(call: dict[str, Any], what: str = "CLI call", outputs=_cli_outputs):
     """A CLI call. In the sqlfluff root it is a cwd: sqlfluff case. With a
     temporary folder of the node (in an argument or as the working folder)
-    it is a cwd: tmp case with the files of the folder."""
+    it is a cwd: tmp case with the files of the folder, or (T21) a cwd:
+    sqlfluff case with the folder (tmp_folder), if the call ran in the root
+    and the case cannot run in the folder."""
     inputs = call["inputs"]
     if inputs["unsupported"]:
         raise OracleError("; ".join(inputs["unsupported"]))
+    _pool_processes(call)
     cwd = inputs["cwd"]
     mapped = {
         "run": "cli",
@@ -341,6 +407,7 @@ def _cli(call: dict[str, Any], what: str = "CLI call", outputs=_cli_outputs):
         "files": {},
     }
     tmp = inputs.get("tmp")
+    in_root = None
     if tmp is not None:
         if tmp["outer_config"]:
             raise OracleError(
@@ -348,25 +415,56 @@ def _cli(call: dict[str, Any], what: str = "CLI call", outputs=_cli_outputs):
                 f" {tmp['outer_config']}"
             )
         if cwd == ROOT_MARK:
-            # The CLI reads a config file in the working folder for each
-            # file, and a config file in another folder only for the files
-            # in it. Thus a config or ignore file in the temporary folder
-            # needs the run of the call in the folder (T18).
-            configs = sorted(
-                n for n in tmp["files"] if PurePosixPath(n).name in CONFIG_FILES
-            )
-            if configs:
-                _cwd_proof(call, configs)
-            if tmp["cwd_paths"]:
-                raise OracleError(
-                    f"the arguments {tmp['cwd_paths']} are paths in the sqlfluff"
-                    " root; the case runs in the temporary folder"
-                )
+            in_root = _in_root(call, tmp)
         elif cwd != TMP_MARK:
             raise OracleError(f"a CLI call in the folder {cwd} with a temporary folder")
-        mapped["cwd"] = "tmp"
+        if in_root is None:
+            mapped["cwd"] = "tmp"
+        else:
+            mapped["tmp_folder"] = True
         mapped["files"] = dict(tmp["files"])
-    return [_mapped(what, call, mapped, outputs)]
+    item = _mapped(what, call, mapped, outputs)
+    item.in_root = in_root
+    return [item]
+
+
+def _in_root(call: dict[str, Any], tmp: dict[str, Any]) -> str | None:
+    """For a CLI call in the sqlfluff root with a temporary folder: None if
+    the case runs in the folder (cwd: tmp), else the reason why it runs in
+    the sqlfluff root with the folder (tmp_folder, T21). The reason is the
+    error of a cwd: tmp case of the call (check_node).
+
+    The case runs in the folder only if that run is the call: no other
+    argument is a path in the sqlfluff root, and, if the folder has a config
+    or ignore file, the run of the call in the folder gives each output of
+    the call (T18, _cwd_proof: the CLI reads a config file in the working
+    folder for each file, and a config file in another folder only for the
+    files in it). Else the case is the call as it ran: in the sqlfluff root,
+    with the folder as {tmp} in its argv.
+
+    The run in the folder is no proof for a call with a worker pool of the
+    sqlfluff runner: the order of the files in its output can change between
+    2 runs. Such a call with a config or ignore file in the folder is always
+    a case in the sqlfluff root."""
+    if tmp["cwd_paths"]:
+        return (
+            f"the arguments {tmp['cwd_paths']} are paths in the sqlfluff root; the"
+            " case runs in the temporary folder"
+        )
+    configs = sorted(n for n in tmp["files"] if PurePosixPath(n).name in CONFIG_FILES)
+    if configs:
+        if call.get("pools"):
+            return (
+                f"the temporary folder has the config or ignore files {configs},"
+                " and the call has a worker pool: the order of the files in its"
+                " output can change between 2 runs, so the run of the call in the"
+                " folder is no proof of a case in the folder"
+            )
+        try:
+            _cwd_proof(call, configs)
+        except OracleError as exc:
+            return str(exc)
+    return None
 
 
 def _command_outputs(out: dict[str, Any]) -> dict[str, Any]:
@@ -1180,6 +1278,10 @@ def map_call(call: dict[str, Any]) -> list[Mapped | OracleError]:
 def input_differences(case: Case, mapped: Mapped) -> list[str]:
     want = case_inputs(case)
     got = mapped.inputs
+    if want["run"] == "cli" and got.get("run") == "cli":
+        # Only a call in the sqlfluff root with a temporary folder gives a
+        # case with tmp_folder (T21).
+        got = {"tmp_folder": False, **got}
     return [
         f"{key}: the case gives {want.get(key)!r}, the trace {got.get(key)!r}"
         for key in sorted(set(want) | set(got))
@@ -1220,7 +1322,7 @@ def failed_checks(case: Case, mapped: Mapped) -> list[str]:
             if outputs[stream] is None:
                 raise OracleError(f"a {stream} check; a {mapped.what} has no {stream}")
             failed += match_text(stream, outputs[stream], checks[stream])
-    if case.cwd == "tmp":
+    if case.has_tmp:
         if outputs["files"] is None:
             raise OracleError("a files check; the trace has no files")
         failed += check_files(case, outputs["files"])
@@ -1383,6 +1485,10 @@ def check_node(
         try:
             if isinstance(part, OracleError):
                 raise part
+            if part.in_root is not None and case.cwd == "tmp":
+                # The case runs in the folder; the call ran in the sqlfluff
+                # root, and a run in the folder is not the call (T18, T21).
+                raise OracleError(part.in_root)
             diff = input_differences(case, part)
             if diff:
                 result.errors += [f"case {case.name}: input {d}" for d in diff]
@@ -1508,6 +1614,20 @@ def trace_errors(trace: dict[str, Any], tool: str, requested: list[str]) -> list
         runs = trace["parse_runs"] or {}
         if runs.get("Parser", 0) or not runs.get("RustParser", 0):
             errors.append(f"--rust: the parse runs are {runs}")
+    # T21: each worker process of a CLI call must be of the tool. With --rust
+    # the trace gives it the Rust settings (trace/s7trace.py), as the runner
+    # gives them to each process of sqlfluff-rs with its config layer.
+    for node_id, node in trace.get("nodes", {}).items():
+        for call in node["calls"]:
+            for process in call.get("processes") or []:
+                if not isinstance(process, dict) or process.get("kind") != WORKER:
+                    continue
+                if process.get("rust") is not rust:
+                    errors.append(
+                        f"{node_id}: a worker process of a CLI call has the Rust"
+                        f" settings {process.get('rust')!r}, not {rust!r}; the"
+                        f" trace is not of the tool {tool}"
+                    )
     if trace["root_config"]:
         errors.append(
             f"the sqlfluff root has a sqlfluff config {trace['root_config']}; the"

@@ -456,6 +456,220 @@ CASE = "nodes.0.cases.0"
             "checks.files: must map each path to a string",
         ),
         (VALID_CLI, f"{CASE}.checks.fixed", "x", False, "unknown keys ['fixed']"),
+        # T21 (trace oracle and case runner, extension 6): tmp_folder is a
+        # bool, and only for a case in the sqlfluff root (the valid case
+        # runs in its folder).
+        (VALID_CLI, f"{CASE}.tmp_folder", "yes", False, ".tmp_folder: must be a bool"),
+        (
+            VALID_CLI,
+            f"{CASE}.tmp_folder",
+            True,
+            False,
+            ".tmp_folder: is only for cwd: sqlfluff",
+        ),
+        # T21: the content of a file is a text, or {base64: ...} for bytes
+        # that are not UTF-8 text, in the one standard form.
+        (
+            VALID_CLI,
+            f"{CASE}.files",
+            {"a.sql": {"hex": "fffe"}},
+            False,
+            ".files: must map each path to a string, or to {base64: <string>}",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.files",
+            {"a.sql": {"base64": 1}},
+            False,
+            ".files: must map each path to a string, or to {base64: <string>}",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.files",
+            {"a.sql": {"base64": "not base64!"}},
+            False,
+            ".files: the base64 value is not base64 text",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.files",
+            {"a.sql": {"base64": "//4"}},
+            False,
+            ".files: the base64 value is not base64 text",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.files",
+            # The bytes of "select 1\n": UTF-8 text.
+            {"a.sql": {"base64": "c2VsZWN0IDEK"}},
+            False,
+            ".files: the base64 bytes are UTF-8 text; give the text",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.files",
+            # The 2 bytes ff fe with other unused bits: the standard text of
+            # these bytes is "//4=".
+            {"a.sql": {"base64": "//5="}},
+            False,
+            ".files: the base64 value is not the standard base64 text",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {"base64": "c2VsZWN0IDEK"}},
+            False,
+            "checks.files: the base64 bytes are UTF-8 text; give the text",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {"base64": "//4=", "contains": ["x"]}},
+            False,
+            "checks.files: must map each path to a string, or to {base64: <string>}",
+        ),
+        # T21: a text matcher on the content of a file, as for stdout.
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {}},
+            False,
+            "checks.files[a.sql]: has no matcher",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {"regex": "x"}},
+            False,
+            "checks.files[a.sql]: unknown keys ['regex']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {"contains": []}},
+            False,
+            "checks.files[a.sql].contains: must be a list of strings",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"../a.sql": {"contains": ["x"]}},
+            False,
+            "'../a.sql' is not a relative path",
+        ),
+        # T21, review finding B1: the structural matchers parsed and lines.
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"length": 2}},
+            False,
+            "stdout.parsed.format: must be one of ['json', 'yaml']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "toml", "length": 2}},
+            False,
+            "stdout.parsed.format: must be one of ['json', 'yaml']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json"}},
+            False,
+            "stdout.parsed.length: must be an integer >= 0",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "length": -1}},
+            False,
+            "stdout.parsed.length: must be an integer >= 0",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "length": True}},
+            False,
+            "stdout.parsed.length: must be an integer >= 0",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "length": 2, "count": 2}},
+            False,
+            "stdout.parsed: unknown keys ['count']",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": [2]},
+            False,
+            "stdout.parsed: must be a mapping",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": "file", "length": 2}},
+            False,
+            "stdout.parsed.path: 'file' is not a path at 'file'",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": "[*].file[]", "length": 2}},
+            False,
+            "stdout.parsed.path: '[*].file[]' is not a path at '[]'",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": 1, "length": 2}},
+            False,
+            "stdout.parsed.path: must be a string",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "distinct": True, "length": 2}},
+            False,
+            "stdout.parsed.distinct: is a bool, and only with [*] in the path",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": ".a", "distinct": True, "length": 2}},
+            False,
+            "stdout.parsed.distinct: is a bool, and only with [*] in the path",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"parsed": {"format": "json", "path": "[*]", "distinct": 1, "length": 2}},
+            False,
+            "stdout.parsed.distinct: is a bool, and only with [*] in the path",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"lines": 0},
+            False,
+            "must be an integer >= 1",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.stdout",
+            {"lines": True},
+            False,
+            "stdout.lines: must be an integer >= 1",
+        ),
+        (
+            VALID_CLI,
+            f"{CASE}.checks.files",
+            {"a.sql": {"lines": "2"}},
+            False,
+            "checks.files[a.sql].lines: must be an integer >= 1",
+        ),
     ],
 )
 def test_case_file_mutation_is_refused(tmp_path, base, path, value, delete, error):
@@ -482,7 +696,9 @@ def test_case_file_text_errors(tmp_path):
 
 
 def test_tmp_mark_needs_a_tmp_case(tmp_path):
-    # T16: {tmp} is the temporary folder of a cwd: tmp case only.
+    # T16: {tmp} is the temporary folder of a cwd: tmp case. T21 (trace
+    # oracle and case runner, extension 6): also of a cwd: sqlfluff case with
+    # tmp_folder: true.
     case = {
         "name": "dialect",
         "run": "cli",
@@ -492,11 +708,89 @@ def test_tmp_mark_needs_a_tmp_case(tmp_path):
     }
     errors = errors_of(tmp_path, {CLI_PATH: mutate(VALID_CLI, "nodes.0.cases", [case])})
     case_at = f"{CLI_PATH}: {CLI_NODE} case 0"
-    assert f"{case_at}.argv: {{tmp}} needs cwd: tmp" in errors, errors
-    assert f"{case_at}.sqruff: {{tmp}} needs cwd: tmp" in errors, errors
-    case["cwd"] = "tmp"
-    errors = errors_of(tmp_path, {CLI_PATH: mutate(VALID_CLI, "nodes.0.cases", [case])})
-    assert not [e for e in errors if "needs cwd: tmp" in e], errors
+    needs = "{tmp} needs cwd: tmp or tmp_folder: true"
+    assert f"{case_at}.argv: {needs}" in errors, errors
+    assert f"{case_at}.sqruff: {needs}" in errors, errors
+    for key, value in (("cwd", "tmp"), ("tmp_folder", True)):
+        changed = {**case, key: value}
+        data = mutate(VALID_CLI, "nodes.0.cases", [changed])
+        errors = errors_of(tmp_path / key, {CLI_PATH: data})
+        assert not [e for e in errors if "needs cwd: tmp" in e], errors
+
+
+def test_a_case_in_the_sqlfluff_root_with_a_temporary_folder(tmp_path):
+    # T21 (trace oracle and case runner, extension 6; goal: the trace oracle
+    # maps and proves the other calls of the CLI nodes, and fails closed on
+    # each other call): a cwd: sqlfluff case with tmp_folder has the
+    # temporary folder {tmp} with its files and its file checks.
+    case = {
+        "name": "dialect",
+        "run": "cli",
+        "argv": ["lint", "a.sql", "--write-output", "{tmp}/out.json"],
+        "sqruff": ["lint", "a.sql", "{tmp}/b.sql"],
+        "tmp_folder": True,
+        "files": {"b.sql": "select 1\n", "c.sql": {"base64": "//4AAHMAAAA="}},
+        "checks": {
+            "exit_code": 1,
+            "files": {
+                "out.json": {"startswith": "[", "contains": ['"a.sql"']},
+                "c.sql": {"base64": "//4AAFMAAAA="},
+            },
+        },
+    }
+    node = {
+        "node": CLI_NODE,
+        "asserts": {
+            "L114:ret_code": ["dialect:exit_code"],
+            "L120": [
+                "dialect:files[out.json].contains[0]",
+                "dialect:files[out.json].startswith",
+                "dialect:files[c.sql]",
+            ],
+        },
+        "cases": [case],
+    }
+    data = mutate(VALID_CLI, "nodes", [node])
+    loaded = load_set(tmp_path / "good", {CLI_PATH: data}).nodes[0].cases[0]
+    assert (loaded.cwd, loaded.tmp_folder, loaded.has_tmp) == ("sqlfluff", True, True)
+    assert loaded.files["c.sql"] == {"base64": "//4AAHMAAAA="}
+    # The 2 forms of a content: the bytes of a text, and the bytes of a
+    # {base64: ...} value. Each content has one form.
+    data_bytes = caseformat.file_bytes(loaded.files["c.sql"])
+    assert data_bytes == b"\xff\xfe\x00\x00" + "s".encode("utf-32-le")
+    assert caseformat.file_content(data_bytes) == loaded.files["c.sql"]
+    assert caseformat.file_bytes("select 1\n") == b"select 1\n"
+    assert caseformat.file_content(b"select 1\n") == "select 1\n"
+    assert caseformat.is_file_matcher(loaded.checks["files"]["out.json"])
+    assert not caseformat.is_file_matcher(loaded.checks["files"]["c.sql"])
+    assert not caseformat.is_file_matcher("text")
+    # A cwd: tmp case and a case with no temporary folder: has_tmp.
+    assert load_set(tmp_path / "tmp", {CLI_PATH: VALID_CLI}).nodes[0].cases[0].has_tmp
+    assert not caseformat.Case("c", "cli", {"exit_code": 0}, argv=["lint"]).has_tmp
+
+    def errors_with(change):
+        changed = {**copy.deepcopy(case), **change}
+        mutated = mutate(VALID_CLI, "nodes", [{**node, "cases": [changed]}])
+        return errors_of(tmp_path / "bad", {CLI_PATH: mutated})
+
+    case_at = f"{CLI_PATH}: {CLI_NODE} case 0"
+    # Without tmp_folder, the case has no temporary folder: no files, no file
+    # checks, and no {tmp}.
+    errors = errors_with({"tmp_folder": False})
+    needs = "needs cwd: tmp or tmp_folder: true"
+    assert f"{case_at}.files: {needs}" in errors, errors
+    assert f"{case_at}.checks.files: {needs}" in errors, errors
+    assert f"{case_at}.argv: {{tmp}} {needs}" in errors, errors
+    assert f"{case_at}.sqruff: {{tmp}} {needs}" in errors, errors
+    # The argv must name the folder.
+    errors = errors_with({"argv": ["lint", "a.sql"]})
+    assert f"{case_at}.tmp_folder: needs {{tmp}} in argv" in errors, errors
+    # cwd: tmp has the folder: tmp_folder is only for cwd: sqlfluff.
+    errors = errors_with({"cwd": "tmp"})
+    assert (
+        f"{case_at}.tmp_folder: is only for cwd: sqlfluff (cwd: tmp has the folder)"
+        in errors
+    ), errors
 
 
 def test_node_not_in_scope_is_refused(tmp_path):
@@ -586,6 +880,8 @@ def test_design_record_gives_each_key_of_the_format():
         | caseformat._VIOLATION_CHECK_KEYS
         | caseformat._EXCLUSION_KEYS
         | set(caseformat.MATCHERS)
+        | caseformat._PARSED_KEYS
+        | set(caseformat.PARSED_FORMATS)
         | set(caseformat.RUNS)
         | set(caseformat.CWDS)
         | set(caseformat.API_FUNCTIONS)
@@ -599,6 +895,41 @@ def test_design_record_gives_each_key_of_the_format():
 def test_scope_counts_of_the_loader():
     assert len(SCOPE["nodes"]) == SCOPE["counts"]["total"] == 643
     assert json.loads(caseformat.SCOPE_FILE.read_text("utf8")) == SCOPE
+
+
+def test_value_path():
+    # T21 (trace oracle and case runner, extension 6), review finding B1: the
+    # path of a parsed matcher.
+    path = caseformat.value_path
+    assert path("") == []
+    assert path("[*].file") == [("each", None), ("key", "file")]
+    assert path(".runs[0].results[*][$schema]") == [
+        ("key", "runs"),
+        ("index", 0),
+        ("key", "results"),
+        ("each", None),
+        ("key", "$schema"),
+    ]
+    for bad in ("file", "[*]file", ".", "[]", ".a.", "[*].1a", 1, None):
+        with pytest.raises(ValueError):
+            path(bad)
+
+
+def test_structural_matchers_load(tmp_path):
+    matcher = {
+        "contains": ["x"],
+        "parsed": {"format": "yaml", "path": "[*].f", "distinct": False, "length": 0},
+        "lines": 1,
+    }
+    assert caseformat.resolve_check(
+        load_set(tmp_path / "base", {CLI_PATH: VALID_CLI}).nodes[0].cases[0],
+        "stdout.contains",
+    ) == ["x"]
+    data = mutate(VALID_CLI, f"{CASE}.checks.stdout", matcher)
+    case = load_set(tmp_path, {CLI_PATH: data}).nodes[0].cases[0]
+    assert case.checks["stdout"] == matcher
+    assert caseformat.resolve_check(case, "stdout.parsed") == matcher["parsed"]
+    assert caseformat.resolve_check(case, "stdout.lines") == 1
 
 
 def test_resolve_check(tmp_path):

@@ -6,6 +6,8 @@ fails closed: each error in a case file or in the exclusion list stops the
 load (CaseFormatError), and the message names each error.
 """
 
+import base64
+import binascii
 import json
 import re
 from dataclasses import dataclass, field
@@ -58,13 +60,35 @@ VIOLATION_KEYS = frozenset(
         "fixes",
     }
 )
-MATCHERS = ("equals", "startswith", "contains", "not_contains", "json")
+MATCHERS = (
+    "equals",
+    "startswith",
+    "contains",
+    "not_contains",
+    "json",
+    "parsed",
+    "lines",
+)
+# The structural matcher "parsed" (T21): the text is JSON or YAML, and the
+# length of the value at a path has a number. "lines" is the number of the
+# parts of the text split at each "\n" (len(text.split("\n")) in Python). For
+# a file, the text is as Python open() in text mode reads it: "\r\n" and "\r"
+# are "\n" (runner.python_text).
+PARSED_FORMATS = ("json", "yaml")
+_PARSED_KEYS = {"format", "path", "distinct", "length"}
+# The parts of a value path of a "parsed" matcher: ".key" and "[key]" are a
+# key of a mapping, "[n]" an index of a list, "[*]" each item of a list.
+EACH = "*"
+_VALUE_PART = re.compile(r"\.([A-Za-z_][A-Za-z_0-9]*)|\[([^\]]+)\]")
+# The key of the content of a file that is not UTF-8 text (T21): the bytes of
+# the file as base64 text.
+BYTES_KEY = "base64"
 
 _HEADER_KEYS = {"source", "license", "nodes"}
 _SOURCE_KEYS = {"project", "version", "commit", "file"}
 _NODE_KEYS = {"node", "asserts", "cases"}
 _COMMON_KEYS = {"name", "run", "needs_jinja", "checks"}
-_CLI_KEYS = _COMMON_KEYS | {"argv", "cwd", "stdin", "files", "sqruff"}
+_CLI_KEYS = _COMMON_KEYS | {"argv", "cwd", "tmp_folder", "stdin", "files", "sqruff"}
 _API_KEYS = _COMMON_KEYS | {
     "function",
     "sql",
@@ -99,6 +123,57 @@ _NAME = r"[A-Za-z_][A-Za-z_0-9]*"
 _PATH = rf"({_NAME})((?:\.{_NAME}|\[[^\]]+\])*)"
 _CHECK_REF = re.compile(rf"^([^:\s]+):{_PATH}$")
 _REF_PART = re.compile(rf"\.({_NAME})|\[([^\]]+)\]")
+
+
+# A file content (T21): a text is the UTF-8 text of the file. Bytes that are
+# not UTF-8 text are {base64: <text>}. Each content has one form, so 2
+# contents are the same only if their values are equal.
+FileContent = str | dict[str, str]
+
+
+def file_content(data: bytes) -> FileContent:
+    """The content of a file in the form of the case format."""
+    try:
+        return data.decode("utf8")
+    except UnicodeDecodeError:
+        return {BYTES_KEY: base64.b64encode(data).decode("ascii")}
+
+
+def file_bytes(content: FileContent) -> bytes:
+    """The bytes of a file content of the case format."""
+    if isinstance(content, str):
+        return content.encode("utf8")
+    return base64.b64decode(content[BYTES_KEY], validate=True)
+
+
+def is_file_matcher(value: Any) -> bool:
+    """True if a value of checks.files is a text matcher (as for stdout),
+    not the content of the file."""
+    return isinstance(value, dict) and BYTES_KEY not in value
+
+
+def value_path(path: Any) -> list[tuple[str, Any]]:
+    """The parts of the value path of a "parsed" matcher (T21), in order:
+    ("key", <text>) for ".key" and "[key]", ("index", <n>) for "[n]", and
+    ("each", None) for "[*]". An empty path is the value. ValueError if the
+    text is not a path."""
+    if not isinstance(path, str):
+        raise ValueError("must be a string")
+    parts: list[tuple[str, Any]] = []
+    pos = 0
+    while pos < len(path):
+        match = _VALUE_PART.match(path, pos)
+        if match is None:
+            raise ValueError(f"{path!r} is not a path at {path[pos:]!r}")
+        key, bracket = match.group(1), match.group(2)
+        if bracket == EACH:
+            parts.append(("each", None))
+        elif bracket is not None and re.fullmatch("[0-9]+", bracket):
+            parts.append(("index", int(bracket)))
+        else:
+            parts.append(("key", key if bracket is None else bracket))
+        pos = match.end()
+    return parts
 
 
 def resolve_check(case: "Case", path: str) -> Any:
@@ -148,8 +223,10 @@ class Case:
     # cli
     argv: list[str] = field(default_factory=list)
     cwd: str = "sqlfluff"
+    # T21: a cwd: sqlfluff case with a temporary folder ({tmp} in argv).
+    tmp_folder: bool = False
     stdin: str | None = None
-    files: dict[str, str] = field(default_factory=dict)
+    files: dict[str, FileContent] = field(default_factory=dict)
     sqruff: list[str] | None = None
     # api
     function: str | None = None
@@ -158,6 +235,13 @@ class Case:
     rules: list[str] | None = None
     exclude_rules: list[str] | None = None
     config: dict[str, Any] | None = None
+
+    @property
+    def has_tmp(self) -> bool:
+        """The case has a temporary folder with its files: it runs in the
+        folder (cwd: tmp), or in the sqlfluff root with the folder in its
+        argv (tmp_folder)."""
+        return self.cwd == "tmp" or self.tmp_folder
 
 
 @dataclass
@@ -260,6 +344,31 @@ def _keys(err: _Errors, at: str, value: Any, allowed: set[str]) -> bool:
     return True
 
 
+def _is_count(value: Any, low: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= low
+
+
+def _check_parsed(err: _Errors, at: str, value: Any) -> None:
+    """The structural matcher (T21): {format, path, distinct, length}."""
+    if not _keys(err, at, value, _PARSED_KEYS):
+        return
+    if value.get("format") not in PARSED_FORMATS:
+        err.add(f"{at}.format", f"must be one of {list(PARSED_FORMATS)}")
+    if not _is_count(value.get("length"), 0):
+        err.add(f"{at}.length", "must be an integer >= 0")
+    parts: list[tuple[str, Any]] = []
+    if "path" in value:
+        try:
+            parts = value_path(value["path"])
+        except ValueError as exc:
+            err.add(f"{at}.path", str(exc))
+    if "distinct" in value and (
+        not isinstance(value["distinct"], bool)
+        or not any(kind == "each" for kind, _ in parts)
+    ):
+        err.add(f"{at}.distinct", f"is a bool, and only with [{EACH}] in the path")
+
+
 def _check_matcher(err: _Errors, at: str, value: Any) -> None:
     if not _keys(err, at, value, set(MATCHERS)):
         return
@@ -271,6 +380,10 @@ def _check_matcher(err: _Errors, at: str, value: Any) -> None:
     for key in ("contains", "not_contains"):
         if key in value and not _is_str_list(value[key]):
             err.add(f"{at}.{key}", "must be a list of strings with one or more items")
+    if "parsed" in value:
+        _check_parsed(err, f"{at}.parsed", value["parsed"])
+    if "lines" in value and not _is_count(value["lines"], 1):
+        err.add(f"{at}.lines", "must be an integer >= 1")
 
 
 def _check_violation_value(err: _Errors, at: str, value: Any) -> None:
@@ -325,6 +438,38 @@ def _check_violations(err: _Errors, at: str, value: Any, run: str) -> None:
             err.add(here, "count is not the number of records")
 
 
+def _check_content(err: _Errors, at: str, value: Any) -> bool:
+    """Add an error if value is not a file content: a text, or {base64:
+    <text>} for bytes that are not UTF-8 text. The base64 text must be the
+    one that file_content gives for the bytes."""
+    if isinstance(value, str):
+        return True
+    if (
+        not isinstance(value, dict)
+        or set(value) != {BYTES_KEY}
+        or not isinstance(value[BYTES_KEY], str)
+    ):
+        err.add(
+            at,
+            "must map each path to a string, or to {base64: <string>} for bytes"
+            " that are not UTF-8 text",
+        )
+        return False
+    try:
+        data = base64.b64decode(value[BYTES_KEY], validate=True)
+    except (binascii.Error, ValueError):
+        err.add(at, f"the {BYTES_KEY} value is not base64 text")
+        return False
+    content = file_content(data)
+    if isinstance(content, str):
+        err.add(at, f"the {BYTES_KEY} bytes are UTF-8 text; give the text")
+        return False
+    if content != value:
+        err.add(at, f"the {BYTES_KEY} value is not the standard base64 text")
+        return False
+    return True
+
+
 def _check_rel_path(err: _Errors, at: str, name: Any) -> None:
     path = PurePosixPath(name) if isinstance(name, str) else None
     if path is None or path.is_absolute() or ".." in path.parts or not path.parts:
@@ -339,22 +484,36 @@ def _check_cli(err: _Errors, at: str, case: dict[str, Any]) -> None:
     cwd = case.get("cwd", "sqlfluff")
     if cwd not in CWDS:
         err.add(f"{at}.cwd", f"must be one of {list(CWDS)}")
+    # T21: a case in the sqlfluff root can have a temporary folder
+    # (tmp_folder: true). Its argv must name the folder.
+    tmp_folder = case.get("tmp_folder", False)
+    if not isinstance(tmp_folder, bool):
+        err.add(f"{at}.tmp_folder", "must be a bool")
+        tmp_folder = False
+    if tmp_folder and cwd != "sqlfluff":
+        err.add(
+            f"{at}.tmp_folder", "is only for cwd: sqlfluff (cwd: tmp has the folder)"
+        )
+    argv = case.get("argv")
+    if tmp_folder and not (_is_str_list(argv) and any(TMP_MARK in a for a in argv)):
+        err.add(f"{at}.tmp_folder", f"needs {TMP_MARK} in argv")
+    has_tmp = cwd == "tmp" or tmp_folder
     if "stdin" in case and not isinstance(case["stdin"], str):
         err.add(f"{at}.stdin", "must be a string")
     files = case.get("files", {})
-    if not isinstance(files, dict) or not all(
-        isinstance(v, str) for v in files.values()
-    ):
+    if not isinstance(files, dict):
         err.add(f"{at}.files", "must map each path to a string")
         files = {}
-    if files and cwd != "tmp":
+    for content in files.values():
+        _check_content(err, f"{at}.files", content)
+    if files and not has_tmp:
         # The cases read the fixtures in place and never write to the
         # submodule (G4.5).
-        err.add(f"{at}.files", "needs cwd: tmp")
+        err.add(f"{at}.files", "needs cwd: tmp or tmp_folder: true")
     for key in ("argv", "sqruff"):
         values = case.get(key)
-        if cwd != "tmp" and _is_str_list(values) and any(TMP_MARK in a for a in values):
-            err.add(f"{at}.{key}", f"{TMP_MARK} needs cwd: tmp")
+        if not has_tmp and _is_str_list(values) and any(TMP_MARK in a for a in values):
+            err.add(f"{at}.{key}", f"{TMP_MARK} needs cwd: tmp or tmp_folder: true")
     for name in files:
         _check_rel_path(err, f"{at}.files", name)
     checks = case.get("checks")
@@ -370,15 +529,18 @@ def _check_cli(err: _Errors, at: str, case: dict[str, Any]) -> None:
             _check_matcher(err, f"{at}.checks.{stream}", checks[stream])
     if "files" in checks:
         after = checks["files"]
-        if cwd != "tmp":
-            err.add(f"{at}.checks.files", "needs cwd: tmp")
-        if not isinstance(after, dict) or not all(
-            isinstance(v, str) for v in after.values()
-        ):
+        if not has_tmp:
+            err.add(f"{at}.checks.files", "needs cwd: tmp or tmp_folder: true")
+        if not isinstance(after, dict):
             err.add(f"{at}.checks.files", "must map each path to a string")
         else:
-            for name in after:
+            for name, content in after.items():
                 _check_rel_path(err, f"{at}.checks.files", name)
+                if is_file_matcher(content):
+                    # T21: a text matcher on the content, as for stdout.
+                    _check_matcher(err, f"{at}.checks.files[{name}]", content)
+                else:
+                    _check_content(err, f"{at}.checks.files", content)
     if "violations" in checks:
         _check_violations(err, f"{at}.checks.violations", checks["violations"], "cli")
     _check_tree(err, at, case.get("argv"), checks)

@@ -110,13 +110,13 @@ def test_the_suite_reports_add_up_to_the_recorded_report():
     for tool, parity in RECORDED["parity"].items():
         for key in ("nodes", "passed", "failed", "error"):
             assert sum(p["parity"][tool][key] for p in parts) == parity[key]
-    # The recorded results of T20 (status/S7-tests.md, "Recorded results").
+    # The recorded results of T21 (status/S7-tests.md, "Recorded results").
     passed = {t: p["passed"] for t, p in RECORDED["parity"].items()}
-    assert passed == {"sqlfluff": 107, "sqlfluff-rs": 106, "sqruff": 8}
+    assert passed == {"sqlfluff": 109, "sqlfluff-rs": 108, "sqruff": 8}
     assert {t: p["nodes"] for t, p in RECORDED["parity"].items()} == {
-        "sqlfluff": 107,
-        "sqlfluff-rs": 107,
-        "sqruff": 107,
+        "sqlfluff": 109,
+        "sqlfluff-rs": 109,
+        "sqruff": 109,
     }
     # The 16 converted nodes that need Jinja and move to S11.
     jinja = {t: (p["nodes"], p["passed"]) for t, p in RECORDED["s11_jinja"].items()}
@@ -136,7 +136,7 @@ def test_the_report_lists_each_excluded_node_with_its_class():
     counts = RECORDED["counts"]
     assert (counts["in_scope"], counts["converted"], counts["excluded"]) == (
         643,
-        123,
+        125,
         237,
     )
     # T9 (convert the config tests): the config and config_fixtures groups
@@ -170,12 +170,12 @@ def test_build_with_one_suite():
     assert data["suites"] == ["s7_cli"]
     counts = data["counts"]
     assert counts["in_scope"] == SCOPE["counts"]["cli"] == 295
-    assert counts["converted"] == len(nodes) == 10
+    assert counts["converted"] == len(nodes) == 12
     assert counts["excluded"] == 2
     assert counts["groups"]["rules"]["in_scope"] == 0
-    assert data["parity"]["sqruff"]["failed"] == 10
+    assert data["parity"]["sqruff"]["failed"] == 12
     assert data["parity"]["sqruff"]["percent_of_in_scope"] == 0.0
-    assert data["parity"]["sqlfluff"]["percent_of_in_scope"] == 3.39
+    assert data["parity"]["sqlfluff"]["percent_of_in_scope"] == 4.07
 
 
 def test_build_refuses_a_wrong_number_of_results():
@@ -188,7 +188,7 @@ def test_build_refuses_a_wrong_number_of_results():
             ["s7_cli"],
         )
     extra = _outcomes(nodes, "sqlfluff") + [NodeOutcome("x", "sqlfluff", [])]
-    with pytest.raises(ReportError, match="11 results, not 10"):
+    with pytest.raises(ReportError, match="13 results, not 12"):
         report.build(CASES, {"sqlfluff": extra}, {"sqlfluff": "4.4.0"}, ["s7_cli"])
 
 
@@ -232,14 +232,14 @@ def test_select_suites_refuses_a_suite_that_the_report_does_not_have():
 def test_summary_lines_give_the_counts_apart_from_parity():
     lines = command.summary_lines(RECORDED)
     assert lines[1] == (
-        "in scope 643, converted 123, excluded 237, not yet converted 283, "
+        "in scope 643, converted 125, excluded 237, not yet converted 281, "
         "needs Jinja (S11) 16"
     )
     assert lines[2] == (
         "excluded by class: python-internal 143, needs-python-runtime 2, "
         "engine-comparison 92, environment 0"
     )
-    assert lines[3].startswith("sqlfluff: 107 of 107 nodes passed, 0 failed, 0 error")
+    assert lines[3].startswith("sqlfluff: 109 of 109 nodes passed, 0 failed, 0 error")
 
 
 def test_summary_lines_of_a_scope_with_no_exclusion_list():
@@ -275,9 +275,10 @@ def test_each_assert_of_the_case_files_has_a_citation_or_a_row():
 
 def test_an_assert_with_no_citation_needs_a_row():
     nodes = _uncite(DIRECTED, "L108").nodes
-    # The rows of the record (T9, convert the config tests: 6 rows).
+    # The rows of the record (T9, convert the config tests: 6 rows; T21,
+    # trace oracle and case runner, extension 6: 11 rows of its proof node).
     rows = oracle.load_not_reproduced().records
-    assert len(rows) == 6
+    assert len(rows) == 17
     recorded = oracle.NotReproduced(rows, True)
     errors = oracle.coverage_errors(nodes, SQLFLUFF_ROOT, recorded)
     assert errors == [
