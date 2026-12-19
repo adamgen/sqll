@@ -32,10 +32,25 @@ VERSIONS = {
 }
 RECORDED = json.loads(RECORDED_SUMMARY.read_text(encoding="utf8"))
 RESULTS = RECORDED["results"]
+SQLL_RULES_LIB = REPO_ROOT / "crates" / "sqll_rules" / "src" / "lib.rs"
+RULE_CODE = re.compile(r"[A-Z]{2}\d\d")
 
 
 def _known(tool: str) -> dict[str, str]:
     return known_failures.load(KNOWN_FAILURES_DIR, tool)
+
+
+def _sqll_rules() -> set[str]:
+    """The rule codes of `sqll_rules::rules()` (crates/sqll_rules/src/lib.rs):
+    each rule is an item "Box::new(cp01::RuleCP01)". An item with another
+    form fails the test."""
+    text = SQLL_RULES_LIB.read_text(encoding="utf8")
+    start = text.index("pub fn rules() -> Vec<Box<dyn Rule>> {")
+    body = text[start : text.index("\n}\n", start)]
+    codes = re.findall(r"Box::new\(\s*(?:\w+::)*Rule([A-Z]{2}\d\d)\b", body)
+    assert len(codes) == body.count("Box::new(") > 0, body
+    assert len(codes) == len(set(codes)), codes
+    return set(codes)
 
 
 def test_summary_is_of_the_pinned_sqlfluff_and_tools():
@@ -83,26 +98,33 @@ def test_code_only_check_passes():
 
 
 def test_sqll_passes_each_dialect_case_and_each_other_failure_is_unsupported():
-    # S3b C14: sqll lints and fixes only with the rules that it has (AL01,
-    # AL02, CP01, CP03, CP04). Each rule, autofix, and templater case that
-    # it does not pass fails with the reason "unsupported: <item>".
+    # S3b C14: sqll lints and fixes only with the rules that it has. Each
+    # rule, autofix, and templater case that it does not pass fails with the
+    # reason "unsupported: <item>".
     suites = RESULTS["sqll"]["suites"]
     assert suites["dialects"]["passed"] == 2306
     assert suites["dialects"]["checks"] == {"exact": 2306, "no_unparsable": 2306}
     known = _known("sqll")
+    passed = {}
     for name in ("rules", "autofix", "templater"):
         assert suites[name]["error"] == 0
         listed = {i: r for i, r in known.items() if i.startswith(f"{name}/")}
         assert len(listed) == suites[name]["failed"]
         assert all(r.startswith("unsupported: ") for r in listed.values())
-    assert suites["rules"]["passed"] == 64
-    assert suites["autofix"]["passed"] == suites["templater"]["passed"] == 0
-    # Each rule case that sqll passes is a case of a rule of sqll.
-    ids = {c.id for c in SUITES["rules"].discover(SQLFLUFF_ROOT)}
-    passed = ids - set(known)
-    assert len(passed) == 64
-    rules = ("AL01", "AL02", "CP01", "CP03", "CP04")
-    assert all(i.split("/")[1] in rules for i in passed)
+        # The passed cases: the fixtures less the lines of the known
+        # failures. The summary has their count.
+        ids = {c.id for c in SUITES[name].discover(SQLFLUFF_ROOT)}
+        assert len(ids) == COUNTS[name]
+        assert set(listed) <= ids
+        passed[name] = ids - set(listed)
+        assert suites[name]["passed"] == len(passed[name])
+    # Each rule case that sqll passes is a case of rules of sqll: each rule
+    # code in the name of its fixture file is a code of the rule list.
+    sqll_rules = _sqll_rules()
+    assert passed["rules"]
+    for case_id in passed["rules"]:
+        codes = set(RULE_CODE.findall(case_id.split("/")[1]))
+        assert codes and codes <= sqll_rules, case_id
     assert not [i for i in known if i.startswith("dialects/")]
     assert RECORDED["tools"]["sqll"]["preflight"] == {
         "fresh_build": True,

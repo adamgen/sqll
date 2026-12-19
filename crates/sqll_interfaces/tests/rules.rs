@@ -394,9 +394,20 @@ fn the_registry_checks_the_rule_metadata() {
     assert_eq!(err, "XX01: not a rule of sqlfluff 4.4.0");
 }
 
+/// The registry of the tests of the selection logic: 3 fixed rules of
+/// sqll. A new rule of `sqll_rules::rules()` does not change these tests.
+fn fixed_registry() -> Registry {
+    Registry::new(vec![
+        Box::new(sqll_rules::cp01::RuleCP01),
+        Box::new(sqll_rules::cp03::RuleCP03),
+        Box::new(sqll_rules::cp04::RuleCP04),
+    ])
+    .expect("the rules")
+}
+
 #[test]
 fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
-    let registry = Registry::new(sqll_rules::rules()).expect("the rules");
+    let registry = fixed_registry();
     let codes = |core: &[(&str, Value)]| -> Result<Vec<&str>, LintError> {
         registry
             .select(&config(core))
@@ -406,9 +417,22 @@ fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
         Err(LintError::Unsupported(m)) => m,
         other => panic!("{other:?}"),
     };
-    // The default (rules = all) selects each sqlfluff rule.
+    // The default (rules = all) selects each sqlfluff rule. The message
+    // names each rule that the registry does not have, in the code order.
+    let missing: Vec<&str> = RULES
+        .iter()
+        .map(|r| r.code)
+        .filter(|c| !["CP01", "CP03", "CP04"].contains(c))
+        .collect();
     let m = unsupported(&[]);
-    assert!(m.starts_with("rules AL03, AL04, "), "{m}");
+    assert_eq!(
+        m,
+        format!(
+            "rules {}: sqll does not have them yet (S5)",
+            missing.join(", ")
+        )
+    );
+    assert!(m.starts_with("rules AL01, AL02, "), "{m}");
     assert!(
         !m.contains("CP01") && m.contains("CP02") && m.contains("ST11"),
         "{m}"
@@ -500,22 +524,22 @@ fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
 /// an error.
 #[test]
 fn the_lenient_selection_names_each_rule_that_is_not_checked() {
-    let registry = Registry::new(sqll_rules::rules()).expect("the rules");
+    let registry = fixed_registry();
     let s = Value::str;
     let codes = |sel: &Selection<'_>| -> Vec<&str> {
         sel.pack.rules.iter().map(|(r, _)| r.code()).collect()
     };
-    // The default (rules = all): the 5 rules of sqll; each other rule of
-    // sqlfluff is not checked, in the code order, with no reason.
+    // The default (rules = all): the 3 rules of the registry; each other
+    // rule of sqlfluff is not checked, in the code order, with no reason.
     let sel = registry.select_lenient(&config(&[])).unwrap();
-    assert_eq!(codes(&sel), ["AL01", "AL02", "CP01", "CP03", "CP04"]);
+    assert_eq!(codes(&sel), ["CP01", "CP03", "CP04"]);
     assert_eq!(sel.selected, RULES.len());
     assert_eq!(sel.selected, 79);
-    assert_eq!(sel.not_checked.len(), 74);
+    assert_eq!(sel.not_checked.len(), 76);
     let want: Vec<&str> = RULES
         .iter()
         .map(|r| r.code)
-        .filter(|c| !["AL01", "AL02", "CP01", "CP03", "CP04"].contains(c))
+        .filter(|c| !["CP01", "CP03", "CP04"].contains(c))
         .collect();
     let got: Vec<&str> = sel.not_checked.iter().map(|n| n.code).collect();
     assert_eq!(got, want);
@@ -594,6 +618,60 @@ fn the_lenient_selection_names_each_rule_that_is_not_checked() {
                 .into()
         ))
     );
+}
+
+/// The real rule list (`sqll_rules::rules()`). The test calculates each
+/// expected value from the rule list and the 79 codes of `RULES`. Thus a
+/// new rule does not change this test.
+#[test]
+fn the_selection_of_the_rules_of_sqll_is_calculated_from_the_rule_list() {
+    let all: Vec<&str> = RULES.iter().map(|r| r.code).collect();
+    assert_eq!(all.len(), 79);
+    let rules = sqll_rules::rules();
+    let listed: Vec<&str> = rules.iter().map(|r| r.code()).collect();
+    // Each rule of the list is a sqlfluff rule, and is there one time.
+    let has: Vec<&str> = all.iter().copied().filter(|c| listed.contains(c)).collect();
+    assert_eq!(has.len(), listed.len(), "{listed:?}");
+    // The rules of the start of S5 stay.
+    for code in ["CP01", "CP03", "CP04"] {
+        assert!(has.contains(&code), "{code}: {has:?}");
+    }
+    let missing: Vec<&str> = all
+        .iter()
+        .copied()
+        .filter(|c| !listed.contains(c))
+        .collect();
+    assert_eq!(has.len() + missing.len(), all.len());
+
+    let registry = Registry::new(rules).expect("the rules");
+    let in_registry: Vec<&str> = registry.rules().map(|r| r.code()).collect();
+    assert_eq!(in_registry, has);
+    // The strict form of the default (rules = all): it fails closed and
+    // names each rule that sqll does not have, in the code order. When
+    // sqll has the 79 rules, it selects each of them.
+    let strict = registry
+        .select(&config(&[]))
+        .map(|p| p.rules.iter().map(|(r, _)| r.code()).collect::<Vec<_>>());
+    if missing.is_empty() {
+        assert_eq!(strict, Ok(all.clone()));
+    } else {
+        assert_eq!(
+            strict,
+            Err(LintError::Unsupported(format!(
+                "rules {}: sqll does not have them yet (S5)",
+                missing.join(", ")
+            )))
+        );
+    }
+    // The lenient form: the rules of sqll, and each other rule of sqlfluff
+    // is not checked, in the code order, with no reason.
+    let sel = registry.select_lenient(&config(&[])).unwrap();
+    let selected: Vec<&str> = sel.pack.rules.iter().map(|(r, _)| r.code()).collect();
+    assert_eq!(selected, has);
+    assert_eq!(sel.selected, all.len());
+    let no_reason = |code| NotChecked { code, reason: None };
+    let want: Vec<NotChecked> = missing.iter().copied().map(no_reason).collect();
+    assert_eq!(sel.not_checked, want);
 }
 
 #[test]
