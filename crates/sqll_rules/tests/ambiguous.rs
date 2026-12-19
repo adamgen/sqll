@@ -70,7 +70,12 @@ fn am01_distinct_with_group_by() {
     // The DISTINCT keyword and the GROUP BY clause must be of the same
     // SELECT statement. AM01 has no fix.
     const CASES: [Case; 9] = [
-        ("ansi", "select distinct a from b group by a\n", &[(1, 8)], "select distinct a from b group by a\n"),
+        (
+            "ansi",
+            "select distinct a from b group by a\n",
+            &[(1, 8)],
+            "select distinct a from b group by a\n",
+        ),
         (
             "ansi",
             "select a, count(distinct b) as c from t group by a\n",
@@ -101,7 +106,12 @@ fn am01_distinct_with_group_by() {
             &[],
             "select a from b group by a having count(distinct c) > 1\n",
         ),
-        ("ansi", "SELECT ALL a FROM t GROUP BY a\n", &[], "SELECT ALL a FROM t GROUP BY a\n"),
+        (
+            "ansi",
+            "SELECT ALL a FROM t GROUP BY a\n",
+            &[],
+            "SELECT ALL a FROM t GROUP BY a\n",
+        ),
         (
             "ansi",
             "select a from b where c in (select distinct c from d) group by a\n",

@@ -71,7 +71,9 @@ impl Rule for RuleAM02 {
         }
         let segment = context.segment;
         let raw_upper = segment.raw().to_uppercase();
-        if !raw_upper.contains("UNION") || raw_upper.contains("ALL") || raw_upper.contains("DISTINCT")
+        if !raw_upper.contains("UNION")
+            || raw_upper.contains("ALL")
+            || raw_upper.contains("DISTINCT")
         {
             return Ok(Vec::new());
         }
@@ -91,9 +93,11 @@ impl Rule for RuleAM02 {
         } else {
             " distinct"
         };
-        Ok(vec![LintResult::new(segment.id()).with_fix(Fix::CreateAfter {
-            anchor: union_keyword.id(),
-            text: distinct_kw.to_string(),
-        })])
+        Ok(vec![LintResult::new(segment.id()).with_fix(
+            Fix::CreateAfter {
+                anchor: union_keyword.id(),
+                text: distinct_kw.to_string(),
+            },
+        )])
     }
 }
