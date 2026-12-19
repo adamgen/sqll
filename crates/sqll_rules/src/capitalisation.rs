@@ -6,11 +6,11 @@
 // crates/LICENSE-sqlfluffrs.md. See THIRD_PARTY.md and crates/ported.json.
 // sqll changed this file. crates/ported.json gives the reason.
 
-//! Shared detection logic for the capitalisation rule bundle (CP01/CP03/CP04
-//! today; CP02/CP05 have extra logic — ancestor-based policy applicability and
-//! a container-scanning crawl shape, respectively — and are not yet ported).
+//! Shared detection logic for the capitalisation rule bundle (CP01 to CP05).
+//! CP02 and CP05 have extra logic of their own (`cp02.rs`: the policy for
+//! unquoted identifiers; `cp05.rs`: the scan of the children of a data type).
 //!
-//! All three rules subclass `Rule_CP01` in Python and share its `_eval`/
+//! The rules subclass `Rule_CP01` in Python and share its `_eval`/
 //! `_handle_segment` state machine: refute capitalisation cases inconsistent
 //! with what's been seen so far, resolve a concrete policy under `consistent`,
 //! apply it, and compare. This module holds that state machine once; each
@@ -297,19 +297,14 @@ fn wraps_target_leaf(node: NodeRef<'_>, target_types: &[SegmentType]) -> bool {
     }
 }
 
-/// `Rule_CP01._eval` and `_handle_segment` for one node of the crawl.
-///
-/// sqll: a target with children (for example the ansi `ConcatSegment`)
-/// changes the memory, as in sqlfluff. If it needs a fix, sqlfluff raises
-/// an exception (a node with children has no `edit`) and stops the rule;
-/// sqll fails closed (unsupported).
+/// `Rule_CP01._eval` for one node of the crawl: the exclusions, then
+/// [`handle_segment`] of the node.
 pub fn eval(
     context: &mut RuleContext<'_, '_>,
     targets: &Targets,
 ) -> Result<Vec<LintResult>, LintError> {
     let node = context.segment;
-    let has_children = node.children().next().is_some();
-    if has_children && wraps_target_leaf(node, targets.target_types) {
+    if node.children().next().is_some() && wraps_target_leaf(node, targets.target_types) {
         return Ok(Vec::new());
     }
     if node.is_any_type(targets.exclude_types)
@@ -317,6 +312,22 @@ pub fn eval(
     {
         return Ok(Vec::new());
     }
+    Ok(handle_segment(context, node, targets)?.into_iter().collect())
+}
+
+/// `Rule_CP01._handle_segment` for one node: the node of the crawl
+/// (CP01 to CP04), or a child of it (CP05).
+///
+/// sqll: a target with children (for example the ansi `ConcatSegment`)
+/// changes the memory, as in sqlfluff. If it needs a fix, sqlfluff raises
+/// an exception (a node with children has no `edit`) and stops the rule;
+/// sqll fails closed (unsupported).
+pub fn handle_segment<'t>(
+    context: &mut RuleContext<'t, '_>,
+    node: NodeRef<'t>,
+    targets: &Targets,
+) -> Result<Option<LintResult>, LintError> {
+    let has_children = node.children().next().is_some();
     let config = context.config;
     let memory = context.memory.get_or_default::<Memory>();
     if memory.settings.is_none() {
@@ -324,7 +335,7 @@ pub fn eval(
         memory.settings = settings(config, targets.policy_key).ok();
     }
     let Some(settings) = memory.settings.as_ref() else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
     let raw = node.raw();
 
@@ -333,7 +344,7 @@ pub fn eval(
         || settings.ignore_words.contains(&raw.to_lowercase())
         || (settings.ignore_templated && sqll_lint::linter::is_templated(node.tree(), node.id()))
     {
-        return Ok(Vec::new());
+        return Ok(None);
     }
 
     let policy = settings.policy.clone();
@@ -343,7 +354,7 @@ pub fn eval(
         &mut memory.refuted,
         &mut memory.latest_possible,
     ) else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
     if has_children {
         return Err(LintError::Unsupported(format!(
@@ -363,13 +374,15 @@ pub fn eval(
     } else {
         format!("{concrete} case.")
     };
-    Ok(vec![LintResult::new(node.id())
-        .with_description(format!(
-            "{} must be {consistency}{policy_text}",
-            targets.description_elem
-        ))
-        .with_fix(Fix::Replace {
-            anchor: node.id(),
-            text: fixed,
-        })])
+    Ok(Some(
+        LintResult::new(node.id())
+            .with_description(format!(
+                "{} must be {consistency}{policy_text}",
+                targets.description_elem
+            ))
+            .with_fix(Fix::Replace {
+                anchor: node.id(),
+                text: fixed,
+            }),
+    ))
 }

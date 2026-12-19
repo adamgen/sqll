@@ -300,7 +300,7 @@
    "path": "crates/sqll_rules/src/capitalisation.rs",
    "source": "sqlfluffrs/sqlfluffrs_rules/src/capitalisation.rs",
    "source_sha256": "de2ece27ddb95748606be65b419f949871d26ba69f3dc959b34ebff78b2f76d8",
-   "changed": "S3b C12: the shared logic runs over the rule interface of sqll_lint (the typed view of the SyntaxTree), not over the parse arena. The arena walk (walk, detect) is replaced by eval: the Rule_CP01._eval of one node of the crawl, with the state machine in the memory of the crawl. evaluate also gives the concrete policy, so that a result has the description of sqlfluff (Rule_CP01._handle_segment). New: settings (the rule config; ignore_words_regex fails closed), and a target with children: it changes the memory as in sqlfluff, a fix of it fails closed (sqlfluff raises an exception), and a node with one target leaf child of the same text is not examined (the child is). The case functions (is_capitalizable to apply_policy) and the refute logic of evaluate do not change."
+   "changed": "S3b C12: the shared logic runs over the rule interface of sqll_lint (the typed view of the SyntaxTree), not over the parse arena. The arena walk (walk, detect) is replaced by eval: the Rule_CP01._eval of one node of the crawl, with the state machine in the memory of the crawl. evaluate also gives the concrete policy, so that a result has the description of sqlfluff (Rule_CP01._handle_segment). New: settings (the rule config; ignore_words_regex fails closed), and a target with children: it changes the memory as in sqlfluff, a fix of it fails closed (sqlfluff raises an exception), and a node with one target leaf child of the same text is not examined (the child is). The case functions (is_capitalizable to apply_policy) and the refute logic of evaluate do not change. S5 T9: handle_segment is the Rule_CP01._handle_segment of one node (the node of the crawl, or a child of it for CP05); eval is the exclusions of Rule_CP01._eval, then handle_segment. The module text names CP02 and CP05."
   },
   {
    "path": "crates/sqll_rules/src/cp01.rs",
@@ -324,7 +324,7 @@
    "path": "crates/sqll_rules/src/lib.rs",
    "source": "sqlfluffrs/sqlfluffrs_rules/src/lib.rs",
    "source_sha256": "afc17fbf36bc7eb4ce7c3dec39628105a1f1e05d962ca72d772d60db1d1f4d79",
-   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry."
+   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules."
   },
   {
    "path": "crates/sqll_types/Cargo.toml",
@@ -587,7 +587,7 @@
   },
   {
    "path": "crates/sqll_rules/tests/capitalisation.rs",
-   "reason": "Tests of the ported rules CP01, CP03, and CP04 on sqll parse trees (S3 T18; since S3b C12 through the rule interface and the fix loop of sqll_lint). The expected texts are the output of sqlfluff 4.4.0 fix. New sqll code. S3b C12 renamed it from tests/rules.rs: the test binary of crates/sqll_interfaces/tests/rules.rs has that name, and the base test check needs unique names."
+   "reason": "Tests of the ported rules CP01, CP03, and CP04 on sqll parse trees (S3 T18; since S3b C12 through the rule interface and the fix loop of sqll_lint). The expected texts are the output of sqlfluff 4.4.0 fix. New sqll code. S3b C12 renamed it from tests/rules.rs: the test binary of crates/sqll_interfaces/tests/rules.rs has that name, and the base test check needs unique names. S5 T9: tests of CP02, CP05, and identifiers_policy_applicable; the expected texts are the output of sqlfluff 4.4.0 fix."
   },
   {
    "path": "crates/sqll/build/notices.rs",
@@ -819,7 +819,7 @@
   },
   {
    "path": "crates/sqll_rules/tests/fixtures.rs",
-   "reason": "The CP01, CP03, and CP04 cases of the sqlfluff rule fixtures, read from the submodule (S3b C12). New sqll code."
+   "reason": "The CP01, CP03, and CP04 cases of the sqlfluff rule fixtures, read from the submodule (S3b C12). New sqll code. S5 T9: also the CP02 and CP05 cases (no record of sqlfluff for them: the harness and the rule oracle are the proof)."
   },
   {
    "path": "crates/sqll_interfaces/tests/rules.rs",
@@ -932,6 +932,18 @@
   {
    "path": "crates/sqll_cli/src/strict.rs",
    "reason": "The strict option of R1 T2 (docs/decisions/r1-release.md, item 1): the flag --strict and the environment variable SQLL_STRICT of parse, lint, fix, rules, and dialects. New sqll code. R1 T3: the lines of the default mode (not_checked_lines, warning_line, speed_or_verbosity) and the new help text."
+  },
+  {
+   "path": "crates/sqll_rules/src/cp02.rs",
+   "reason": "The rule CP02 (S5 T9): a port of sqlfluff 4.4.0 src/sqlfluff/rules/capitalisation/CP02.py (MIT; THIRD_PARTY.md, \"Ported code\") over the rule interface of sqll_lint and the shared logic of capitalisation.rs. The base has no Rust code of this rule."
+  },
+  {
+   "path": "crates/sqll_rules/src/cp05.rs",
+   "reason": "The rule CP05 (S5 T9): a port of sqlfluff 4.4.0 src/sqlfluff/rules/capitalisation/CP05.py (MIT; THIRD_PARTY.md, \"Ported code\") over the rule interface of sqll_lint and the shared logic of capitalisation.rs. The base has no Rust code of this rule."
+  },
+  {
+   "path": "crates/sqll_rules/src/identifiers.rs",
+   "reason": "The identifier policy helper of the rules (S5 T9): a port of sqlfluff 4.4.0 src/sqlfluff/utils/identifers.py (MIT; THIRD_PARTY.md, \"Ported code\")."
   }
  ]
 }

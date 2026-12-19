@@ -410,7 +410,7 @@ fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
     let m = unsupported(&[]);
     assert!(m.starts_with("rules AL01, AL02, "), "{m}");
     assert!(
-        !m.contains("CP01") && m.contains("CP02") && m.contains("ST11"),
+        !m.contains("CP01") && m.contains("CV01") && m.contains("ST11"),
         "{m}"
     );
     // Codes, names, aliases, globs, and the deny list.
@@ -444,10 +444,10 @@ fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
         .unwrap(),
         ["CP01", "CP03", "CP04"]
     );
-    // A group with a rule that sqll does not have.
+    // A group with rules that sqll does not have.
     assert_eq!(
-        unsupported(&[("rules", s("capitalisation"))]),
-        "rules CP02, CP05: sqll does not have them yet (S5)"
+        unsupported(&[("rules", s("capitalisation,tsql"))]),
+        "rules TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)"
     );
     // An unknown reference selects nothing (sqlfluff warns).
     assert_eq!(codes(&[("rules", s("XX99"))]).unwrap(), Vec::<&str>::new());
@@ -505,17 +505,18 @@ fn the_lenient_selection_names_each_rule_that_is_not_checked() {
     let codes = |sel: &Selection<'_>| -> Vec<&str> {
         sel.pack.rules.iter().map(|(r, _)| r.code()).collect()
     };
-    // The default (rules = all): the 3 rules of sqll; each other rule of
+    // The default (rules = all): the 5 rules of sqll; each other rule of
     // sqlfluff is not checked, in the code order, with no reason.
+    let have = ["CP01", "CP02", "CP03", "CP04", "CP05"];
     let sel = registry.select_lenient(&config(&[])).unwrap();
-    assert_eq!(codes(&sel), ["CP01", "CP03", "CP04"]);
+    assert_eq!(codes(&sel), have);
     assert_eq!(sel.selected, RULES.len());
     assert_eq!(sel.selected, 79);
-    assert_eq!(sel.not_checked.len(), 76);
+    assert_eq!(sel.not_checked.len(), 74);
     let want: Vec<&str> = RULES
         .iter()
         .map(|r| r.code)
-        .filter(|c| !["CP01", "CP03", "CP04"].contains(c))
+        .filter(|c| !have.contains(c))
         .collect();
     let got: Vec<&str> = sel.not_checked.iter().map(|n| n.code).collect();
     assert_eq!(got, want);
@@ -533,12 +534,15 @@ fn the_lenient_selection_names_each_rule_that_is_not_checked() {
     }
     // A group with rules that sqll does not have.
     let sel = registry
-        .select_lenient(&config(&[("rules", s("capitalisation"))]))
+        .select_lenient(&config(&[("rules", s("capitalisation,tsql"))]))
         .unwrap();
-    assert_eq!(codes(&sel), ["CP01", "CP03", "CP04"]);
-    assert_eq!(sel.selected, 5);
+    assert_eq!(codes(&sel), have);
+    assert_eq!(sel.selected, 9);
     let no_reason = |code| NotChecked { code, reason: None };
-    assert_eq!(sel.not_checked, [no_reason("CP02"), no_reason("CP05")]);
+    assert_eq!(
+        sel.not_checked,
+        ["TQ01", "TQ02", "TQ03", "TQ04"].map(no_reason)
+    );
     // A rule that sqll has and cannot run with its config: not checked,
     // with the fail-closed message of the strict form as the reason.
     let overrides = table(&[("rules", s("CP01,CP03")), ("dialect", s("ansi"))]);

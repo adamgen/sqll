@@ -165,11 +165,13 @@ sqlfluff (`results/S3b/C12-rules.json`). These differences are known only
 from invented inputs ([docs/interfaces/rules.md](../docs/interfaces/rules.md),
 "Differences from sqlfluff"):
 
-- CP01, CP03, CP04 do not examine a node with one target leaf child of the
+- CP01 to CP04 do not examine a node with one target leaf child of the
   same text (the child is examined). If sqlfluff has such a node with
   children and it needs a fix, sqlfluff gives an "Unexpected exception"
-  violation and sqll gives the fix. Each of the 38 CP cases that sqll runs
-  agrees with sqlfluff, so none of them has such a node with a fix.
+  violation and sqll gives the fix. Each of the 38 CP01, CP03, and CP04
+  cases that sqll runs agrees with sqlfluff, and the sqlfluff test passes
+  each of the 44 CP02 cases that sqll passes, so none of them has such a
+  node with a fix.
 - sqll refuses a fix that changes a block tag or a comment slice of a
   templated file; sqlfluff can apply it. The pinned cases with Jinja are not
   run before S11.
@@ -182,7 +184,7 @@ autofix suites above (for example the fix mode lists and
 `is_fix_compatible`) also apply to sqll. For the pinned cases a check fails
 closed: the CI rule, autofix, and templater oracles (`--passes-of sqll`)
 fail if sqll passes a case that the sqlfluff test does not pass. No check
-runs sqll on an invented case. In 4.4.0, each of the 38 rule cases that
+runs sqll on an invented case. In 4.4.0, each of the 104 rule cases that
 sqll passes also passes in the sqlfluff test.
 
 The jinja templater: the adapter runs sqll only for a text of

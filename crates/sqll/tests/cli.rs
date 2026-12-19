@@ -1242,8 +1242,10 @@ fn a_file_that_fails_closed_stops_the_fix_after_the_earlier_files() {
 // R1 T2 and T3: the 2 modes (docs/decisions/r1-release.md, item 1).
 // `--strict` and `SQLL_STRICT=1` give the strict mode: the fail-closed
 // output of main before T3, byte for byte (results/R1/fail-closed.json has
-// the output of that binary). The default mode changes only the rule
-// selection and a speed or verbosity setting.
+// the output of that binary; the codes of the rules that sqll has after
+// that binary, "rules_after_base", are not in a list of the rules that
+// sqll does not have). The default mode changes only the rule selection
+// and a speed or verbosity setting.
 
 const MODES: [StrictBy; 3] = [StrictBy::Nothing, StrictBy::Flag, StrictBy::Env];
 
@@ -1589,7 +1591,7 @@ fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
         ),
         (vec!["dialects".into()], 0, "ansi", None),
     ];
-    let not_checked = "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): \
+    let not_checked = "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): \
                        AL01, AL02, ";
     for (args, want_code, want_text, default_code) in &cases {
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
