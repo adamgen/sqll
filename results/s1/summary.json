@@ -263,7 +263,7 @@
      "templater"
     ],
     "total": 4937,
-    "passed": 2344
+    "passed": 2365
    },
    "known_failures_check": {
     "new_failures": 0,
@@ -303,15 +303,15 @@
     },
     "rules": {
      "total": 2527,
-     "passed": 38,
-     "failed": 2489,
+     "passed": 59,
+     "failed": 2468,
      "error": 0,
      "skipped": 0,
      "checks": {
-      "after_fix": 24,
-      "fail_str": 24,
-      "fix": 24,
-      "pass_str": 14
+      "after_fix": 32,
+      "fail_str": 33,
+      "fix": 33,
+      "pass_str": 26
      },
      "tags": {
       "needs_python": {

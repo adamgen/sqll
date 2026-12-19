@@ -91,7 +91,7 @@ fn to_word_case(raw: &str, upper_first: bool) -> String {
 
 /// Python's `str.isupper()`: true only if there's at least one cased char and
 /// none of them are lowercase (so e.g. "123" is *not* upper).
-fn python_isupper(raw: &str) -> bool {
+pub(crate) fn python_isupper(raw: &str) -> bool {
     let mut has_cased = false;
     for c in raw.chars() {
         if c.is_lowercase() {
