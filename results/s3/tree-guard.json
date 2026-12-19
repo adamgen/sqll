@@ -1,6 +1,6 @@
 {
  "kind": "sqll-s3-tree-guard",
- "format": 1,
+ "format": 2,
  "task": "T14",
  "about": "The sqll output of each S2 parse input. scripts/s3/tree_guard.py check compares a build with it (CI job build).",
  "sqlfluff_ref": "0348222a3bcdb0226563f7349c5a39beb0641955",
@@ -10,6 +10,12 @@
   "version": "0.1.0+tables.5371ded8ae219be1a62cd34b1b793d36c41bc9fa432f344de5d84f48d2d059e8",
   "source_sha256": "46542f78e855a1cec15c22d650d141c6b20d1bb1f0c18ad26497365eadbf79b5",
   "binary_sha256": "4f449d386a77f4e4074f615100704e1e823534d3e4527e7bdc3b7938672cffa2"
+ },
+ "meta_reference": {
+  "what": "the sqll build that gave the -m records (scripts/s3/tree_guard.py record --runs meta): S6 T9, the first build where sqll parse -m gives the 6 source position keys and the record shape of sqlfluff parse -m. The output of this build with no option is that of the reference",
+  "version": "0.1.0+tables.5371ded8ae219be1a62cd34b1b793d36c41bc9fa432f344de5d84f48d2d059e8",
+  "source_sha256": "3ce5069797957cf841427e542d9d29d7fc2c5f11c594002bd7d121d66fc48b5d",
+  "binary_sha256": "07ef1eb1b555043a2312b5349df262b903438f90f0dc87ef806c80d0906129eb"
  },
  "argv": {
   "default": [
@@ -39,7 +45,7 @@
    "meta": 84
   },
   "sqlfluff_default_equal": 84,
-  "sqlfluff_meta_tree_equal": 84
+  "sqlfluff_meta_equal": 84
  },
  "sqlfluff": {
   "version": "sqlfluff, version 4.4.0",
@@ -72,10 +78,10 @@
   ],
   "compare": {
    "default": "the stdout bytes and the exit code",
-   "meta": "the exit code, and the tree (process_struct of the sqlfluff test) after the position keys of sqlfluff are removed"
+   "meta": "the stdout bytes and the exit code"
   },
   "default_equal": 84,
-  "meta_tree_equal": 84,
+  "meta_equal": 84,
   "not_equal": {
    "default": [],
    "meta": []
@@ -92,13 +98,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "f46053b252aede7a20d79b3670d6004533f678a9dff33644dfb15f8a7c8aaf0f",
-    "stdout_bytes": 200896,
+    "stdout_sha256": "1b53046ece3d4a715bb0eea5f1626e215c6634f0d3f348c37c78b71a43ff199d",
+    "stdout_bytes": 1389288,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "ansi/medium": {
@@ -111,13 +117,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "a67c0e2f38cba5dffff334c67a3b960c7d18ad1bad6306aaf58287d2029f46e6",
-    "stdout_bytes": 49706,
+    "stdout_sha256": "d0f1c92b4816b948999f7c77a0caad2dfcedc5d4484baba8b6bc783af3a6def1",
+    "stdout_bytes": 340107,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "ansi/small": {
@@ -130,13 +136,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "bd3047a114345bbed8a7a303ba3401b366934968d27e608ea3ae7182d984a83c",
-    "stdout_bytes": 11162,
+    "stdout_sha256": "e40f049be64e1f1d0c8e1977a261fdc89016e6524ebd94cf4646a7b12aa89710",
+    "stdout_bytes": 72340,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "athena/large": {
@@ -149,13 +155,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "9987924dda614a58e368d81026d6cf4ede2fb50204c8566cb0a62b46af20dc74",
-    "stdout_bytes": 190063,
+    "stdout_sha256": "a917612245ca5011f2b890709e6480689d280720c34c5b8a46668af6c11c39b2",
+    "stdout_bytes": 1336259,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "athena/medium": {
@@ -168,13 +174,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "785324af8f48aa7eafea6bb357eb0d98ff7b917f6a274d0337e1fdf879073bb2",
-    "stdout_bytes": 38795,
+    "stdout_sha256": "c5e3f9b350ac1d319ec103408552b4b055098e4b6f83bbb0ff48030bf7522d69",
+    "stdout_bytes": 259485,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "athena/small": {
@@ -187,13 +193,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "24e4330d6228ca0306692bde82e3525db697da7a37dd9d5078358be7acf7124e",
-    "stdout_bytes": 12356,
+    "stdout_sha256": "603b4fb1c8e4f4123c356bdc2fffb0c517e2cd8651be27545f9b9f26d4d3feb7",
+    "stdout_bytes": 85976,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "bigquery/large": {
@@ -206,13 +212,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "ec9271d0df779f3b8f00f2d694c2b9c134782a1eca56f7812395e49826ab4311",
-    "stdout_bytes": 166666,
+    "stdout_sha256": "c10944a46ed0dfc718969dedb058640717a5e482d7e45970347f11316c37ee19",
+    "stdout_bytes": 1151659,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "bigquery/medium": {
@@ -225,13 +231,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "07769491d37bb0f5064edb3b20b65c9fe9cb242d5a568195014471accdea77cb",
-    "stdout_bytes": 36547,
+    "stdout_sha256": "f4f9dd2d58d38fdb7c620479b0a0e63f3b6ca2b74f310496dbd9d223455ac8bb",
+    "stdout_bytes": 243808,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "bigquery/small": {
@@ -244,13 +250,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "d70ca0845522c79297d469b68abfb9d7e9975d87afc852454e0e9278e090a068",
-    "stdout_bytes": 9560,
+    "stdout_sha256": "3b3caff0f2a1dc67621dd0ac3b3121247f4600e067187573462c4ca02f327b37",
+    "stdout_bytes": 61994,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "clickhouse/large": {
@@ -263,13 +269,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "c2de1a5ae8875fb8036a91c126a7a5d8d155605f3d33c939ab0262a63399e186",
-    "stdout_bytes": 146354,
+    "stdout_sha256": "26c20e1df919e052eb5e7b0da053be08b6a700c4d205f940b2686c8682054e0a",
+    "stdout_bytes": 979812,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "clickhouse/medium": {
@@ -282,13 +288,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "783953b58507d9caa27af802977262e1d4d823cc0081f543c12685d42d062dfa",
-    "stdout_bytes": 42487,
+    "stdout_sha256": "ef482ecb50ef3c51d6a44987b91524c5f85872b97b7c1aa7ffdeb3b118a8a7e6",
+    "stdout_bytes": 287878,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "clickhouse/small": {
@@ -301,13 +307,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "4cf454311a9e155df7bfe8ba636dc5f42eae7a5e694e0a8aef819b9f924034de",
-    "stdout_bytes": 17551,
+    "stdout_sha256": "37cbbdf0796ab736c5ad745220dbe1774683ff6faaccf671471e08b76c0c09f5",
+    "stdout_bytes": 123140,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "databricks/large": {
@@ -320,13 +326,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "36b8576e184cecbf4776208a2d050509ae595a980a2facb42857a8cc19e12793",
-    "stdout_bytes": 134808,
+    "stdout_sha256": "18b64b1f832cff5b0bdee7702e03a5448e89a7e70e926441bed86c10e54d5340",
+    "stdout_bytes": 894968,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "databricks/medium": {
@@ -339,13 +345,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "b0ab9aef182ab04d19ebf7b4540efee887021293b623cc5cbe226eaf8b3d5afb",
-    "stdout_bytes": 31274,
+    "stdout_sha256": "f2ded54e38f18c72cf1e3db36d0d4ce410e2dcf10c765ca8b955cb476cd73f96",
+    "stdout_bytes": 196621,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "databricks/small": {
@@ -358,13 +364,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "f0aea4b5be4c93509974b4d02ff2ef622da2ec1c1dbf77454a34a05bb0b6676d",
-    "stdout_bytes": 7102,
+    "stdout_sha256": "eadfb84dd9dcd70f5690e2446005403e6a3463033c9c941925bfa79002e53853",
+    "stdout_bytes": 43224,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "db2/large": {
@@ -377,13 +383,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "a0520ca3c8f0825bf5ba9677f348dec673df1a753f3e255ea6e6376cb5e7ffa5",
-    "stdout_bytes": 177339,
+    "stdout_sha256": "152345edf25f9e0acc5d2f41fc789af2018509a82080663a5afa404e87385d65",
+    "stdout_bytes": 1242086,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "db2/medium": {
@@ -396,13 +402,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "eeafba7a07a6564ea2dc184a3b7b29b9ee1cc8d0304c85c536fda94466eff384",
-    "stdout_bytes": 37973,
+    "stdout_sha256": "8631e3668d551a8174a8e4565fdafa987bfa96379161cdc8c7875138c7a11f11",
+    "stdout_bytes": 254787,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "db2/small": {
@@ -415,13 +421,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "b066d79df78f0ed71a2dda6289fa55451b76539bd40995ba53b76f8e746cbe25",
-    "stdout_bytes": 7984,
+    "stdout_sha256": "6133ced29a1c9fdeaee942eb9a757f2a9b1ef579a53e4d1c0997d1583bcb689b",
+    "stdout_bytes": 51133,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "doris/large": {
@@ -434,13 +440,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "2f944dbaa0cd7183e776e72503db640bb968a575242479bd471d1d6818563e98",
-    "stdout_bytes": 164262,
+    "stdout_sha256": "d7f3c6c131a49a8db752e0e6a8c0ac78ffb6195956666034335f9b28762c63fd",
+    "stdout_bytes": 1111518,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "doris/medium": {
@@ -453,13 +459,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "e9ff8fa93b841c833b812b2b6732c326beb2c0b3d52853c0ef5088c8e8d06a02",
-    "stdout_bytes": 39177,
+    "stdout_sha256": "2ec60ebe00fb0c6e1d611481d68e9733716ae3c3a99d062846ba1ed92fddb07b",
+    "stdout_bytes": 257703,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "doris/small": {
@@ -472,13 +478,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "b32a5fa2b2e3c2756f1ff42b70a2ddf1e469fb5bce3a8e0c69ee77b0f4374730",
-    "stdout_bytes": 9508,
+    "stdout_sha256": "d70f9ea840b138a1e67b735b3213f65a348dbaa7d9c357292c66a207c6457985",
+    "stdout_bytes": 61256,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "duckdb/large": {
@@ -491,13 +497,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "bdfb57104128cbe97693fc8bb4ee26cb77919f7a0fd013f2c521df27728d6afd",
-    "stdout_bytes": 190587,
+    "stdout_sha256": "f558c0111a151fbb12ce3fe2493787b971a89f021e87a167361840e31ae31052",
+    "stdout_bytes": 1341631,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "duckdb/medium": {
@@ -510,13 +516,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "7e61c03bda8f786f6d1f8d2ec3be05bd62e0343441fbf24faed26f32a42bdd2b",
-    "stdout_bytes": 46153,
+    "stdout_sha256": "cf372c53dde773c4f17932565aa2342897ee560a7bc42745ddbcf9437a6c0cc0",
+    "stdout_bytes": 319805,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "duckdb/small": {
@@ -529,13 +535,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "c83a4dddc4db9bead861c69fbc9314ecde22a02da35d3a0440b3f430da01c4f8",
-    "stdout_bytes": 12153,
+    "stdout_sha256": "0afa54db79b51498e6829532a3b8deb3e343ffd5b8cf5e673e625517f0728917",
+    "stdout_bytes": 82455,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "exasol/large": {
@@ -548,13 +554,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "7a532a598c0e411aafd9d17d58d77d9c17a704fdd39aed06aa96e13f597376df",
-    "stdout_bytes": 172220,
+    "stdout_sha256": "ac66189c1dfd0a33a8e58cc1c0c640cf92faf08745a0339e3a69b7bfe315275f",
+    "stdout_bytes": 1168963,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "exasol/medium": {
@@ -567,13 +573,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "3599224683796fe614dee529683c9df96fa0e810e0aeeaf5a415abaeb88d4222",
-    "stdout_bytes": 41177,
+    "stdout_sha256": "15f934088d8882be01fdc6b572aca9d931573744f132e2c87d924024373c911e",
+    "stdout_bytes": 262077,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "exasol/small": {
@@ -586,13 +592,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "c2e7053761c4833c10ccb4b0be157c9d3ab3da11eb84b04d6aac91be8d8e4a56",
-    "stdout_bytes": 9729,
+    "stdout_sha256": "a83dcf1c00a90f494c1cb14ea29737d80b67fab3eac51abd1ebe75410354b692",
+    "stdout_bytes": 59977,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "flink/large": {
@@ -605,13 +611,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "9a4f18df68d8807a907bec30baf079a2a514e57a2168f4692560baed64b50222",
-    "stdout_bytes": 162728,
+    "stdout_sha256": "567528012c2598a94e2ee168e6efe716305a2fe3988b953f8f82535ccad242ca",
+    "stdout_bytes": 1104867,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "flink/medium": {
@@ -624,13 +630,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "eefaf965331f002af5c776e91053a745d38c370a2fe4bc0d1af2e1376e77a73b",
-    "stdout_bytes": 41306,
+    "stdout_sha256": "690307f525f8a5d5052cf26f7fc37b86722b68d02bd4295e4ba730ff91d4245a",
+    "stdout_bytes": 276700,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "flink/small": {
@@ -643,13 +649,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "af36ba9ec43b12158a4fd139382163210962256e38b30ff84bcd96797f0f44d3",
-    "stdout_bytes": 10426,
+    "stdout_sha256": "1e1623ea88f07179e577c6bb13d7e3224879d18914df54d00438e77c9f72103c",
+    "stdout_bytes": 67792,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "greenplum/large": {
@@ -662,13 +668,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "3a53160173e7b4311f048cb4f66d8b0b8468eb9fad5e48cda8d4b8ec4fa73206",
-    "stdout_bytes": 163460,
+    "stdout_sha256": "d84d0214880aebe2fb3866c272e7de8ad120585ec33400038260a0f2d8620032",
+    "stdout_bytes": 1152412,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "greenplum/medium": {
@@ -681,13 +687,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "c7a7cbb5a69289a0b16554f08d940131006e2cb5fea3297082c091461445bb42",
-    "stdout_bytes": 35494,
+    "stdout_sha256": "3259a37e01c7b0be2577d310a2d7df0c382ba80cec94e0188fd407dd0a25e787",
+    "stdout_bytes": 239538,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "greenplum/small": {
@@ -700,13 +706,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "bd3100b27394171659555b1c4c7a7c6752c3ab7bbf97c4e7c50d0053f8f7329c",
-    "stdout_bytes": 11645,
+    "stdout_sha256": "a7bd488a53af8870e7c1ceaf599dc27a59f042133914dd531c0b21118699d954",
+    "stdout_bytes": 78019,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "hive/large": {
@@ -719,13 +725,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "7358ccf0b1c0998402e0a973e5f11d266bdbf982f88b97142e9e5e5a14415c61",
-    "stdout_bytes": 201651,
+    "stdout_sha256": "794c6c397e8f51fc4e7a74ec253ff2ca288bab89a0ff53adc2ac587fb5592669",
+    "stdout_bytes": 1419209,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "hive/medium": {
@@ -738,13 +744,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "fac807d8695835bd546c42c48a291383f79b41addb8dfdbe2c567db1220cbc08",
-    "stdout_bytes": 43392,
+    "stdout_sha256": "e77a2bf61a7282a4af05054164577a1a5dd374188ceace95833143685647c1ac",
+    "stdout_bytes": 297708,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "hive/small": {
@@ -757,13 +763,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "b7e211674fb79fd5bdfba23ee079e64dcde9a8234c3c3f68171fc8c07c74c305",
-    "stdout_bytes": 13218,
+    "stdout_sha256": "44398f5de011b6ae3545a217cfea3c82d0dc1b64853b421c2b9cabe7b80c4b99",
+    "stdout_bytes": 89290,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "impala/large": {
@@ -776,13 +782,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "21717a08a365cd77c581d1a838856dfd6714b565891f62b0df931f48cc6bdd50",
-    "stdout_bytes": 231801,
+    "stdout_sha256": "cb40c480f1eeaee1de58e3f0e6df74a22e14595e8e3936ee964d3f06593599c3",
+    "stdout_bytes": 1631205,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "impala/medium": {
@@ -795,13 +801,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "d122d894bf10fae8dc95d5797927cbcca9c050dbf2a150f41fa456a6022342b5",
-    "stdout_bytes": 56738,
+    "stdout_sha256": "894b9b064fbbd3ad4745e44a7beaf9578b72629a67a038e67777e09b2d198a37",
+    "stdout_bytes": 391187,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "impala/small": {
@@ -814,13 +820,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "dd732df60d7b3c2d7d5126b4c1f9d1b6ae35dc5f81f3243b11cb645b3308df59",
-    "stdout_bytes": 11971,
+    "stdout_sha256": "19c575712ac545b20646020c94821bfbd33366911a2897f8c04edf08d2e36622",
+    "stdout_bytes": 78684,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "mariadb/large": {
@@ -833,13 +839,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "ad1392d078754142936f45b33e6a40eb26b0450c213aef0a600ff58f504119fa",
-    "stdout_bytes": 157196,
+    "stdout_sha256": "3febbd0d379ab1295b5bb8c9fab1c80b63431e2df4c2a2bc4b3494457c762b94",
+    "stdout_bytes": 1057635,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "mariadb/medium": {
@@ -852,13 +858,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "214ea6e01cb527a14bb242cb0c27794c365010140e51e8fbe199e383f6229b3d",
-    "stdout_bytes": 33069,
+    "stdout_sha256": "e4b19dd6644babf945cd8584d8ad389782f738e30406352db5f28acca7e5db3a",
+    "stdout_bytes": 214145,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "mariadb/small": {
@@ -871,13 +877,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "a678c4cb75581a4bd764ca7267e3904481195f572e831c5fb385e67712db43ed",
-    "stdout_bytes": 9483,
+    "stdout_sha256": "2f9caec44ddcee8340b943014e9d439eb453ff90b41de827a0323e666b0d09ce",
+    "stdout_bytes": 60504,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "materialize/large": {
@@ -890,13 +896,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "eb7b1d1e4cc567e020f1c1db3102cee6d9cbf84156f5f09e5e0414f752936357",
-    "stdout_bytes": 152864,
+    "stdout_sha256": "ef412f11876f1c913a931aa07be98a395dc6387b3c32719089936971653c54c7",
+    "stdout_bytes": 1060192,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "materialize/medium": {
@@ -909,13 +915,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "777f3bdd06c434e294ac401de043c9e613add3b5462c9baa4162f00b993dcbb2",
-    "stdout_bytes": 38083,
+    "stdout_sha256": "fc4ba76627f7e083e5f0362397ea24b5e1d68f393ad3f3a9eef1255bba2c51f1",
+    "stdout_bytes": 259855,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "materialize/small": {
@@ -928,13 +934,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "a0aa701a74b5a0817f36c298ed28448d93a143e4df3386f303502fff8aacc44c",
-    "stdout_bytes": 10208,
+    "stdout_sha256": "20490541e9ee9b691a5b21ea1b85bb4f54c1f5804e2dab71712148d40ce19748",
+    "stdout_bytes": 65661,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "mysql/large": {
@@ -947,13 +953,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "6162cc47c0220511255ce3dc3e85b354f17fbe353c1370a454a4db801b33b737",
-    "stdout_bytes": 178450,
+    "stdout_sha256": "82fb74794ff3ea4b8539ab83590b04e06f3ef3f0f6496ebba324df0dc5a0c65b",
+    "stdout_bytes": 1218992,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "mysql/medium": {
@@ -966,13 +972,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "80e1ec7c9962a98737618ae187cf0181a7913d0f8e488658a69c926a227702be",
-    "stdout_bytes": 43264,
+    "stdout_sha256": "e6d76d7ee9d26e0edc97b5290acf47cd538167745deaf63e97ba8ee993f3cb1b",
+    "stdout_bytes": 290501,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "mysql/small": {
@@ -985,13 +991,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "e6e8be6c0448b037b22e0dad56ff11456e8d96e9046bd59d33d3bb7ee5459789",
-    "stdout_bytes": 9462,
+    "stdout_sha256": "bec9be28036bb6deff3eee4c700b98c7c3b42f78f394f35ef66b2b29b83bb205",
+    "stdout_bytes": 60398,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "oracle/large": {
@@ -1004,13 +1010,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "36f9e7cf11335da6503fa470cc040308fcef33d401ff2ad68076fbdf04c20303",
-    "stdout_bytes": 152117,
+    "stdout_sha256": "f72dde268fdceb7b5ebc71a89067ab961bd22bc27f415ffa1d05b953db3da31d",
+    "stdout_bytes": 1021792,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "oracle/medium": {
@@ -1023,13 +1029,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "817fbd7966822f0aca260a6b84f0efa9fbc4c36145b9be547fef1a7478f7409a",
-    "stdout_bytes": 41903,
+    "stdout_sha256": "b81964cb12e9fd80ff0573cb07dff4a148b13781ae93241840ef422eab099847",
+    "stdout_bytes": 276013,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "oracle/small": {
@@ -1042,13 +1048,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "51876e7c4dee0ac8b9bb02f193ad65445a9fb8fc65cdf847aaff73728572e683",
-    "stdout_bytes": 8282,
+    "stdout_sha256": "272b479f2047dfc60af1b27e2c5742fe9105341bc68b57222d9bbbaa857ec5b8",
+    "stdout_bytes": 51702,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "postgres/large": {
@@ -1061,13 +1067,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "9aad752636e402644fed174c29f82c5059b666553c4c63b5679f945cfc4c0301",
-    "stdout_bytes": 161647,
+    "stdout_sha256": "e2678fc32cea9ce09a9ac12470d0499c4e33539c7d3006be2ad90d137d8a04ae",
+    "stdout_bytes": 1054453,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "postgres/medium": {
@@ -1080,13 +1086,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "ad5ab0ba95ee94c99469bea57b99c439a2dd546a1dbf43467077994a9ddd60df",
-    "stdout_bytes": 38549,
+    "stdout_sha256": "fe440c0847bcb8b02ed888d97dd9a17a717e51e43d09429fa166325c96020a3f",
+    "stdout_bytes": 250372,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "postgres/small": {
@@ -1099,13 +1105,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "1f3d161b7997385e05fa53f4210fa197beda606b68c67474cd459b3009eef0aa",
-    "stdout_bytes": 9985,
+    "stdout_sha256": "0f58484f75bcfb089f1262255e7475bbb373933f8006b4c63db97eee25ac4bf2",
+    "stdout_bytes": 65120,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "redshift/large": {
@@ -1118,13 +1124,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "28e10b525a2aecb1f6f7b097f8551961ecf6395f66eed28cc28380a438d69822",
-    "stdout_bytes": 130705,
+    "stdout_sha256": "400c1c32d87bc799f708b729b7b5c86ab7877bf2206a8c6bb815c28bbc2b7443",
+    "stdout_bytes": 860309,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "redshift/medium": {
@@ -1137,13 +1143,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "a27352c2f72780438c549ad8fac889a77ba09bfa5f805fc0aa699352cf430cb8",
-    "stdout_bytes": 42098,
+    "stdout_sha256": "2d3c723d15c09dd12af4c48695dced57153b18f19b0d8947437b8a11c8b7ac1d",
+    "stdout_bytes": 279039,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "redshift/small": {
@@ -1156,13 +1162,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "d68b92ef14cff2f1f1ecec66058049143ce72c8fee779da8187d01148652939d",
-    "stdout_bytes": 9270,
+    "stdout_sha256": "268ce2849281d60bd13a7f984bfa3b5715a8d1b18f982f003927cd4db337eb99",
+    "stdout_bytes": 57962,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "snowflake/large": {
@@ -1175,13 +1181,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "b5141b4b9e368aeab7ea7f3c145d074331fea7512d88858332139f1578fff785",
-    "stdout_bytes": 130379,
+    "stdout_sha256": "39b96675c5572bf717ec715a361aabbe22a69de09792085f08a0ee1e04b19ac3",
+    "stdout_bytes": 832543,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "snowflake/medium": {
@@ -1194,13 +1200,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "43266be1d4e551948bdc19e0ddc85c6fcd207d70e5d002fd412336b2035991cc",
-    "stdout_bytes": 37205,
+    "stdout_sha256": "200ce4f771f3d29b20f030b20c34daf0849672b7f7dd604d4bd094d99f7ccf17",
+    "stdout_bytes": 236961,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "snowflake/small": {
@@ -1213,13 +1219,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "7569dd5b75e0cc89480cc472b7c0ecbcd3e45099ac87e6fb1e160634cbd2c44a",
-    "stdout_bytes": 8545,
+    "stdout_sha256": "cccb8272067ef277d0e95ab60c2badf76168dbbd6946b7f8296c992d5bd938cf",
+    "stdout_bytes": 53493,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "soql/large": {
@@ -1232,13 +1238,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "f5b6ef90c0cf48580320f1a4dc9cca363dcb28124a0c0352d9c25ba5b82dcd2b",
-    "stdout_bytes": 197511,
+    "stdout_sha256": "338c2d09442c7e470c78b7dab34f7dea9c665e3ba0aa953e86cf4e91b5c4c778",
+    "stdout_bytes": 1362173,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "soql/medium": {
@@ -1251,13 +1257,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "20b6883f8efd28aeecaa3a2e6bc0e6bf2b478f02519a845da482cc8e55e793b9",
-    "stdout_bytes": 48937,
+    "stdout_sha256": "b339c9622d0533fe14292296502e337f8b6e6eb879b694f355dd7ff7a58fcf0d",
+    "stdout_bytes": 332641,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "soql/small": {
@@ -1270,13 +1276,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "6e89985b0524c71d1b1e1c56de6a9de945efc8192c9b8075af99e00b7f96f120",
-    "stdout_bytes": 12395,
+    "stdout_sha256": "dfda7aa21c68cac23f3ebbfc2d279c1caff109882eb10d9c54c661cdd6435fcb",
+    "stdout_bytes": 82680,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "sparksql/large": {
@@ -1289,13 +1295,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "dea3a92143644eacba4aca5a74839c37e4be2f17ef02d23483cdcbfe1a843d9a",
-    "stdout_bytes": 142010,
+    "stdout_sha256": "5046d59ac59d68a900844bb1893abb34fec53bed290194d19c3ac153859882d5",
+    "stdout_bytes": 956879,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "sparksql/medium": {
@@ -1308,13 +1314,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "d89c0ee195b79f7afff69250472b7213025bac0d82e3681e73d3cb883a2ffa28",
-    "stdout_bytes": 33837,
+    "stdout_sha256": "c779b61eb9ee950093a0c0df39d8fd0d9550cb7248fadc034dbb447af99d3b0d",
+    "stdout_bytes": 217510,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "sparksql/small": {
@@ -1327,13 +1333,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "e3cdbb7621a8dfecfe12e9489d0333ce33d429fa3b7ca5c4c6da5deaf7233e1e",
-    "stdout_bytes": 7557,
+    "stdout_sha256": "388e0d3946eb804818812af5745324724f94ad8c5308ed77387da08935ca0f8c",
+    "stdout_bytes": 47346,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "sqlite/large": {
@@ -1346,13 +1352,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "f5a6bddd6223bf4e82abdca4afa79618574f72baad834b0ba900e0719aaf51d3",
-    "stdout_bytes": 213134,
+    "stdout_sha256": "7eab46598eb0858ec37f81856dd48460ea56ef18a10ec9b828aab68bc53dff38",
+    "stdout_bytes": 1493666,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "sqlite/medium": {
@@ -1365,13 +1371,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "1d56cb65da9ec32148fb576e03de4183fd0eb5ca505fcd2b1d4601b227361542",
-    "stdout_bytes": 55636,
+    "stdout_sha256": "c3d56b0d44afcc1b9668b275f66da23574d4467d3007b88ad263f837c9b3cf23",
+    "stdout_bytes": 379859,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "sqlite/small": {
@@ -1384,13 +1390,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "294a84fd37d56a67b658362a30eced280c42a3bf0e9d2be4fa8dc152ff0f06c0",
-    "stdout_bytes": 10955,
+    "stdout_sha256": "e3c575c9dd1af64acb0c9bb6cfc5547b5795144df893694b14497ac2e0ed0638",
+    "stdout_bytes": 71191,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "starrocks/large": {
@@ -1403,13 +1409,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "5ccce04d9959e10c7eef3c80183d9df04e9b6a98673ff4a6d1d40f26da5805cc",
-    "stdout_bytes": 164946,
+    "stdout_sha256": "b54d2e4b8a5459d5d2c348373e9171e67ee6a239ecb6a1893235b1cb971e584e",
+    "stdout_bytes": 1123364,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "starrocks/medium": {
@@ -1422,13 +1428,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "eb328d724d2054788c7eb3d49a0ab6999f87429ac794f5e290fcfef06864198b",
-    "stdout_bytes": 38491,
+    "stdout_sha256": "27ad423fc5a9fed4ccad00bb3d3ce3c7d7c0d4c89debadbef7e406d284b3a1b6",
+    "stdout_bytes": 253112,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "starrocks/small": {
@@ -1441,13 +1447,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "3ec79a59688e59794529db3a8f8823844423f1ae5b6798d26a1f0b8f7a8d0c31",
-    "stdout_bytes": 9885,
+    "stdout_sha256": "a3765898b9a621e5831ffe91f2e9b38c4ac710a863cdb9523e764982bbf13b04",
+    "stdout_bytes": 63023,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "teradata/large": {
@@ -1460,13 +1466,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "eb5a73c3e6ddc5edfa5e994adb3d9c74f4a305c4804f884c3098975b3f5ad4b7",
-    "stdout_bytes": 181238,
+    "stdout_sha256": "a1b15e8abaea198307a8542be855bbc4b08b41e5edc88a01743c72b42f2ac725",
+    "stdout_bytes": 1264704,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "teradata/medium": {
@@ -1479,13 +1485,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "07f983025b803df84c48fa9510bd46aa45a4b17e9a63672445a07d9cd3602a8f",
-    "stdout_bytes": 49313,
+    "stdout_sha256": "8806872dffb0a2892bf2f8617aaf560d83656268b11dbefe9348fec2672f2f71",
+    "stdout_bytes": 342485,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "teradata/small": {
@@ -1498,13 +1504,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "3752be37942c35396efc3fb358a44e036ace230fae131cd3a193591ffbf50d0b",
-    "stdout_bytes": 18018,
+    "stdout_sha256": "6ba7364d904dcea08de3872a299d8387495f57bc0350e5f2a4a5dccf44fc5732",
+    "stdout_bytes": 124148,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "trino/large": {
@@ -1517,13 +1523,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "989d7e3d7d8380ad4ffc0c314d7741739b5c3b1235f114122560e41e489fd37d",
-    "stdout_bytes": 197125,
+    "stdout_sha256": "c0fe90859dc49894367d178463f9b88d22ca7e8e3505f538ec0c69e1addb49fa",
+    "stdout_bytes": 1397093,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "trino/medium": {
@@ -1536,13 +1542,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "2f666762d850d28a170f716725616a8b6392bf18eeac3487c3b97e641ac40bd1",
-    "stdout_bytes": 53165,
+    "stdout_sha256": "d7ba2bb7094e74e524e5698db3e4d837cce78cfb2b3df464fdd455cf5682b7f0",
+    "stdout_bytes": 369037,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "trino/small": {
@@ -1555,13 +1561,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "810e98dca34edd24b2e4ea4f34a912ddda4a99bb0ca5ff1af33dbe51ca5951ad",
-    "stdout_bytes": 15025,
+    "stdout_sha256": "51b8d9c5a7f4799fb76a43bf9a20915d47b3c66553c495e1622511a8dedcc472",
+    "stdout_bytes": 102922,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "tsql/large": {
@@ -1574,13 +1580,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "e1047260c97a70f44a1c1ef3cc136c014f8d2c19d36edb05df1b23d5806713c6",
-    "stdout_bytes": 146202,
+    "stdout_sha256": "7f52111e79e3f587ee765a45466e866e264e051ec4e6e5ee168578c701d45223",
+    "stdout_bytes": 978325,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "tsql/medium": {
@@ -1593,13 +1599,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "2d844838b00c91f089d436889a21697b269fee220df69de332a3f86179177116",
-    "stdout_bytes": 36053,
+    "stdout_sha256": "9605c48c9e5903176481acca53a1706addbe050dd28add3a08fb0c82ad0ccb38",
+    "stdout_bytes": 231772,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "tsql/small": {
@@ -1612,13 +1618,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "570b1bf4b8196d24daa19461404705aa4c58e652015c1ab081b9148b3b1aea84",
-    "stdout_bytes": 9707,
+    "stdout_sha256": "7b96a59abf787cf56e1a754a67a2bea2aa50798d387b7b78bccbf483b92da57e",
+    "stdout_bytes": 62063,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "vertica/large": {
@@ -1631,13 +1637,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "598369c0edd8479b098278192c4181a176b0692e1a803d6a06d543de545611ac",
-    "stdout_bytes": 169144,
+    "stdout_sha256": "dc8fa901666a42056607b2d78dc9aafc10b977db7e25cf501b1250f25f519508",
+    "stdout_bytes": 1172124,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "vertica/medium": {
@@ -1650,13 +1656,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "99f7ffe9d1142240d8b4484b919e52e21355535a09ad3ea86f87e108db851985",
-    "stdout_bytes": 35977,
+    "stdout_sha256": "3cb4a4f060c766b93b2566b79e030863dd821cf76d80dfe9bb91c2a9dfc41fa4",
+    "stdout_bytes": 238364,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   },
   "vertica/small": {
@@ -1669,13 +1675,13 @@
    },
    "meta": {
     "exit_code": 0,
-    "stdout_sha256": "efe9f11098111d9caee1f9307f9eff29c95f7e72596f8cab37c5a85351c94ce7",
-    "stdout_bytes": 9385,
+    "stdout_sha256": "d2f7f794cf321f0c8bee5188d741326e746b1ba1f7a0c0e4ae020018e62b5966",
+    "stdout_bytes": 59761,
     "stderr": ""
    },
    "sqlfluff": {
     "default_equal": true,
-    "meta_tree_equal": true
+    "meta_equal": true
    }
   }
  }
