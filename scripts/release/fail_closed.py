@@ -14,7 +14,11 @@ each point in the strict mode and in the default mode.
         results/R1/fail-closed.json. BASE is the binary of main before
         T3: its strict output is the record. The strict output of HEAD
         must be equal byte for byte, and the default output of HEAD must
-        obey the class of its point.
+        obey the class of its point. One difference is permitted: HEAD
+        can have rules that BASE does not have ("rules_after_base" in
+        the record). Their codes are removed from each list of the rules
+        that sqll does not have in the strict output of BASE. Each pull
+        request that adds a rule makes the record again.
     fail_closed.py check --head BIN
         Run each case with HEAD and compare with the record.
 
@@ -863,6 +867,22 @@ POINTS = [
         note="Default mode: the error of sqlfluff (`User Error: Invalid option ...`, exit "
         "code 2). The rule is not put in `rules_not_checked`.",
     ),
+    point(
+        "rule-alias-no-code",
+        "An alias expression with no code child in AL01 or AL02 (sqlfluff stops the rule "
+        "with an exception)",
+        ERROR,
+        [
+            "crates/sqll_rules/src/al01.rs:eval",
+            f"{CLI}/lint/file.rs:lint_error",
+        ],
+        [],
+        message="an alias expression with no code child",
+        no_case="No SQL text of a dialect that reaches it is known: each alias expression "
+        "of the parser has a code child. The point does not read the mode (the test of the "
+        "mode sites).",
+        note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+    ),
 ]
 
 # The sites that are not a point: the error type and its text.
@@ -1057,6 +1077,35 @@ def run_modes(binary: Path, c: dict, co) -> tuple[dict, dict, dict]:
     return tuple(run_case(binary, c, by, co) for by in ("flag", "env", "default"))
 
 
+# A list of the rules that sqll does not have, in the strict error of the
+# rule selection (crates/sqll_lint/src/registry.rs, select).
+RULE_LIST = re.compile(
+    r"(?<=unsupported: rules )[A-Z]{2}\d\d(?:, [A-Z]{2}\d\d)*"
+    r"(?=: sqll does not have them yet \(S5\))"
+)
+
+
+def rules_not_in(binary: Path, co) -> list[str]:
+    """The rules of sqlfluff that a binary does not have: the list of the
+    strict error of `sqll rules` with the default config."""
+    result = run_case(binary, case("rules", ["rules"]), "flag", co)
+    lists = RULE_LIST.findall(result["stderr"])
+    if result["exit_code"] != 2 or len(lists) != 1:
+        raise SystemExit(f"fail_closed: {binary}: no list of rules: {result}")
+    return lists[0].split(", ")
+
+
+def less_rules(result: dict, codes: list[str]) -> dict:
+    """A strict result of BASE, with `codes` removed from each list of the
+    rules that sqll does not have. A list that becomes empty is not a
+    result that HEAD can give: the case must change."""
+
+    def less(m: re.Match) -> str:
+        return ", ".join(c for c in m.group(0).split(", ") if c not in codes)
+
+    return {**result, "stderr": RULE_LIST.sub(less, result["stderr"])}
+
+
 def build_info(binary: Path) -> dict:
     """The sha256 of a binary, and the tables of its build record
     (scripts/build-sqll)."""
@@ -1075,6 +1124,10 @@ def build_info(binary: Path) -> dict:
 def record(base: Path, head: Path) -> int:
     co = load_oracle()
     problems = []
+    not_in_base, not_in_head = rules_not_in(base, co), rules_not_in(head, co)
+    after = [c for c in not_in_base if c not in not_in_head]
+    if not set(not_in_head) <= set(not_in_base):
+        problems.append(f"BASE has rules that HEAD does not have: {not_in_head}")
     points = []
     n_cases = 0
     for p in POINTS:
@@ -1088,6 +1141,7 @@ def record(base: Path, head: Path) -> int:
                 problems.append(f"{name}: BASE: --strict and SQLL_STRICT=1 differ")
             if b_default != b_flag:
                 problems.append(f"{name}: BASE: the default mode differs (T2)")
+            b_flag = less_rules(b_flag, after)
             for by, got in (("--strict", h_flag), ("SQLL_STRICT=1", h_env)):
                 if got != b_flag:
                     problems.append(
@@ -1111,6 +1165,7 @@ def record(base: Path, head: Path) -> int:
         name = f"C13: {s['name']}"
         if not (b_flag == b_env == b_default):
             problems.append(f"{name}: BASE: the 3 runs differ")
+        b_flag = less_rules(b_flag, after)
         if h_flag == b_flag and h_env == b_flag:
             equal += 1
         else:
@@ -1142,7 +1197,10 @@ def record(base: Path, head: Path) -> int:
         },
         "strict": "The strict result of each case and of each C13 scenario is the output of "
         "the BASE binary with --strict; SQLL_STRICT=1 and (on BASE) no option gave the same "
-        "bytes. The HEAD binary gave the same bytes in the strict mode.",
+        "bytes. The HEAD binary gave the same bytes in the strict mode. One difference: "
+        "HEAD has the rules of rules_after_base, and BASE does not have them. Their codes "
+        "are not in the lists of the rules that sqll does not have.",
+        "rules_after_base": after,
         "classes": CLASSES,
         "sites": scan(),
         "plumbing": PLUMBING,
@@ -1165,7 +1223,8 @@ def record(base: Path, head: Path) -> int:
     RECORD_FILE.write_text(dumps(data), "utf8")
     print(
         f"fail_closed: {n_cases} cases and {equal} of {len(c13['scenarios'])} C13 scenarios: "
-        f"HEAD strict is BASE strict; wrote {RECORD_FILE.relative_to(ROOT)}"
+        f"HEAD strict is BASE strict (the rules after BASE: {', '.join(after) or 'none'}); "
+        f"wrote {RECORD_FILE.relative_to(ROOT)}"
     )
     return 0
 

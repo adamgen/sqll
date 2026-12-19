@@ -249,7 +249,8 @@ process, and `verbose` ("Default mode" below):
 
 - a rule that the config selects and sqll does not have, also in `sqll
   rules`: the default `rules = all` selects the 79 rules of sqlfluff, so
-  `--rules` (or the config) must select only CP01, CP03, or CP04;
+  `--rules` (or the config) must select only rules that sqll has (`sqll
+  rules`; the table below gives the rule files that pass);
 - each other sqlfluff option (for example `-v`, `--bench`,
   `--stdin-filename`, `--library-path`, `--persist-timing`,
   `--show-lint-violations`, `--FIX-EVEN-UNPARSABLE`), the formats `sarif`
@@ -314,7 +315,9 @@ version). Design record: `docs/decisions/r1-release.md`, item 1.
   became lenient (main `c652430`), byte for byte: the record
   `results/R1/fail-closed.json` has the output of that binary for each
   case of the list of the fail-closed points and for each C13 scenario
-  that is not the sqlfluff result (tests
+  that is not the sqlfluff result. One difference: the codes of the rules
+  that sqll has after that binary (`rules_after_base` in the record) are
+  not in a list of the rules that sqll does not have (tests
   `the_strict_mode_of_a_c13_scenario_is_the_output_of_main`,
   `each_case_of_the_fail_closed_list_gives_its_record_in_each_mode`,
   `the_strict_mode_keeps_each_fail_closed_point_of_the_start_data`, and
@@ -348,8 +351,8 @@ mode of a user. No run of the harness uses it.
   rule that it has. It does not check a selected rule that it does not
   have, or a rule that it cannot run with its config (for example
   `ignore_words_regex`), and it names each such rule: one line on stderr
-  for each run (`sqll: not checked: 76 of 79 selected rules (sqll does not
-  have them yet): AL01, ... Use --strict to stop instead.`; `sqll: not
+  for each run (`sqll: not checked: 74 of 79 selected rules (sqll does not
+  have them yet): AL03, ... Use --strict to stop instead.`; `sqll: not
   checked: CP01 (<why>).`), the sorted key `rules_not_checked` of each file
   record of the json and yaml formats (only if it is not empty; the last
   key; no sqlfluff key changes), and the last line `::notice title=sqll
@@ -421,13 +424,13 @@ raw slices. The record has the sha256 of each equal text: 3422 inputs,
 3178 equal (2522 texts). The 244 inputs with a Jinja delimiter are not
 equal; each other input is equal.
 
-Results in 4.4.0 (`known_failures/sqll.txt` lists the 2593 cases that do
+Results in 4.4.0 (`known_failures/sqll.txt` lists the 2567 cases that do
 not pass, each `unsupported`):
 
 | Suite | Cases | Pass | Unsupported |
 |---|---|---|---|
 | `dialects` | 2306 | 2306 | 0 |
-| `rules` | 2527 | 38 (CP01, CP03, CP04) | 2489: `rule` 2476, `setting` 7 (`ignore_words_regex`), `templater` 6 (a Jinja tag) |
+| `rules` | 2527 | 64 (AL01, AL02, CP01, CP03, CP04) | 2463: `rule` 2448, `setting` 7 (`ignore_words_regex`), `templater` 8 (a Jinja tag) |
 | `autofix` | 61 | 0 | 61: `rule` 36 (3 of them: sqll refuses the default rule set), `setting` 4, `templater` 21 |
 | `templater` | 43 | 0 | 43: `templater` |
 

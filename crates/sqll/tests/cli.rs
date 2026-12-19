@@ -1501,19 +1501,19 @@ fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
         (
             vec!["rules".into()],
             2,
-            "unsupported: rules AL01, AL02",
+            "unsupported: rules AL03, AL04",
             Some(0),
         ),
         (
             vec!["lint".into(), "a.sql".into()],
             2,
-            "unsupported: rules AL01, AL02",
+            "unsupported: rules AL03, AL04",
             Some(1),
         ),
         (
             vec!["fix".into(), "a.sql".into()],
             2,
-            "unsupported: rules AL01, AL02",
+            "unsupported: rules AL03, AL04",
             Some(0),
         ),
         // A Jinja tag and an empty file with the templater jinja.
@@ -1589,8 +1589,8 @@ fn the_strict_mode_keeps_each_fail_closed_point_of_the_start_data() {
         ),
         (vec!["dialects".into()], 0, "ansi", None),
     ];
-    let not_checked = "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): \
-                       AL01, AL02, ";
+    let not_checked = "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): \
+                       AL03, AL04, ";
     for (args, want_code, want_text, default_code) in &cases {
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
         let (strict, default) = in_each_mode(&dir, &files, &args);

@@ -83,9 +83,9 @@ def test_code_only_check_passes():
 
 
 def test_sqll_passes_each_dialect_case_and_each_other_failure_is_unsupported():
-    # S3b C14: sqll lints and fixes only with the rules that it has (CP01,
-    # CP03, CP04). Each rule, autofix, and templater case that it does not
-    # pass fails with the reason "unsupported: <item>".
+    # S3b C14: sqll lints and fixes only with the rules that it has (AL01,
+    # AL02, CP01, CP03, CP04). Each rule, autofix, and templater case that
+    # it does not pass fails with the reason "unsupported: <item>".
     suites = RESULTS["sqll"]["suites"]
     assert suites["dialects"]["passed"] == 2306
     assert suites["dialects"]["checks"] == {"exact": 2306, "no_unparsable": 2306}
@@ -95,13 +95,14 @@ def test_sqll_passes_each_dialect_case_and_each_other_failure_is_unsupported():
         listed = {i: r for i, r in known.items() if i.startswith(f"{name}/")}
         assert len(listed) == suites[name]["failed"]
         assert all(r.startswith("unsupported: ") for r in listed.values())
-    assert suites["rules"]["passed"] == 38
+    assert suites["rules"]["passed"] == 64
     assert suites["autofix"]["passed"] == suites["templater"]["passed"] == 0
     # Each rule case that sqll passes is a case of a rule of sqll.
     ids = {c.id for c in SUITES["rules"].discover(SQLFLUFF_ROOT)}
     passed = ids - set(known)
-    assert len(passed) == 38
-    assert all(i.split("/")[1] in ("CP01", "CP03", "CP04") for i in passed)
+    assert len(passed) == 64
+    rules = ("AL01", "AL02", "CP01", "CP03", "CP04")
+    assert all(i.split("/")[1] in rules for i in passed)
     assert not [i for i in known if i.startswith("dialects/")]
     assert RECORDED["tools"]["sqll"]["preflight"] == {
         "fresh_build": True,

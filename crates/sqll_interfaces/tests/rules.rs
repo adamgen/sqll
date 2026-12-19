@@ -408,7 +408,7 @@ fn the_selection_is_that_of_sqlfluff_and_fails_closed() {
     };
     // The default (rules = all) selects each sqlfluff rule.
     let m = unsupported(&[]);
-    assert!(m.starts_with("rules AL01, AL02, "), "{m}");
+    assert!(m.starts_with("rules AL03, AL04, "), "{m}");
     assert!(
         !m.contains("CP01") && m.contains("CP02") && m.contains("ST11"),
         "{m}"
@@ -505,17 +505,17 @@ fn the_lenient_selection_names_each_rule_that_is_not_checked() {
     let codes = |sel: &Selection<'_>| -> Vec<&str> {
         sel.pack.rules.iter().map(|(r, _)| r.code()).collect()
     };
-    // The default (rules = all): the 3 rules of sqll; each other rule of
+    // The default (rules = all): the 5 rules of sqll; each other rule of
     // sqlfluff is not checked, in the code order, with no reason.
     let sel = registry.select_lenient(&config(&[])).unwrap();
-    assert_eq!(codes(&sel), ["CP01", "CP03", "CP04"]);
+    assert_eq!(codes(&sel), ["AL01", "AL02", "CP01", "CP03", "CP04"]);
     assert_eq!(sel.selected, RULES.len());
     assert_eq!(sel.selected, 79);
-    assert_eq!(sel.not_checked.len(), 76);
+    assert_eq!(sel.not_checked.len(), 74);
     let want: Vec<&str> = RULES
         .iter()
         .map(|r| r.code)
-        .filter(|c| !["CP01", "CP03", "CP04"].contains(c))
+        .filter(|c| !["AL01", "AL02", "CP01", "CP03", "CP04"].contains(c))
         .collect();
     let got: Vec<&str> = sel.not_checked.iter().map(|n| n.code).collect();
     assert_eq!(got, want);

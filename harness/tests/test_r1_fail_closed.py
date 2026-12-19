@@ -33,7 +33,10 @@ def load():
 fc = load()
 RECORD = json.loads(fc.RECORD_FILE.read_text("utf8"))
 C13 = json.loads((REPO_ROOT / "results" / "S3b" / "C13-cli.json").read_text("utf8"))
-SQLL_RULES = ("CP01", "CP03", "CP04")
+# The rules of the BASE binary, and the rules that sqll has after BASE.
+BASE_RULES = ("CP01", "CP03", "CP04")
+AFTER_BASE = tuple(RECORD["rules_after_base"])
+SQLL_RULES = tuple(sorted(BASE_RULES + AFTER_BASE))
 
 
 def cases():
@@ -59,7 +62,7 @@ def test_each_fail_closed_site_of_the_code_is_in_the_list():
     assert not gone, f"the list has sites that the code does not have: {gone}"
     # The count of each site: a new point in a function of the list changes it.
     assert found == RECORD["sites"]
-    assert sum(found.values()) == 50
+    assert sum(found.values()) == 51
 
 
 def test_the_scan_finds_a_new_site(tmp_path):
@@ -141,7 +144,12 @@ def test_each_point_has_a_case_for_the_2_modes_or_a_reason():
             assert p["sites"], p["id"]
             assert p["message"], p["id"]
     without = sorted(p["id"] for p in RECORD["points"] if not p["cases"])
-    assert without == ["file-4-gib", "rule-fix-of-node", "runaway-limit"]
+    assert without == [
+        "file-4-gib",
+        "rule-alias-no-code",
+        "rule-fix-of-node",
+        "runaway-limit",
+    ]
 
 
 def test_each_recorded_case_obeys_the_class_of_its_point():
@@ -156,6 +164,47 @@ def test_each_recorded_case_obeys_the_class_of_its_point():
             assert c["default"] != "strict", c["name"]
     assert not problems, problems
     assert counts == {fc.NOT_CHECKED: 26, fc.WARNING: 10, fc.ERROR: 53, fc.NONE: 16}
+
+
+def test_the_rules_after_base_are_the_other_rules_of_sqll():
+    """The record gives the rules that sqll has and BASE does not have.
+    `sqll rules` in the default mode gives each rule of sqll."""
+    _, default = case_of("rules, default rules")
+    have = re.findall(r"^([A-Z]{2}\d\d): ", default["stdout"], re.M)
+    assert have == list(SQLL_RULES)
+    assert sorted(set(have) - set(BASE_RULES)) == RECORD["rules_after_base"]
+    # A strict result names no rule of sqll in a list of the rules that
+    # sqll does not have.
+    lists = 0
+    for _, c, strict, _ in cases():
+        for found in fc.RULE_LIST.findall(strict["stderr"]):
+            lists += 1
+            assert not set(found.split(", ")) & set(SQLL_RULES), c["name"]
+    assert lists >= 15
+
+
+def test_the_rule_codes_after_base_leave_a_list_of_the_base_output():
+    base = {
+        "exit_code": 2,
+        "stdout": "",
+        "stderr": "Error: unsupported: rules AL01, CP02, CP05, CV01: sqll does not "
+        "have them yet (S5)\n",
+        "after": {},
+    }
+    assert fc.less_rules(base, []) == base
+    got = fc.less_rules(base, ["CP02", "CP05"])
+    assert got == {
+        **base,
+        "stderr": "Error: unsupported: rules AL01, CV01: sqll does not have them "
+        "yet (S5)\n",
+    }
+    # Only a list of the strict error changes.
+    other = {
+        **base,
+        "stderr": "sqll: not checked: CP02 (a reason).\n",
+        "stdout": "CP02",
+    }
+    assert fc.less_rules(other, ["CP02"]) == other
 
 
 def test_the_strict_results_are_the_output_of_main():
@@ -204,7 +253,8 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
     assert len(codes) == 79
     missing = [c for c in codes if c not in SQLL_RULES]
     line = (
-        "sqll: not checked: 76 of 79 selected rules (sqll does not have them yet): "
+        f"sqll: not checked: {len(missing)} of 79 selected rules "
+        "(sqll does not have them yet): "
         + ", ".join(missing)
         + ". Use --strict to stop instead.\n"
     )
@@ -222,9 +272,9 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
         strict, default = case_of(name)
         assert strict["exit_code"] == 2, name
         assert strict["stdout"] in ("", "==== finding fixable violations ====\n"), name
-        assert strict["stderr"].startswith("Error: unsupported: rules AL01, AL02, "), (
-            name
-        )
+        assert strict["stderr"].startswith(
+            "Error: unsupported: rules " + ", ".join(missing[:2]) + ", "
+        ), name
         assert default["exit_code"] == code, name
         # One line for each run.
         assert default["stderr"] == line, name
@@ -235,7 +285,8 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
             assert marker not in text, (c["name"], marker)
 
     # json: the sqlfluff keys do not change. The record with the default
-    # rules is the record with --rules CP01,CP03,CP04 and the new key, last.
+    # rules is the record with --rules CP01,CP03,CP04, the timings of the
+    # rules after BASE (no violation in a.sql), and the new key, last.
     _, with_all = case_of("lint json, default rules")
     _, with_three = case_of("lint json, a violation")
     got = json.loads(with_all["stdout"])
@@ -243,6 +294,10 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
     assert len(got) == len(want) == 1
     assert list(got[0]) == [*want[0], "rules_not_checked"]
     assert got[0].pop("rules_not_checked") == sorted(missing)
+    rule_timings = [k for k in got[0]["timings"] if re.fullmatch(r"[A-Z]{2}\d\d", k)]
+    assert rule_timings == list(SQLL_RULES)
+    for code in AFTER_BASE:
+        assert got[0]["timings"].pop(code) == 0.0
     assert got == want
     assert "rules_not_checked" not in with_three["stdout"]
 
@@ -251,7 +306,11 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
     _, with_three = case_of("lint yaml, a violation")
     tail = "  rules_not_checked:\n" + "".join(f"  - {c}\n" for c in sorted(missing))
     assert with_three["stdout"].endswith("\n\n")
-    assert with_all["stdout"] == with_three["stdout"][:-1] + tail + "\n"
+    stdout = with_all["stdout"]
+    for code in AFTER_BASE:
+        assert stdout.count(f"    {code}: 0.0\n") == 1
+        stdout = stdout.replace(f"    {code}: 0.0\n", "")
+    assert stdout == with_three["stdout"][:-1] + tail + "\n"
 
     # github-annotation-native: one notice line with no file, last.
     _, with_all = case_of("lint github-annotation-native, default rules")
@@ -278,18 +337,22 @@ def test_the_config_of_each_file_gives_its_own_rules_not_checked():
     _, default = case_of("lint json, 2 configs select other rules")
     records = {r["filepath"]: r for r in json.loads(default["stdout"])}
     assert records["a.sql"]["rules_not_checked"] == ["LT01"]
-    assert records["d/b.sql"]["rules_not_checked"] == ["AL01", "LT02"]
+    # The config of d selects CP01, AL01, and LT02.
+    other = [c for c in ("AL01", "LT02") if c not in SQLL_RULES]
+    assert records["d/b.sql"]["rules_not_checked"] == other
     # No key if each selected rule is checked.
     assert "rules_not_checked" not in records["e/c.sql"]
     assert default["stderr"].splitlines() == [
         "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. "
         "Use --strict to stop instead.",
-        "sqll: not checked: 2 of 3 selected rules (sqll does not have them yet): AL01, "
-        "LT02. Use --strict to stop instead.",
+        f"sqll: not checked: {len(other)} of 3 selected rules (sqll does not have them "
+        f"yet): {', '.join(other)}. Use --strict to stop instead.",
     ]
     _, default = case_of("lint github-annotation-native, 2 configs select other rules")
     assert default["stdout"].endswith(
-        "::endgroup::\n::notice title=sqll rules not checked::AL01, LT01, LT02\n"
+        "::endgroup::\n::notice title=sqll rules not checked::"
+        + ", ".join(sorted(["LT01", *other]))
+        + "\n"
     )
     assert default["stdout"].count("::notice") == 1
 
@@ -325,10 +388,11 @@ def test_a_rule_that_sqll_cannot_run_with_its_config_has_its_reason():
     # With the default rules: the 2 kinds of line, and one sorted key.
     _, default = case_of("lint yaml, default rules and ignore_words_regex")
     first, second = default["stderr"].splitlines()
-    assert first.startswith("sqll: not checked: 76 of 79 selected rules ")
+    missing = 79 - len(SQLL_RULES)
+    assert first.startswith(f"sqll: not checked: {missing} of 79 selected rules ")
     assert second == line.strip()
     codes = re.findall(r"^  - ([A-Z]{2}\d\d)$", default["stdout"], re.M)
-    assert len(codes) == 77 and codes == sorted(codes) and "CP01" in codes
+    assert len(codes) == missing + 1 and codes == sorted(codes) and "CP01" in codes
 
 
 def test_a_rule_code_that_sqlfluff_refuses_keeps_the_sqlfluff_behavior():
@@ -343,7 +407,8 @@ def test_a_rule_code_that_sqlfluff_refuses_keeps_the_sqlfluff_behavior():
         assert "Tried to allowlist unknown rule references: ['XX99']" in text, name
         assert "not checked" not in text and "rules_not_checked" not in text, name
     strict, default = case_of("lint, a bad value for a rule that sqll does not have")
-    assert strict["stderr"].startswith("Error: unsupported: rules AL01, ")
+    first = next(c for c in rules_of_sqlfluff() if c not in SQLL_RULES)
+    assert strict["stderr"].startswith(f"Error: unsupported: rules {first}, ")
     assert default["exit_code"] == 2
     assert default["stderr"] == (
         "\nUser Error: Invalid option 'maybe' for ignore_comment_lines configuration. "
