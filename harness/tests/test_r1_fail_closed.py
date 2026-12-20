@@ -62,7 +62,7 @@ def test_each_fail_closed_site_of_the_code_is_in_the_list():
     assert not gone, f"the list has sites that the code does not have: {gone}"
     # The count of each site: a new point in a function of the list changes it.
     assert found == RECORD["sites"]
-    assert sum(found.values()) == 50
+    assert sum(found.values()) == 51
 
 
 def test_the_scan_finds_a_new_site(tmp_path):
@@ -144,7 +144,12 @@ def test_each_point_has_a_case_for_the_2_modes_or_a_reason():
             assert p["sites"], p["id"]
             assert p["message"], p["id"]
     without = sorted(p["id"] for p in RECORD["points"] if not p["cases"])
-    assert without == ["file-4-gib", "rule-fix-of-node", "runaway-limit"]
+    assert without == [
+        "file-4-gib",
+        "rule-cv12-exception",
+        "rule-fix-of-node",
+        "runaway-limit",
+    ]
 
 
 def test_each_recorded_case_obeys_the_class_of_its_point():

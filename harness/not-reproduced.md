@@ -175,6 +175,30 @@ from invented inputs ([docs/interfaces/rules.md](../docs/interfaces/rules.md),
 - sqll refuses a fix that changes a block tag or a comment slice of a
   templated file; sqlfluff can apply it. The pinned cases with Jinja are not
   run before S11.
+- CV12 (S5 T12c1): a local run compared `sqll lint` (with the fix records
+  of the json format) and `sqll fix` with the pinned sqlfluff for `--rules
+  CV12` and the raw templater. The violations and the fixed text are equal
+  in each file that sqll can lint: 2303 of the 2306 dialect fixtures (1
+  CV12 violation), and 2598 of the 2603 SQL texts of the rule fixtures that
+  have no Jinja delimiter (45 CV12 violations in 29 texts, 15 texts with
+  fixes). sqll cannot lint the other 8: 7 have a `noqa` comment, 1 has an
+  in-file config line. 2 differences are known only from invented inputs:
+  - A fix in a fixed node: the fix of a join replaces the join clause, and
+    the fix of the WHERE clause replaces its expression. If such a node
+    has a SELECT statement with a CV12 fix, the source edits overlap and
+    sqll applies no fix of the rule (it gives the warning of the overlap);
+    sqlfluff applies each fix. The violations are equal
+    ([s5-rules.md](../docs/decisions/s5-rules.md), section 7, need 9).
+    Examples: `SELECT a.x FROM a JOIN (SELECT b.x FROM b JOIN c WHERE b.i =
+    c.i) AS s WHERE a.x = s.x`, and a SELECT statement with a CV12 fix in
+    the WHERE clause (the test `cv12_fixes_in_a_fixed_node_are_not_applied`
+    of `crates/sqll_rules/tests/convention.rs`).
+  - sqlfluff stops the rule with an exception (an "Unexpected exception"
+    violation, no fix of the rule) if the new ON expression starts or ends
+    with a new line or a comment, or if an alias expression of the FROM
+    clause has no identifier (sparksql `JOIN u AS (a, b)`). sqll fails
+    closed for the file (`unsupported`). Examples:
+    `crates/sqll_rules/tests/convention.rs`.
 
 ### sqll in the rule and autofix suites (S3b C14)
 
@@ -184,7 +208,7 @@ autofix suites above (for example the fix mode lists and
 `is_fix_compatible`) also apply to sqll. For the pinned cases a check fails
 closed: the CI rule, autofix, and templater oracles (`--passes-of sqll`)
 fail if sqll passes a case that the sqlfluff test does not pass. No check
-runs sqll on an invented case. In 4.4.0, each of the 104 rule cases that
+runs sqll on an invented case. In 4.4.0, each of the 139 rule cases that
 sqll passes also passes in the sqlfluff test.
 
 The jinja templater: the adapter runs sqll only for a text of
