@@ -11,7 +11,7 @@ autofix/ansi/009_keyword_capitalisation  # unsupported: templater jinja: testing
 autofix/ansi/010_CTEs_and_newlines  # unsupported: rule LT08
 autofix/ansi/011_indentation  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/012_templating  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
-autofix/ansi/013_order_by_explicit  # unsupported: rule AM03
+autofix/ansi/013_order_by_explicit  # unsupported: output field violations of a fix (sqll fix has no --show-lint-violations)
 autofix/ansi/014_looping_interaction_between_l008_and_l030  # unsupported: rule LT01
 autofix/ansi/015_jinja_leading_whitespace  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/016_index_error_with_jinja_if  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
@@ -33,9 +33,9 @@ autofix/ansi/028_leading_comma_with_jinja  # unsupported: templater jinja: testi
 autofix/ansi/029_indentation_join_reorder_LT02_ST09  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/ansi/030_jinja_branching_cp01  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/031_merge_insert_values_indent  # unsupported: rule LT02
-autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
+autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG...
+autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG...
+autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG...
 autofix/ansi/ST05_subqueries_in_joins  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/macro_file_jinja_include_undefined_variable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/bigquery/001_templating  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
@@ -323,27 +323,6 @@ rules/AL10/test_pass_derived_table_with_alias  # unsupported: rule AL10
 rules/AL10/test_pass_derived_table_with_implicit_alias  # unsupported: rule AL10
 rules/AL10/test_pass_plain_table  # unsupported: rule AL10
 rules/AL10/test_pass_union_derived_table_with_alias  # unsupported: rule AL10
-rules/AM01/test_fail_distinct_and_group_by  # unsupported: rule AM01
-rules/AM01/test_pass_only_group_by  # unsupported: rule AM01
-rules/AM02/test_exasol  # unsupported: rule AM02
-rules/AM02/test_exasol_union_all  # unsupported: rule AM02
-rules/AM02/test_fail_bare_union  # unsupported: rule AM02
-rules/AM02/test_fail_mixed_case_union_preserves_case  # unsupported: rule AM02
-rules/AM02/test_fail_triple_join_with_one_bad  # unsupported: rule AM02
-rules/AM02/test_fail_triple_join_with_one_bad_lowercase  # unsupported: rule AM02
-rules/AM02/test_pass_union_all  # unsupported: rule AM02
-rules/AM02/test_pass_union_distinct  # unsupported: rule AM02
-rules/AM02/test_pass_union_distinct_with_comment  # unsupported: rule AM02
-rules/AM02/test_postgres  # unsupported: rule AM02
-rules/AM02/test_redshift  # unsupported: rule AM02
-rules/AM03/test_asc_desc  # unsupported: rule AM03
-rules/AM03/test_comment  # unsupported: rule AM03
-rules/AM03/test_desc_asc  # unsupported: rule AM03
-rules/AM03/test_desc_unspecified  # unsupported: rule AM03
-rules/AM03/test_nulls_last  # unsupported: rule AM03
-rules/AM03/test_unspecified  # unsupported: rule AM03
-rules/AM03/test_unspecified_desc  # unsupported: rule AM03
-rules/AM03/test_unspecified_unspecified  # unsupported: rule AM03
 rules/AM04/test_cte_reference_outer_5  # unsupported: rule AM04
 rules/AM04/test_cte_tricky_nesting_6  # unsupported: rule AM04
 rules/AM04/test_fail_exasol_invalid_foreign_key_from  # unsupported: rule AM04
