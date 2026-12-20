@@ -1405,7 +1405,7 @@ fn alias_with_as(
 ) -> Result<Vec<LintResult>, LintError> {
     let alias = ctx.segment;
     let has_as = alias
-        .children()
+        .descendants()
         .any(|c| c.is_type(SegmentType::KEYWORD) && c.raw().eq_ignore_ascii_case("as"));
     if has_as || !ctx.parent().is_some_and(|p| p.is_type(element)) {
         return Ok(Vec::new());

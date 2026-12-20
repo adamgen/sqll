@@ -770,7 +770,7 @@ mod tests {
             fn eval(&self, ctx: &mut RuleContext<'_, '_>) -> Result<Vec<LintResult>, LintError> {
                 let alias = ctx.segment;
                 let has_as = alias
-                    .children()
+                    .descendants()
                     .any(|c| c.is_type(SegmentType::KEYWORD) && c.raw().eq_ignore_ascii_case("as"));
                 if has_as || !ctx.parent().is_some_and(|p| p.is_type(self.element)) {
                     return Ok(Vec::new());
@@ -821,7 +821,10 @@ mod tests {
                 raw_stdin: None,
             };
             match lint_text(&mut run, "a.sql", sql, &root, &settings) {
-                Ok(Outcome::Linted(linted, _)) => *linted,
+                Ok(Outcome::Linted(linted, warnings)) => {
+                    assert!(warnings.is_empty(), "{warnings:?}");
+                    *linted
+                }
                 Ok(Outcome::Skipped(w)) => panic!("skipped: {w}"),
                 Err(e) => panic!("{e:?}"),
             }
