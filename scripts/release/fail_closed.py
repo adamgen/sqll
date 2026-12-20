@@ -789,6 +789,22 @@ POINTS = [
         note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
     ),
     point(
+        "rule-cte-no-identifier",
+        "A CTE with no identifier child, above a select clause that ST06 reads (sqlfluff "
+        "stops the rule with an exception)",
+        ERROR,
+        [
+            "crates/sqll_rules/src/st06.rs:no_cte_identifier",
+            f"{CLI}/lint/file.rs:lint_error",
+        ],
+        [],
+        message="a common table expression with no identifier child",
+        no_case="The BASE binary does not have ST06, thus the record cannot have a case. "
+        "`crates/sqll_rules/tests/st06.rs` has one: the snowflake CTE `IDENTIFIER('x')`. "
+        "The point does not read the mode (the test of the mode sites).",
+        note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+    ),
+    point(
         "none",
         "No fail-closed point (controls)",
         NONE,

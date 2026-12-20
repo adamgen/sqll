@@ -19,8 +19,8 @@ autofix/ansi/016_index_error_with_jinja_if2  # unsupported: templater jinja: tes
 autofix/ansi/018_LT02_indent_templated_code  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/019_trailing_comma_to_leading  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/020_L008_trailing_comma  # unsupported: rule LT01
-autofix/ansi/021_fix_respects_noqa  # unsupported: rule AL02, ST06
-autofix/ansi/022_LT04_corrupts_parse_tree_and_causes_ST06_to_corrupt_sql  # unsupported: rule LT04, ST06
+autofix/ansi/021_fix_respects_noqa  # unsupported: rule AL02
+autofix/ansi/022_LT04_corrupts_parse_tree_and_causes_ST06_to_corrupt_sql  # unsupported: rule LT04
 autofix/ansi/023_LT05_confuses_LT10  # unsupported: rule LT02, LT05, LT10
 autofix/ansi/024_remove_templated_errors  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/ansi/025_ST02_and_ST01_interaction  # unsupported: rule ST01, ST02
@@ -2285,55 +2285,6 @@ rules/ST05/unfixable_cte_clash  # unsupported: rule ST05
 rules/ST05/uses_templating  # unsupported: rule ST05
 rules/ST05/with_fail  # unsupported: rule ST05
 rules/ST05/with_recursive_fail_no_fix  # unsupported: rule ST05
-rules/ST06/test_create_table_as_select_statements_ignored  # unsupported: rule ST06
-rules/ST06/test_create_table_as_select_with_cte_ignored  # unsupported: rule ST06
-rules/ST06/test_fail_create_view_without_explicit_columns  # unsupported: rule ST06
-rules/ST06/test_fail_create_view_without_explicit_columns_tsql  # unsupported: rule ST06
-rules/ST06/test_fail_cte_used_in_select  # unsupported: rule ST06
-rules/ST06/test_fail_cte_used_in_set  # unsupported: rule ST06
-rules/ST06/test_fail_fix_at_end_of_file  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_after_from_clause  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_before_final_comma_on_unchanged_target  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_nested_inside_target  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_on_unchanged_final_target  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_on_unchanged_final_target_in_cte  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_on_unchanged_first_target  # unsupported: rule ST06
-rules/ST06/test_fail_fix_comment_outside_nested_select  # unsupported: rule ST06
-rules/ST06/test_fail_fix_explicit_column_references_1  # unsupported: rule ST06
-rules/ST06/test_fail_fix_explicit_column_references_2  # unsupported: rule ST06
-rules/ST06/test_fail_fix_leading_comment_on_unchanged_target  # unsupported: rule ST06
-rules/ST06/test_fail_fix_qualified_reference_with_parameterised_cast_snowflake  # unsupported: rule ST06
-rules/ST06/test_fail_fix_standalone_comment_between_unchanged_targets  # unsupported: rule ST06
-rules/ST06/test_fail_fix_trailing_block_comment_on_unchanged_target  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_block_comment_before_final_comma  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_block_comment_between_unchanged_and_moved_targets  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_comment_before_final_comma  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_implicit_column_references  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_leading_comment_on_moved_target  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_standalone_block_comment_after_moved_target  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_standalone_comment_after_moved_target  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_trailing_comment_inside_cte  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_trailing_comment_on_final_target  # unsupported: rule ST06
-rules/ST06/test_fail_no_fix_trailing_inline_comments  # unsupported: rule ST06
-rules/ST06/test_fail_select_statement_order_1  # unsupported: rule ST06
-rules/ST06/test_fail_select_statement_order_2  # unsupported: rule ST06
-rules/ST06/test_fail_select_statement_order_3  # unsupported: rule ST06
-rules/ST06/test_fail_select_statement_order_4  # unsupported: rule ST06
-rules/ST06/test_fail_select_statement_order_5  # unsupported: rule ST06
-rules/ST06/test_insert_statement_with_cte_ignored  # unsupported: rule ST06
-rules/ST06/test_insert_statements_ignored  # unsupported: rule ST06
-rules/ST06/test_merge_statement_with_cte_ignored  # unsupported: rule ST06
-rules/ST06/test_merge_statements_ignored  # unsupported: rule ST06
-rules/ST06/test_pass_create_view_with_explicit_columns  # unsupported: rule ST06
-rules/ST06/test_pass_create_view_with_explicit_columns_bigquery  # unsupported: rule ST06
-rules/ST06/test_pass_create_view_with_explicit_columns_clickhouse  # unsupported: rule ST06
-rules/ST06/test_pass_create_view_with_explicit_columns_tsql  # unsupported: rule ST06
-rules/ST06/test_pass_create_view_with_explicit_quoted_columns_clickhouse  # unsupported: rule ST06
-rules/ST06/test_pass_cte_used_in_set  # unsupported: rule ST06
-rules/ST06/test_pass_ordered_select_with_inline_comments  # unsupported: rule ST06
-rules/ST06/test_pass_select_statement_order  # unsupported: rule ST06
-rules/ST06/test_pass_subquery_used_in_set  # unsupported: rule ST06
-rules/ST06/test_union_statements_ignored  # unsupported: rule ST06
 rules/ST07/fail_but_dont_fix_templated_table_names  # unsupported: rule ST07
 rules/ST07/select_using_fail  # unsupported: rule ST07
 rules/ST07/test_fail_comma_join_before_using  # unsupported: rule ST07

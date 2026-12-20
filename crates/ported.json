@@ -324,7 +324,7 @@
    "path": "crates/sqll_rules/src/lib.rs",
    "source": "sqlfluffrs/sqlfluffrs_rules/src/lib.rs",
    "source_sha256": "afc17fbf36bc7eb4ce7c3dec39628105a1f1e05d962ca72d772d60db1d1f4d79",
-   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules."
+   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules. S5 T14b1: the module st06 (a port of the Python rule of sqlfluff 4.4.0; the base has no Rust code of it), and the rule ST06 in the function rules."
   },
   {
    "path": "crates/sqll_types/Cargo.toml",
@@ -944,6 +944,14 @@
   {
    "path": "crates/sqll_rules/src/identifiers.rs",
    "reason": "The identifier policy helper of the rules (S5 T9): a port of sqlfluff 4.4.0 src/sqlfluff/utils/identifers.py (MIT; THIRD_PARTY.md, \"Ported code\")."
+  },
+  {
+   "path": "crates/sqll_rules/src/st06.rs",
+   "reason": "The rule ST06 (S5 T14b1): a port of sqlfluff 4.4.0 src/sqlfluff/rules/structure/ST06.py (MIT; THIRD_PARTY.md, \"Ported code\") over the rule interface of sqll_lint. The fix is one Replace for each select target that moves. The line numbers are those of the text of the tree. A select clause in a target that another result replaces gives its result with no fix in that loop (the edits overlap). The base has no Rust code of this rule."
+  },
+  {
+   "path": "crates/sqll_rules/tests/st06.rs",
+   "reason": "Tests of ST06 through the rule interface and the fix loop of sqll_lint (S5 T14b1): the bands, the statements that depend on the order, a CTE in a set expression, a view, the column numbers, the comments, a select clause in a select target, and a CTE with no identifier child. The expected results are the output of sqlfluff 4.4.0. New sqll code."
   }
  ]
 }
