@@ -789,6 +789,22 @@ POINTS = [
         note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
     ),
     point(
+        "rule-join-no-keyword",
+        "A join clause with no keyword at the index that AM05 reads (sqlfluff stops the "
+        "rule with an exception)",
+        ERROR,
+        [
+            "crates/sqll_rules/src/am05.rs:no_keyword",
+            f"{CLI}/lint/file.rs:lint_error",
+        ],
+        [],
+        message="a join clause with no keyword",
+        no_case="No SQL text of a dialect that reaches it is known: each join clause of the "
+        "parser has its keywords. The point does not read the mode (the test of the mode "
+        "sites).",
+        note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+    ),
+    point(
         "none",
         "No fail-closed point (controls)",
         NONE,
