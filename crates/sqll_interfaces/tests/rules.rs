@@ -14,6 +14,8 @@
 //!   it, and a fix in a templated range that the source map refuses.
 //! - The fix loop: the runaway limit, conflicting and overlapping fixes, a
 //!   fix that makes the file unparsable, the post phase, and the noqa check.
+//! - The positions of the violations of a fix are those of the input source
+//!   after a fix that changes the length of the text (issue #136).
 
 use std::ops::Range;
 use std::str::FromStr;
@@ -1062,6 +1064,17 @@ fn lint(
     source: &str,
     fix: bool,
 ) -> Result<LintedFile, LintError> {
+    lint_in(ansi(), rules, core, source, fix)
+}
+
+/// Lint a source in a dialect.
+fn lint_in(
+    dialect: Dialect,
+    rules: Vec<Box<dyn Rule>>,
+    core: &[(&str, Value)],
+    source: &str,
+    fix: bool,
+) -> Result<LintedFile, LintError> {
     let registry = Registry::new(rules).expect("the rules");
     let mut core = core.to_vec();
     if !core.iter().any(|(k, _)| *k == "rules") {
@@ -1073,9 +1086,11 @@ fn lint(
     let linter = Linter {
         pack: &pack,
         settings: LintSettings::from_config(&config)?,
-        dialect: ansi(),
+        dialect,
     };
-    linter.lint(source, &mut var_parser(), fix)
+    let mut parser = var_parser();
+    parser.dialect = dialect;
+    linter.lint(source, &mut parser, fix)
 }
 
 fn at(line: usize, pos: usize) -> LinePos {
@@ -1377,4 +1392,109 @@ fn the_crawl_skips_unparsable_sections_and_keeps_the_memory() {
         );
     }
     assert_eq!(memory.get::<usize>(), Some(&crawled.len()));
+}
+
+const ALIASES: [SegmentType; 1] = [SegmentType::ALIAS_EXPRESSION];
+
+/// A test rule as AL01 and AL02 of sqlfluff 4.4.0: an alias with no AS in
+/// an element of this type gets "AS " before it. The fix makes the text
+/// longer.
+fn alias_with_as(
+    ctx: &mut RuleContext<'_, '_>,
+    element: SegmentType,
+) -> Result<Vec<LintResult>, LintError> {
+    let alias = ctx.segment;
+    let has_as = alias
+        .children()
+        .any(|c| c.is_type(SegmentType::KEYWORD) && c.raw().eq_ignore_ascii_case("as"));
+    if has_as || !ctx.parent().is_some_and(|p| p.is_type(element)) {
+        return Ok(Vec::new());
+    }
+    let first = alias.first_code_child().expect("an alias identifier");
+    Ok(vec![LintResult::new(alias.id()).with_fix(
+        Fix::CreateBefore {
+            anchor: first.id(),
+            text: "AS ".into(),
+        },
+    )])
+}
+
+fn alias_rules() -> Vec<Box<dyn Rule>> {
+    fn table_alias(ctx: &mut RuleContext<'_, '_>) -> Result<Vec<LintResult>, LintError> {
+        alias_with_as(ctx, SegmentType::FROM_EXPRESSION_ELEMENT)
+    }
+    fn column_alias(ctx: &mut RuleContext<'_, '_>) -> Result<Vec<LintResult>, LintError> {
+        alias_with_as(ctx, SegmentType::SELECT_CLAUSE_ELEMENT)
+    }
+    let aliases = CrawlBehaviour::seeker(&ALIASES);
+    vec![
+        TestRule::new("AL01", aliases, table_alias),
+        TestRule::new("AL02", aliases, column_alias),
+    ]
+}
+
+/// The code, the source range, the start and the end, and the edit type,
+/// the text, and the anchor range of each fix record of each violation.
+type Positions = (
+    &'static str,
+    Range<usize>,
+    LinePos,
+    LinePos,
+    Vec<(&'static str, String, Range<usize>)>,
+);
+
+fn positions(linted: &LintedFile) -> Vec<Positions> {
+    linted
+        .violations
+        .iter()
+        .map(|v| {
+            let records = v
+                .fix_records
+                .iter()
+                .map(|r| (r.edit_type, r.text.clone(), r.anchor_source.clone()))
+                .collect();
+            (v.code, v.source_range.clone(), v.start, v.end, records)
+        })
+        .collect()
+}
+
+#[test]
+fn the_positions_of_a_fix_are_those_of_the_input_source() {
+    // Issue #136. The expected values are the output of the pinned
+    // sqlfluff 4.4.0: `sqlfluff lint --rules AL01,AL02 --format json` gives
+    // the positions, and `sqlfluff fix --rules AL01,AL02` the fixed text.
+    // The AL01 fix adds "AS " before the AL02 violation. sqlfluff gives the
+    // AL02 violation at its position in the input source.
+    let as_before = |at: Range<usize>| vec![("create_before", "AS ".to_string(), at)];
+    let source = "select 1 from t u; select 2 b from v;\n";
+    let linted = lint_in(ansi(), alias_rules(), &[], source, true).unwrap();
+    assert_eq!(
+        linted.fixed,
+        "select 1 from t AS u; select 2 AS b from v;\n"
+    );
+    assert!(linted.warnings.is_empty(), "{:?}", linted.warnings);
+    let al01 = ("AL01", 16..17, at(1, 17), at(1, 18), as_before(16..17));
+    let al02 = ("AL02", 28..29, at(1, 29), at(1, 30), as_before(28..29));
+    assert_eq!(positions(&linted), [al01.clone(), al02]);
+    // A lint gives the same positions.
+    let linted = lint_in(ansi(), alias_rules(), &[], source, false).unwrap();
+    assert_eq!(positions(&linted)[1].2, at(1, 29));
+
+    // A character that is not ASCII after the fix: the byte offsets of the
+    // fixed source are not at characters of the input source (sqll fix
+    // stopped with a panic). sqlfluff: AL02 at line 1, position 32, file
+    // positions 31 to 32 (characters).
+    let source = "select 1 from t u; select \u{ffe1}100 a;\n";
+    let tsql = Dialect::from_str("tsql").unwrap();
+    let linted = lint_in(tsql, alias_rules(), &[], source, true).unwrap();
+    assert_eq!(
+        linted.fixed,
+        "select 1 from t AS u; select \u{ffe1}100 AS a;\n"
+    );
+    assert!(linted.warnings.is_empty(), "{:?}", linted.warnings);
+    // The character U+FFE1 is 3 bytes: the bytes 33..34 are the characters
+    // 31..32.
+    let al02 = ("AL02", 33..34, at(1, 32), at(1, 33), as_before(33..34));
+    assert_eq!(positions(&linted), [al01, al02]);
+    assert_eq!(&source[33..34], "a");
 }

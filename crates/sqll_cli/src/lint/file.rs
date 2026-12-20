@@ -716,4 +716,180 @@ mod tests {
         assert_eq!(config_line("a\r\rb\n-- sqlfluff:x"), Some(4));
         assert_eq!(config_line("a\n\r-- sqlfluff:x"), Some(3));
     }
+
+    mod fix_positions {
+        //! Issue #136: the positions of `sqll fix` after a fix that changes
+        //! the length of the text. Two test rules as AL01 and AL02 of
+        //! sqlfluff 4.4.0 add "AS " before an alias.
+
+        use sqll_config::{Env, LoadOptions, Table};
+        use sqll_lint::{
+            CrawlBehaviour, Fix, LintPhase, LintResult, Rule, RuleContext, SqlfluffRule, RULES,
+        };
+
+        use super::super::*;
+
+        const ALIASES: [SegmentType; 1] = [SegmentType::ALIAS_EXPRESSION];
+
+        struct AliasRule {
+            m: &'static SqlfluffRule,
+            element: SegmentType,
+        }
+
+        impl Rule for AliasRule {
+            fn code(&self) -> &'static str {
+                self.m.code
+            }
+            fn name(&self) -> &'static str {
+                self.m.name
+            }
+            fn description(&self) -> &'static str {
+                self.m.description
+            }
+            fn groups(&self) -> &'static [&'static str] {
+                self.m.groups
+            }
+            fn aliases(&self) -> &'static [&'static str] {
+                self.m.aliases
+            }
+            fn config_keywords(&self) -> &'static [&'static str] {
+                self.m.config_keywords
+            }
+            fn lint_phase(&self) -> LintPhase {
+                self.m.lint_phase
+            }
+            fn is_fix_compatible(&self) -> bool {
+                self.m.is_fix_compatible
+            }
+            fn targets_templated(&self) -> bool {
+                self.m.targets_templated
+            }
+            fn crawl_behaviour(&self) -> CrawlBehaviour {
+                CrawlBehaviour::seeker(&ALIASES)
+            }
+            fn eval(&self, ctx: &mut RuleContext<'_, '_>) -> Result<Vec<LintResult>, LintError> {
+                let alias = ctx.segment;
+                let has_as = alias
+                    .children()
+                    .any(|c| c.is_type(SegmentType::KEYWORD) && c.raw().eq_ignore_ascii_case("as"));
+                if has_as || !ctx.parent().is_some_and(|p| p.is_type(self.element)) {
+                    return Ok(Vec::new());
+                }
+                let first = alias.first_code_child().expect("an alias identifier");
+                Ok(vec![LintResult::new(alias.id()).with_fix(
+                    Fix::CreateBefore {
+                        anchor: first.id(),
+                        text: "AS ".into(),
+                    },
+                )])
+            }
+        }
+
+        fn rule(code: &str, element: SegmentType) -> Box<dyn Rule> {
+            let m = RULES.iter().find(|r| r.code == code).expect("a rule");
+            Box::new(AliasRule { m, element })
+        }
+
+        /// `sqll fix --strict --rules AL01,AL02` of a text, with the test
+        /// rules.
+        fn fix(dialect: &str, source: &str) -> Linted {
+            let env = Env {
+                cwd: "/".into(),
+                home_var: None,
+                passwd_home: None,
+                xdg_config_home: None,
+            };
+            let mut overrides = Table::new();
+            overrides.insert("dialect".into(), Value::str(dialect));
+            overrides.insert("rules".into(), Value::str("AL01,AL02"));
+            let root = Config::new(Table::new(), &overrides).expect("a config");
+            let options = LoadOptions {
+                ignore_local_config: true,
+                overrides,
+                ..LoadOptions::default()
+            };
+            let mut run = Run::new(&env, options, root.clone(), true, Mode::Strict).unwrap();
+            run.registry = Registry::new(vec![
+                rule("AL01", SegmentType::FROM_EXPRESSION_ELEMENT),
+                rule("AL02", SegmentType::SELECT_CLAUSE_ELEMENT),
+            ])
+            .expect("the rules");
+            let settings = ParseSettings::for_lint(&root, &root, false).expect("settings");
+            let sql = SqlText {
+                text: source.into(),
+                bom: false,
+                raw_stdin: None,
+            };
+            match lint_text(&mut run, "a.sql", sql, &root, &settings) {
+                Ok(Outcome::Linted(linted, _)) => *linted,
+                Ok(Outcome::Skipped(w)) => panic!("skipped: {w}"),
+                Err(e) => panic!("{e:?}"),
+            }
+        }
+
+        /// A span on line 1 from the character `start` to `end` (from 0).
+        fn span(start: usize, end: usize) -> Span {
+            Span {
+                start_line: 1,
+                start_pos: start + 1,
+                start_file: start,
+                end_line: 1,
+                end_pos: end + 1,
+                end_file: end,
+            }
+        }
+
+        /// The code, the line and position, the span, and the fixes.
+        fn issues(linted: &Linted) -> Vec<(&str, usize, usize, Option<Span>, Vec<FixOut>)> {
+            linted
+                .issues
+                .iter()
+                .map(|i| (i.code.as_str(), i.line, i.pos, i.span, i.fixes.clone()))
+                .collect()
+        }
+
+        fn as_before(at: usize) -> Vec<FixOut> {
+            vec![FixOut {
+                edit_type: "create_before",
+                edit: "AS ".into(),
+                span: span(at, at),
+            }]
+        }
+
+        // The expected values are the output of the pinned sqlfluff 4.4.0:
+        // `sqlfluff lint --rules AL01,AL02 --format json` gives the
+        // positions, and `sqlfluff fix --rules AL01,AL02` the fixed text.
+
+        #[test]
+        fn a_later_violation_has_its_position_in_the_input_source() {
+            let linted = fix("ansi", "select 1 from t u; select 2 b from v;\n");
+            assert_eq!(
+                linted.fixed,
+                "select 1 from t AS u; select 2 AS b from v;\n"
+            );
+            assert_eq!(
+                issues(&linted),
+                [
+                    ("AL01", 1, 17, Some(span(16, 17)), as_before(16)),
+                    ("AL02", 1, 29, Some(span(28, 29)), as_before(28)),
+                ]
+            );
+        }
+
+        #[test]
+        fn a_character_that_is_not_ascii_after_a_fix_is_no_panic() {
+            let linted = fix("tsql", "select 1 from t u; select \u{ffe1}100 a;\n");
+            assert_eq!(
+                linted.fixed,
+                "select 1 from t AS u; select \u{ffe1}100 AS a;\n"
+            );
+            assert_eq!(
+                issues(&linted),
+                [
+                    ("AL01", 1, 17, Some(span(16, 17)), as_before(16)),
+                    ("AL02", 1, 32, Some(span(31, 32)), as_before(31)),
+                ]
+            );
+        }
+    }
 }

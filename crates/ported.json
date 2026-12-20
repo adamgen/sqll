@@ -803,7 +803,7 @@
   },
   {
    "path": "crates/sqll_lint/src/fix.rs",
-   "reason": "Fixes and their source edits (S3b C12): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/rules/fix.py, rules/base.py, and linter/fix.py (MIT; THIRD_PARTY.md, \"Ported code\"). S3b C13: FixRecord (LintFix.to_dict)."
+   "reason": "Fixes and their source edits (S3b C12): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/rules/fix.py, rules/base.py, and linter/fix.py (MIT; THIRD_PARTY.md, \"Ported code\"). S3b C13: FixRecord (LintFix.to_dict). Issue #136: in_order and byte_before (new sqll code), the back map of the source edits."
   },
   {
    "path": "crates/sqll_lint/src/registry.rs",
@@ -811,7 +811,7 @@
   },
   {
    "path": "crates/sqll_lint/src/linter.rs",
-   "reason": "The linter and the fix loop (S3b C12): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/linter/linter.py, linted_file.py, and rules/base.py (MIT; THIRD_PARTY.md, \"Ported code\"). S3b C13: the fix records and the rule times of a violation and of a file."
+   "reason": "The linter and the fix loop (S3b C12): a port of parts of sqlfluff 4.4.0 src/sqlfluff/core/linter/linter.py, linted_file.py, and rules/base.py (MIT; THIRD_PARTY.md, \"Ported code\"). S3b C13: the fix records and the rule times of a violation and of a file. Issue #136: the positions of a violation of a fixed source go back to the input source."
   },
   {
    "path": "crates/sqll_lint/src/sqlfluff.rs",
