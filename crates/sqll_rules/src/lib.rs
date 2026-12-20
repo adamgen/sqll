@@ -13,8 +13,8 @@
 //! sqll (S3b C12): each rule implements `sqll_lint::Rule` over the typed view
 //! of the `SyntaxTree`, and gives its fixes as text edits; the fix loop of
 //! `sqll_lint` applies them. [`rules`] gives the rules for the registry.
-//! The Python bindings of the base are not ported. S5: CP02 and CP05 are
-//! ports of the Python rules of sqlfluff (the base has no Rust code of
+//! The Python bindings of the base are not ported. S5: CP02, CP05, and ST06
+//! are ports of the Python rules of sqlfluff (the base has no Rust code of
 //! them).
 
 pub mod capitalisation;
@@ -24,6 +24,7 @@ pub mod cp03;
 pub mod cp04;
 pub mod cp05;
 pub mod identifiers;
+pub mod st06;
 
 use sqll_lint::Rule;
 
@@ -35,5 +36,6 @@ pub fn rules() -> Vec<Box<dyn Rule>> {
         Box::new(cp03::RuleCP03),
         Box::new(cp04::RuleCP04),
         Box::new(cp05::RuleCP05),
+        Box::new(st06::RuleST06),
     ]
 }
