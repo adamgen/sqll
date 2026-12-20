@@ -9,7 +9,9 @@
 // Copyright (c) 2018-2026 Alan Cruickshank. MIT License: see
 // crates/LICENSE-sqlfluffrs.md. See THIRD_PARTY.md.
 // Change: a fix changes the source text (source edits), and the loop
-// parses the fixed source again, instead of a change of the tree.
+// parses the fixed source again, instead of a change of the tree. The
+// positions of a violation of a fixed source go back through the source
+// edits to the input source.
 
 //! The linter and the fix loop.
 
@@ -17,12 +19,14 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
-use sqll_source::{LinePos, Templater, TemplaterConfig, TemplaterError};
+use sqll_source::{LineIndex, LinePos, Templater, TemplaterConfig, TemplaterError};
 use sqll_syntax::{Diagnostic, Dialect, ParseOptions, Parsed};
 use sqll_tree::{NodeId, SegmentType, SyntaxTree};
 
 use crate::config::{LintSettings, RuleConfig};
-use crate::fix::{apply_edits, check_anchors, result_edits, Fix, FixRecord, SourceEdit};
+use crate::fix::{
+    apply_edits, byte_before, check_anchors, in_order, result_edits, Fix, FixRecord, SourceEdit,
+};
 use crate::registry::RulePack;
 use crate::rule::{LintPhase, Memory, Rule, RuleContext};
 use crate::LintError;
@@ -195,6 +199,61 @@ fn crawl(
     Ok(out)
 }
 
+/// The source edits of the first loop, in the order of the loop. Each
+/// item has the edits of one rule, in the order of [`apply_edits`].
+struct Applied {
+    edits: Vec<Vec<SourceEdit>>,
+    /// The lines of the input source.
+    lines: Option<LineIndex>,
+}
+
+impl Applied {
+    /// The range of the input source that a range of the current source
+    /// comes from. An empty range stays empty.
+    fn range(&self, range: &Range<usize>) -> Range<usize> {
+        let (mut start, mut end) = (range.start, range.end);
+        for edits in self.edits.iter().rev() {
+            start = byte_before(edits, start, false);
+            end = if range.is_empty() {
+                start
+            } else {
+                byte_before(edits, end, true).max(start)
+            };
+        }
+        start..end
+    }
+
+    /// Give the positions of a violation of the current source as
+    /// positions of the input source, as sqlfluff does: a fix of sqlfluff
+    /// keeps the source positions of the input.
+    fn to_input(&mut self, source: &str, v: &mut Violation) -> Result<(), LintError> {
+        if self.edits.is_empty() {
+            return Ok(());
+        }
+        if self.lines.is_none() {
+            let lines = LineIndex::new(source)
+                .ok_or_else(|| LintError::Unsupported("a source of 4 GiB or more".to_string()))?;
+            self.lines = Some(lines);
+        }
+        let lines = self.lines.as_ref().expect("set above");
+        v.source_range = self.range(&v.source_range);
+        let at = |byte| {
+            lines
+                .line_pos(source, byte)
+                .expect("a byte of the input source is at a character")
+        };
+        v.start = at(v.source_range.start);
+        v.end = at(v.source_range.end);
+        for e in &mut v.fixes {
+            e.range = self.range(&e.range);
+        }
+        for r in &mut v.fix_records {
+            r.anchor_source = self.range(&r.anchor_source);
+        }
+        Ok(())
+    }
+}
+
 /// The sqlfluff `noqa` comment check: sqll does not read them yet, so a
 /// comment with "noqa" fails closed.
 fn check_noqa(tree: &SyntaxTree) -> Result<(), LintError> {
@@ -257,6 +316,10 @@ impl Linter<'_> {
             errors: out.parse_errors.len(),
         };
         let mut initial: Vec<Violation> = Vec::new();
+        let mut applied = Applied {
+            edits: Vec::new(),
+            lines: None,
+        };
         let mut previous: HashSet<String> = HashSet::from([source.to_string()]);
         let mut last_fixes: Option<Vec<SourceEdit>> = None;
         let loop_limit = if fix {
@@ -298,7 +361,10 @@ impl Linter<'_> {
                         let crawled = crawl(*rule, config, self.dialect, &current.tree)?;
                         let start = initial.len();
                         if first {
-                            initial.extend(crawled.violations);
+                            for mut v in crawled.violations {
+                                applied.to_input(source, &mut v)?;
+                                initial.push(v);
+                            }
                         }
                         if !fix || crawled.fixes.is_empty() {
                             break 'rule;
@@ -373,6 +439,11 @@ impl Linter<'_> {
                             break 'rule;
                         }
                         previous.insert(new_source.clone());
+                        if first {
+                            applied
+                                .edits
+                                .push(in_order(&edits).into_iter().cloned().collect());
+                        }
                         current = Current {
                             source: new_source,
                             tree,

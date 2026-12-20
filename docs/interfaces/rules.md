@@ -96,7 +96,10 @@ parses the fixed source again. It stops when a loop changes nothing. At the
 limit, the result is the input source and no violation is fixable. The
 violations are those of the first loop; then `ignore_templated_areas`
 removes those in templated sections, and the list is sorted with no
-duplicate.
+duplicate. The positions of a violation are those of the input source, as in
+sqlfluff: a position of a fixed source goes back through the source edits
+of the loop before the rule. A position in the text of an edit goes to the
+range that the edit replaced (issue #136).
 
 ## Fail closed
 

@@ -332,16 +332,44 @@ fn rank(edit: &SourceEdit, after: bool) -> u8 {
     }
 }
 
+/// The source edits in the order of [`apply_edits`].
+pub(crate) fn in_order(edits: &[(SourceEdit, bool)]) -> Vec<&SourceEdit> {
+    let mut order: Vec<&(SourceEdit, bool)> = edits.iter().collect();
+    order.sort_by_key(|(e, after)| (e.range.start, rank(e, *after)));
+    order.into_iter().map(|(e, _)| e).collect()
+}
+
+/// The byte of the source before the edits (in the order of
+/// [`apply_edits`]) that is at a byte of the source after them. A byte in
+/// the text of an edit goes to the start of the range of the edit, or to
+/// its end if `end` is true. Thus a range of the text of an edit goes to
+/// the range that the edit replaced, as the position of a segment that a
+/// sqlfluff fix makes.
+pub(crate) fn byte_before(edits: &[SourceEdit], byte: usize, end: bool) -> usize {
+    // The length of the source after the edits so far, less that before.
+    let mut delta = 0isize;
+    for e in edits {
+        let start = e.range.start.saturating_add_signed(delta);
+        let stop = start + e.text.len();
+        if byte < start || (end && byte == start) {
+            break;
+        }
+        if byte < stop || (end && byte == stop) {
+            return if end { e.range.end } else { e.range.start };
+        }
+        delta += e.text.len() as isize - e.range.len() as isize;
+    }
+    byte.saturating_add_signed(-delta)
+}
+
 /// Apply source edits to a source text. Each edit is a pair of the edit
 /// and true if it is an insertion after an anchor. Edits at one point keep
 /// their order. It fails (`None`) if two edits overlap: two changes of
 /// ranges that share a byte, or an insertion inside a changed range.
 pub fn apply_edits(source: &str, edits: &[(SourceEdit, bool)]) -> Option<String> {
-    let mut order: Vec<&(SourceEdit, bool)> = edits.iter().collect();
-    order.sort_by_key(|(e, after)| (e.range.start, rank(e, *after)));
     let mut out = String::with_capacity(source.len());
     let mut at = 0;
-    for (e, _) in order {
+    for e in in_order(edits) {
         if e.range.start < at || e.range.end > source.len() {
             return None;
         }
@@ -354,4 +382,71 @@ pub fn apply_edits(source: &str, edits: &[(SourceEdit, bool)]) -> Option<String>
     }
     out.push_str(&source[at..]);
     Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn e(range: Range<usize>, text: &str) -> SourceEdit {
+        SourceEdit {
+            range,
+            text: text.into(),
+        }
+    }
+
+    /// The bytes of the source before the edits at each byte of the source
+    /// after them, with `end` false and true.
+    fn before(edits: &[(SourceEdit, bool)], len: usize) -> Vec<(usize, usize)> {
+        let order: Vec<SourceEdit> = in_order(edits).into_iter().cloned().collect();
+        (0..=len)
+            .map(|b| (byte_before(&order, b, false), byte_before(&order, b, true)))
+            .collect()
+    }
+
+    #[test]
+    fn a_byte_of_a_fixed_source_goes_back_through_the_edits() {
+        // "abcdef" -> "aba1b1b2XZef" (the order of apply_edits).
+        let edits = [
+            (e(2..4, "X"), false),
+            (e(2..2, "b1"), false),
+            (e(2..2, "a1"), true),
+            (e(2..2, "b2"), false),
+            (e(4..4, "Z"), true),
+        ];
+        assert_eq!(
+            apply_edits("abcdef", &edits).as_deref(),
+            Some("aba1b1b2XZef")
+        );
+        assert_eq!(
+            before(&edits, 12),
+            [
+                (0, 0),
+                (1, 1),
+                // An insertion maps to its point.
+                (2, 2),
+                (2, 2),
+                (2, 2),
+                (2, 2),
+                (2, 2),
+                (2, 2),
+                // A text that replaces 2..4 maps to 2..4.
+                (2, 2),
+                (4, 4),
+                (4, 4),
+                // Text after the edits: the length changed by 6.
+                (5, 5),
+                (6, 6),
+            ]
+        );
+        // A delete: the start of the text after it maps to the end of the
+        // deleted range, and the end of the text before it to its start.
+        let edits = [(e(1..3, ""), false)];
+        assert_eq!(apply_edits("abcdef", &edits).as_deref(), Some("adef"));
+        assert_eq!(before(&edits, 4), [(0, 0), (3, 1), (4, 4), (5, 5), (6, 6)]);
+        // A text that is not ASCII: the bytes stay at characters.
+        let edits = [(e(0..0, "AS "), false)];
+        let order: Vec<SourceEdit> = in_order(&edits).into_iter().cloned().collect();
+        assert_eq!(byte_before(&order, 3 + "￡".len(), false), "￡".len());
+    }
 }
