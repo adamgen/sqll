@@ -67,7 +67,7 @@ track; the port record `crates/ported.json` stays Core.
 | C16b | Review and merge the Names rule (write the goal with each stone, goal, track, and task name in AGENTS.md); each row of the Names table gives each exit and each part of the goal | Merged (PR #81) |
 | C17 | S3b exit: proof, exit record, and STATUS "S3b awaiting approval": [docs/decisions/s3b-exit.md](../docs/decisions/s3b-exit.md) | Merged (PR #79) |
 | velocity | Velocity log: `scripts/velocity` and `results/velocity/` (PROCESS.md, "Velocity") | PR #132: the log has 122 merged pull requests (to #131) and 10 agents |
-| issue #136 | `sqll fix` gives the positions of the input source after a fix that changes the length of the text (no panic) | In review |
+| issue #136 | `sqll fix` gives the positions of the input source after a fix that changes the length of the text (no panic) | In review (PR #141) |
 
 Rules for each task:
 
