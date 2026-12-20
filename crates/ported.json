@@ -324,7 +324,7 @@
    "path": "crates/sqll_rules/src/lib.rs",
    "source": "sqlfluffrs/sqlfluffrs_rules/src/lib.rs",
    "source_sha256": "afc17fbf36bc7eb4ce7c3dec39628105a1f1e05d962ca72d772d60db1d1f4d79",
-   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules."
+   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules. S5 T10a1: the modules al01 and al02 (ports of the Python rules of sqlfluff 4.4.0; the base has no Rust code of them), and the rules AL01 and AL02 in the function rules."
   },
   {
    "path": "crates/sqll_types/Cargo.toml",
@@ -944,6 +944,18 @@
   {
    "path": "crates/sqll_rules/src/identifiers.rs",
    "reason": "The identifier policy helper of the rules (S5 T9): a port of sqlfluff 4.4.0 src/sqlfluff/utils/identifers.py (MIT; THIRD_PARTY.md, \"Ported code\")."
+  },
+  {
+   "path": "crates/sqll_rules/src/al01.rs",
+   "reason": "The rule AL01 (S5 T10a1): a port of sqlfluff 4.4.0 src/sqlfluff/rules/aliasing/AL01.py (MIT; THIRD_PARTY.md, \"Ported code\") over the rule interface of sqll_lint. Its function eval is the _eval of AL01 and AL02. The base has no Rust code of this rule."
+  },
+  {
+   "path": "crates/sqll_rules/src/al02.rs",
+   "reason": "The rule AL02 (S5 T10a1): a port of sqlfluff 4.4.0 src/sqlfluff/rules/aliasing/AL02.py (MIT; THIRD_PARTY.md, \"Ported code\") over the rule interface of sqll_lint and the eval of al01.rs. The base has no Rust code of this rule."
+  },
+  {
+   "path": "crates/sqll_rules/tests/aliasing.rs",
+   "reason": "Tests of AL01 and AL02 through the rule interface and the fix loop of sqll_lint (S5 T10a1): the oracle dialect, the second alias form of T-SQL, and the parent types. The expected texts are the output of sqlfluff 4.4.0 fix. New sqll code."
   }
  ]
 }

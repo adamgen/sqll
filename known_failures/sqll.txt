@@ -19,7 +19,7 @@ autofix/ansi/016_index_error_with_jinja_if2  # unsupported: templater jinja: tes
 autofix/ansi/018_LT02_indent_templated_code  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/019_trailing_comma_to_leading  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/020_L008_trailing_comma  # unsupported: rule LT01
-autofix/ansi/021_fix_respects_noqa  # unsupported: rule AL02, ST06
+autofix/ansi/021_fix_respects_noqa  # unsupported: rule ST06
 autofix/ansi/022_LT04_corrupts_parse_tree_and_causes_ST06_to_corrupt_sql  # unsupported: rule LT04, ST06
 autofix/ansi/023_LT05_confuses_LT10  # unsupported: rule LT02, LT05, LT10
 autofix/ansi/024_remove_templated_errors  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
@@ -33,9 +33,9 @@ autofix/ansi/028_leading_comma_with_jinja  # unsupported: templater jinja: testi
 autofix/ansi/029_indentation_join_reorder_LT02_ST09  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/ansi/030_jinja_branching_cp01  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/031_merge_insert_values_indent  # unsupported: rule LT02
-autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
+autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR...
+autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR...
+autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR...
 autofix/ansi/ST05_subqueries_in_joins  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/macro_file_jinja_include_undefined_variable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/bigquery/001_templating  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
@@ -59,37 +59,11 @@ autofix/sqlite/003_sqlite_specific_indentation  # unsupported: rule LT02
 autofix/sqlite/004_pragma_indentation  # unsupported: rule LT02
 autofix/sqlite/005_virtual_table_indentation  # unsupported: rule LT02
 autofix/tsql/001_alias_aligning  # unsupported: setting layout:type:alias_operator: sqll can only do the default rule and layout settings (S5)
-rules/AL01/test_alias_expression_4089  # unsupported: rule AL01
-rules/AL01/test_alias_expression_4492  # unsupported: rule AL01
-rules/AL01/test_fail_bracketed_column_list_alias_5994  # unsupported: rule AL01
-rules/AL01/test_fail_default_explicit  # unsupported: rule AL01
-rules/AL01/test_fail_default_explicit_alias_merge  # unsupported: rule AL01
-rules/AL01/test_fail_explicit  # unsupported: rule AL01
-rules/AL01/test_fail_explicit_alias_merge  # unsupported: rule AL01
-rules/AL01/test_fail_implicit  # unsupported: rule AL01
-rules/AL01/test_fail_implicit_alias  # unsupported: rule AL01
-rules/AL01/test_fail_implicit_alias_explicit  # unsupported: rule AL01
-rules/AL01/test_fail_implicit_alias_implicit  # unsupported: rule AL01
-rules/AL01/test_fail_implicit_alias_implicit_multiple  # unsupported: rule AL01
-rules/AL01/test_fail_implicit_alias_implicit_newline  # unsupported: rule AL01
-rules/AL01/test_fail_implicit_alias_space  # unsupported: rule AL01
-rules/AL01/test_fail_named_bracketed_column_list_alias  # unsupported: rule AL01
-rules/AL01/test_pass_alias_expression_oracle_tables  # unsupported: rule AL01
-rules/AL01/test_pass_bracketed_column_list_alias_5994  # unsupported: rule AL01
-rules/AL01/test_pass_implicit_alias_merge  # unsupported: rule AL01
-rules/AL02/issue_561  # unsupported: rule AL02
-rules/AL02/test_fail_alias_ending_equals  # unsupported: rule AL02
-rules/AL02/test_fail_alias_ending_raw_equals  # unsupported: rule AL02
-rules/AL02/test_fail_alias_expression_oracle_columns  # unsupported: rule AL02
-rules/AL02/test_fail_explicit_column_default  # unsupported: rule AL02
-rules/AL02/test_fail_explicit_column_explicit  # unsupported: rule AL02
-rules/AL02/test_fail_explicit_column_implicit  # unsupported: rule AL02
-rules/AL02/test_pass_bigquery_replace_clause_implicit  # unsupported: rule AL02
-rules/AL02/test_pass_tsql_alternative_alias  # unsupported: rule AL02
-rules/AL02/test_pass_tsql_alternative_alias_no_spaces  # unsupported: rule AL02
-rules/AL02_LT01/test_alias_expression_align_4515_1  # unsupported: rule AL02, LT01
-rules/AL02_LT01/test_alias_expression_align_4515_2  # unsupported: rule AL02, LT01
-rules/AL02_LT01/test_alias_expression_align_4515_3  # unsupported: rule AL02, LT01
+rules/AL01/test_pass_alias_expression_oracle_tables  # unsupported: templater jinja: pass.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
+rules/AL02/test_fail_alias_expression_oracle_columns  # unsupported: templater jinja: fail.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
+rules/AL02_LT01/test_alias_expression_align_4515_1  # unsupported: rule LT01
+rules/AL02_LT01/test_alias_expression_align_4515_2  # unsupported: rule LT01
+rules/AL02_LT01/test_alias_expression_align_4515_3  # unsupported: rule LT01
 rules/AL03/test_fail_column_exp_without_alias  # unsupported: rule AL03
 rules/AL03/test_fail_column_exp_without_alias_allow_scalar_false  # unsupported: rule AL03
 rules/AL03/test_fail_column_exp_without_alias_and_cast_fn  # unsupported: rule AL03

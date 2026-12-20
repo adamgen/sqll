@@ -62,7 +62,7 @@ def test_each_fail_closed_site_of_the_code_is_in_the_list():
     assert not gone, f"the list has sites that the code does not have: {gone}"
     # The count of each site: a new point in a function of the list changes it.
     assert found == RECORD["sites"]
-    assert sum(found.values()) == 50
+    assert sum(found.values()) == 51
 
 
 def test_the_scan_finds_a_new_site(tmp_path):
@@ -144,7 +144,12 @@ def test_each_point_has_a_case_for_the_2_modes_or_a_reason():
             assert p["sites"], p["id"]
             assert p["message"], p["id"]
     without = sorted(p["id"] for p in RECORD["points"] if not p["cases"])
-    assert without == ["file-4-gib", "rule-fix-of-node", "runaway-limit"]
+    assert without == [
+        "file-4-gib",
+        "rule-alias-no-code",
+        "rule-fix-of-node",
+        "runaway-limit",
+    ]
 
 
 def test_each_recorded_case_obeys_the_class_of_its_point():
@@ -194,8 +199,11 @@ def test_the_rule_codes_after_base_leave_a_list_of_the_base_output():
         "yet (S5)\n",
     }
     # Only a list of the strict error changes.
-    line = "sqll: not checked: CP02 (a reason).\n"
-    other = {**base, "stderr": line, "stdout": "CP02"}
+    other = {
+        **base,
+        "stderr": "sqll: not checked: CP02 (a reason).\n",
+        "stdout": "CP02",
+    }
     assert fc.less_rules(other, ["CP02"]) == other
 
 
@@ -264,9 +272,9 @@ def test_the_lines_and_the_keys_are_those_of_item_3():
         strict, default = case_of(name)
         assert strict["exit_code"] == 2, name
         assert strict["stdout"] in ("", "==== finding fixable violations ====\n"), name
-        assert strict["stderr"].startswith("Error: unsupported: rules AL01, AL02, "), (
-            name
-        )
+        assert strict["stderr"].startswith(
+            "Error: unsupported: rules " + ", ".join(missing[:2]) + ", "
+        ), name
         assert default["exit_code"] == code, name
         # One line for each run.
         assert default["stderr"] == line, name
@@ -329,18 +337,22 @@ def test_the_config_of_each_file_gives_its_own_rules_not_checked():
     _, default = case_of("lint json, 2 configs select other rules")
     records = {r["filepath"]: r for r in json.loads(default["stdout"])}
     assert records["a.sql"]["rules_not_checked"] == ["LT01"]
-    assert records["d/b.sql"]["rules_not_checked"] == ["AL01", "LT02"]
+    # The config of d selects CP01, AL01, and LT02.
+    other = [c for c in ("AL01", "LT02") if c not in SQLL_RULES]
+    assert records["d/b.sql"]["rules_not_checked"] == other
     # No key if each selected rule is checked.
     assert "rules_not_checked" not in records["e/c.sql"]
     assert default["stderr"].splitlines() == [
         "sqll: not checked: 1 of 2 selected rules (sqll does not have them yet): LT01. "
         "Use --strict to stop instead.",
-        "sqll: not checked: 2 of 3 selected rules (sqll does not have them yet): AL01, "
-        "LT02. Use --strict to stop instead.",
+        f"sqll: not checked: {len(other)} of 3 selected rules (sqll does not have them "
+        f"yet): {', '.join(other)}. Use --strict to stop instead.",
     ]
     _, default = case_of("lint github-annotation-native, 2 configs select other rules")
     assert default["stdout"].endswith(
-        "::endgroup::\n::notice title=sqll rules not checked::AL01, LT01, LT02\n"
+        "::endgroup::\n::notice title=sqll rules not checked::"
+        + ", ".join(sorted(["LT01", *other]))
+        + "\n"
     )
     assert default["stdout"].count("::notice") == 1
 
@@ -395,7 +407,8 @@ def test_a_rule_code_that_sqlfluff_refuses_keeps_the_sqlfluff_behavior():
         assert "Tried to allowlist unknown rule references: ['XX99']" in text, name
         assert "not checked" not in text and "rules_not_checked" not in text, name
     strict, default = case_of("lint, a bad value for a rule that sqll does not have")
-    assert strict["stderr"].startswith("Error: unsupported: rules AL01, ")
+    first = next(c for c in rules_of_sqlfluff() if c not in SQLL_RULES)
+    assert strict["stderr"].startswith(f"Error: unsupported: rules {first}, ")
     assert default["exit_code"] == 2
     assert default["stderr"] == (
         "\nUser Error: Invalid option 'maybe' for ignore_comment_lines configuration. "

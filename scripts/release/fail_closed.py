@@ -867,6 +867,22 @@ POINTS = [
         note="Default mode: the error of sqlfluff (`User Error: Invalid option ...`, exit "
         "code 2). The rule is not put in `rules_not_checked`.",
     ),
+    point(
+        "rule-alias-no-code",
+        "An alias expression with no code child in AL01 or AL02 (sqlfluff stops the rule "
+        "with an exception)",
+        ERROR,
+        [
+            "crates/sqll_rules/src/al01.rs:eval",
+            f"{CLI}/lint/file.rs:lint_error",
+        ],
+        [],
+        message="an alias expression with no code child",
+        no_case="No SQL text of a dialect that reaches it is known: each alias expression "
+        "of the parser has a code child. The point does not read the mode (the test of the "
+        "mode sites).",
+        note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+    ),
 ]
 
 # The sites that are not a point: the error type and its text.

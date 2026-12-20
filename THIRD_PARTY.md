@@ -281,6 +281,8 @@ Ported code (MIT, attribution in each file header):
 | `crates/sqll_cli/src/lint/files.rs` | `src/sqlfluff/core/linter/discovery.py` (`paths_from_path`, `_iter_files_in_path`) (S3b C13) |
 | `crates/sqll_cli/src/lint/record.rs` | `src/sqlfluff/core/errors.py` (`to_dict`), `src/sqlfluff/core/rules/fix.py` (`LintFix.to_dict`), `src/sqlfluff/core/linter/linted_dir.py` (`LintedDir.add`), `src/sqlfluff/cli/commands.py` (`lint`: the github formats), `src/sqlfluff/cli/formatters.py` (`format_filename`, `format_violation`, `_format_file_violations`) (S3b C13) |
 | `crates/sqll_lint/src/sqlfluff.rs` | The rule manifest (code, name, description, groups, aliases, phase, config keywords) of `src/sqlfluff/rules/` and the validation lists of the rule config info, as data (S3b C12, `scripts/s3b/rules_oracle.py`) |
+| `crates/sqll_rules/src/al01.rs` | `src/sqlfluff/rules/aliasing/AL01.py` (`Rule_AL01`) (S5 T10a1) |
+| `crates/sqll_rules/src/al02.rs` | `src/sqlfluff/rules/aliasing/AL02.py` (`Rule_AL02`) (S5 T10a1) |
 | `crates/sqll_rules/src/cp02.rs` | `src/sqlfluff/rules/capitalisation/CP02.py` (`Rule_CP02`) (S5 T9) |
 | `crates/sqll_rules/src/cp05.rs` | `src/sqlfluff/rules/capitalisation/CP05.py` (`Rule_CP05`) (S5 T9) |
 | `crates/sqll_rules/src/identifiers.rs` | `src/sqlfluff/utils/identifers.py` (`identifiers_policy_applicable`) (S5 T9) |
@@ -307,8 +309,9 @@ The sqll engine crates are a port of the sqlfluffrs crates of sqlfluff.
 
 `crates/sqll_rules` has the rules CP01, CP03, and CP04 as a library (S3
 T18; since S3b C12 over the rule interface of `crates/sqll_lint`; since S3b
-C13 the sqll binary uses it). Since S5 T9 it also has CP02 and CP05: ports
-of the Python rules of sqlfluff ("Ported code" above), not of sqlfluffrs. `crates/sqll_base_tests` has the
+C13 the sqll binary uses it). Since S5 T9 it also has CP02 and CP05, and
+since S5 T10a1 AL01 and AL02: ports of the Python rules of sqlfluff
+("Ported code" above), not of sqlfluffrs. `crates/sqll_base_tests` has the
 native tests of the root crate `sqlfluffrs` (its library keeps that name).
 They read the sqlfluff fixtures in place in the submodule. Their
 dev-dependency `blake2` 0.10.6 (crates.io, MIT OR Apache-2.0) and its new

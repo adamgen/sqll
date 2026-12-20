@@ -175,6 +175,17 @@ from invented inputs ([docs/interfaces/rules.md](../docs/interfaces/rules.md),
 - sqll refuses a fix that changes a block tag or a comment slice of a
   templated file; sqlfluff can apply it. The pinned cases with Jinja are not
   run before S11.
+- AL01 and AL02 (S5 T10a1): a local run compared `sqll lint` and `sqll fix`
+  with the pinned sqlfluff for `--rules AL01,AL02` on each of the 2306
+  dialect fixtures, with `aliasing` explicit and implicit. The violations
+  are equal in each of the 2303 files that sqll can lint. 2 fixes are not
+  equal, and each is a difference of the fix loop, not of the rules: a fix
+  that makes the text not parsable (`redshift/select_exclude.sql`,
+  implicit: sqll does not apply it), and the positions of the violations in
+  a fix with more than one rule (`tsql/select.sql`, explicit: `sqll fix`
+  stops with a panic; [s5-rules.md](../docs/decisions/s5-rules.md), section
+  7, need 8; issue #136). Each rule case runs one rule, thus no rule case
+  shows them.
 
 ### sqll in the rule and autofix suites (S3b C14)
 
@@ -184,7 +195,7 @@ autofix suites above (for example the fix mode lists and
 `is_fix_compatible`) also apply to sqll. For the pinned cases a check fails
 closed: the CI rule, autofix, and templater oracles (`--passes-of sqll`)
 fail if sqll passes a case that the sqlfluff test does not pass. No check
-runs sqll on an invented case. In 4.4.0, each of the 104 rule cases that
+runs sqll on an invented case. In 4.4.0, each of the 130 rule cases that
 sqll passes also passes in the sqlfluff test.
 
 The jinja templater: the adapter runs sqll only for a text of
