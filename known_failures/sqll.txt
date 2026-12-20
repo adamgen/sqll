@@ -33,9 +33,9 @@ autofix/ansi/028_leading_comma_with_jinja  # unsupported: templater jinja: testi
 autofix/ansi/029_indentation_join_reorder_LT02_ST09  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/ansi/030_jinja_branching_cp01  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/031_merge_insert_values_indent  # unsupported: rule LT02
-autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
+autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
+autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
+autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
 autofix/ansi/ST05_subqueries_in_joins  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/macro_file_jinja_include_undefined_variable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/bigquery/001_templating  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
@@ -413,44 +413,6 @@ rules/AM04/test_pass_wholly_templated_query  # unsupported: rule AM04
 rules/AM04/test_query_on_snowflake_stage  # unsupported: rule AM04
 rules/AM04/test_snowflake_delete_cte  # unsupported: rule AM04
 rules/AM04/test_tsql_select_system_as_identifier  # unsupported: rule AM04
-rules/AM05/test_fail_full_join_both  # unsupported: rule AM05
-rules/AM05/test_fail_full_join_lowercase_both  # unsupported: rule AM05
-rules/AM05/test_fail_full_join_lowercase_outer  # unsupported: rule AM05
-rules/AM05/test_fail_full_join_outer  # unsupported: rule AM05
-rules/AM05/test_fail_left_join_both  # unsupported: rule AM05
-rules/AM05/test_fail_left_join_outer  # unsupported: rule AM05
-rules/AM05/test_fail_lone_join_both  # unsupported: rule AM05
-rules/AM05/test_fail_lone_join_default  # unsupported: rule AM05
-rules/AM05/test_fail_lone_join_inner  # unsupported: rule AM05
-rules/AM05/test_fail_lone_join_lowercase_both  # unsupported: rule AM05
-rules/AM05/test_fail_lone_join_lowercase_default  # unsupported: rule AM05
-rules/AM05/test_fail_lone_join_lowercase_inner  # unsupported: rule AM05
-rules/AM05/test_fail_right_join_both  # unsupported: rule AM05
-rules/AM05/test_fail_right_join_outer  # unsupported: rule AM05
-rules/AM05/test_pass_cross_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_full_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_full_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_full_outer_join_both  # unsupported: rule AM05
-rules/AM05/test_pass_full_outer_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_full_outer_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_full_outer_join_outer  # unsupported: rule AM05
-rules/AM05/test_pass_inner_join_both  # unsupported: rule AM05
-rules/AM05/test_pass_inner_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_inner_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_inner_join_outer  # unsupported: rule AM05
-rules/AM05/test_pass_left_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_left_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_left_outer_join_both  # unsupported: rule AM05
-rules/AM05/test_pass_left_outer_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_left_outer_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_left_outer_join_outer  # unsupported: rule AM05
-rules/AM05/test_pass_lone_join_outer  # unsupported: rule AM05
-rules/AM05/test_pass_right_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_right_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_right_outer_join_both  # unsupported: rule AM05
-rules/AM05/test_pass_right_outer_join_default  # unsupported: rule AM05
-rules/AM05/test_pass_right_outer_join_inner  # unsupported: rule AM05
-rules/AM05/test_pass_right_outer_join_outer  # unsupported: rule AM05
 rules/AM06/test_fail_across_line_mix_group_by_and_order_by_custom_explicit  # unsupported: rule AM06
 rules/AM06/test_fail_across_line_mix_group_by_and_order_by_custom_implicit  # unsupported: rule AM06
 rules/AM06/test_fail_across_line_mix_group_by_and_order_by_default  # unsupported: rule AM06

@@ -324,7 +324,7 @@
    "path": "crates/sqll_rules/src/lib.rs",
    "source": "sqlfluffrs/sqlfluffrs_rules/src/lib.rs",
    "source_sha256": "afc17fbf36bc7eb4ce7c3dec39628105a1f1e05d962ca72d772d60db1d1f4d79",
-   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules."
+   "changed": "S3 T18: removed the module \"python\" (feature \"python\", the Python bindings). S3b C12: the module documentation describes the rule interface of sqll_lint, and the function rules gives the rules for the registry. S5 T9: the modules cp02, cp05, and identifiers (ports of the Python code of sqlfluff 4.4.0; the base has no Rust code of them), and the rules CP02 and CP05 in the function rules. S5 T11b1: the module am05 (a port of the Python rule of sqlfluff 4.4.0; the base has no Rust code of it), and the rule AM05 in the function rules."
   },
   {
    "path": "crates/sqll_types/Cargo.toml",
@@ -944,6 +944,14 @@
   {
    "path": "crates/sqll_rules/src/identifiers.rs",
    "reason": "The identifier policy helper of the rules (S5 T9): a port of sqlfluff 4.4.0 src/sqlfluff/utils/identifers.py (MIT; THIRD_PARTY.md, \"Ported code\")."
+  },
+  {
+   "path": "crates/sqll_rules/src/am05.rs",
+   "reason": "The rule AM05 (S5 T11b1): a port of sqlfluff 4.4.0 src/sqlfluff/rules/ambiguous/AM05.py (MIT; THIRD_PARTY.md, \"Ported code\") over the rule interface of sqll_lint. A keyword of the join clause is a child of the class KeywordSegment (the sqlfluff segment.type, not an instance type). The base has no Rust code of this rule."
+  },
+  {
+   "path": "crates/sqll_rules/tests/am05.rs",
+   "reason": "Tests of AM05 through the rule interface and the fix loop of sqll_lint (S5 T11b1): the join types, the case of the new keyword, and join clauses that are made by hand (the class type of a keyword, and a clause with no keyword). The expected results are the output of sqlfluff 4.4.0. New sqll code."
   }
  ]
 }

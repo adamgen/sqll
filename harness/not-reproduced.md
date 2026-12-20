@@ -172,6 +172,14 @@ from invented inputs ([docs/interfaces/rules.md](../docs/interfaces/rules.md),
   cases that sqll runs agrees with sqlfluff, and the sqlfluff test passes
   each of the 44 CP02 cases that sqll passes, so none of them has such a
   node with a fix.
+- AM05 fails closed for a join clause that does not have the keywords
+  that the rule reads (sqlfluff raises an exception and gives an
+  "Unexpected exception" violation). No SQL text that makes such a join
+  clause is known: for each of the 3 values of `fully_qualify_join_types`,
+  the violations and the fixed text of sqll and of the pinned sqlfluff are
+  equal in each of the 2303 dialect fixture files that sqll can lint with
+  only AM05 (local run, S5 T11b1; 3 files have a config line or a `noqa`
+  comment, and sqll fails closed on them).
 - sqll refuses a fix that changes a block tag or a comment slice of a
   templated file; sqlfluff can apply it. The pinned cases with Jinja are not
   run before S11.
@@ -184,7 +192,7 @@ autofix suites above (for example the fix mode lists and
 `is_fix_compatible`) also apply to sqll. For the pinned cases a check fails
 closed: the CI rule, autofix, and templater oracles (`--passes-of sqll`)
 fail if sqll passes a case that the sqlfluff test does not pass. No check
-runs sqll on an invented case. In 4.4.0, each of the 104 rule cases that
+runs sqll on an invented case. In 4.4.0, each of the 142 rule cases that
 sqll passes also passes in the sqlfluff test.
 
 The jinja templater: the adapter runs sqll only for a text of
