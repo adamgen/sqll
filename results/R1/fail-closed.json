@@ -14,7 +14,9 @@
  "strict": "The strict result of each case and of each C13 scenario is the output of the BASE binary with --strict; SQLL_STRICT=1 and (on BASE) no option gave the same bytes. The HEAD binary gave the same bytes in the strict mode. One difference: HEAD has the rules of rules_after_base, and BASE does not have them. Their codes are not in the lists of the rules that sqll does not have.",
  "rules_after_base": [
   "AL01",
-  "AL02"
+  "AL02",
+  "CP02",
+  "CP05"
  ],
  "classes": {
   "error": "The 2 modes: `Error: unsupported: ...` on stderr and exit code 2.",
@@ -59,7 +61,7 @@
   "crates/sqll/src/main.rs:utf8_args": 1,
   "crates/sqll_rules/src/al01.rs:eval": 1,
   "crates/sqll_rules/src/capitalisation.rs:settings": 1,
-  "crates/sqll_rules/src/capitalisation.rs:eval": 1
+  "crates/sqll_rules/src/capitalisation.rs:handle_segment": 1
  },
  "plumbing": {
   "crates/sqll_lint/src/lib.rs:LintError": "The variant `Unsupported` of the error type.",
@@ -101,13 +103,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
       "stdout": "== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -127,13 +129,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "==== finding fixable violations ====\n",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 0,
       "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n1 fixable linting violations found\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {
        "a.sql": "SELECT a FROM b\n"
       }
@@ -154,13 +156,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 0,
-      "stdout": "==== sqlfluff - rules ====\nAL01: [aliasing.table] Implicit/explicit aliasing of table.                     \n      groups: all, aliasing aliases: L011                                       \nAL02: [aliasing.column] Implicit/explicit aliasing of columns.                  \n      groups: all, core, aliasing aliases: L012                                 \nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stdout": "==== sqlfluff - rules ====\nAL01: [aliasing.table] Implicit/explicit aliasing of table.                     \n      groups: all, aliasing aliases: L011                                       \nAL02: [aliasing.column] Implicit/explicit aliasing of columns.                  \n      groups: all, core, aliasing aliases: L012                                 \nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP02: [capitalisation.identifiers] Inconsistent capitalisation of unquoted      \n      identifiers.                                                              \n      groups: all, core, capitalisation aliases: L014                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \nCP05: [capitalisation.types] Inconsistent capitalisation of datatypes.          \n      groups: all, core, capitalisation aliases: L063                           \n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -180,13 +182,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
       "stdout": "== [stdin] FAIL\nL:   1 | P:  10 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -206,13 +208,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 0,
       "stdout": "SELECT a FROM b\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -234,13 +236,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
-      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"AL01\": 0.0, \"AL02\": 0.0, \"CP01\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0}, \"rules_not_checked\": [\"AL03\", \"AL04\", \"AL05\", \"AL06\", \"AL07\", \"AL08\", \"AL09\", \"AL10\", \"AM01\", \"AM02\", \"AM03\", \"AM04\", \"AM05\", \"AM06\", \"AM07\", \"AM08\", \"AM09\", \"CP02\", \"CP05\", \"CV01\", \"CV02\", \"CV03\", \"CV04\", \"CV05\", \"CV06\", \"CV07\", \"CV08\", \"CV09\", \"CV10\", \"CV11\", \"CV12\", \"CV13\", \"JJ01\", \"LT01\", \"LT02\", \"LT03\", \"LT04\", \"LT05\", \"LT06\", \"LT07\", \"LT08\", \"LT09\", \"LT10\", \"LT11\", \"LT12\", \"LT13\", \"LT14\", \"LT15\", \"OR01\", \"PG01\", \"PG02\", \"RF01\", \"RF02\", \"RF03\", \"RF04\", \"RF05\", \"RF06\", \"RF07\", \"ST01\", \"ST02\", \"ST03\", \"ST04\", \"ST05\", \"ST06\", \"ST07\", \"ST08\", \"ST09\", \"ST10\", \"ST11\", \"ST12\", \"TQ01\", \"TQ02\", \"TQ03\", \"TQ04\"]}]\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"AL01\": 0.0, \"AL02\": 0.0, \"CP01\": 0.0, \"CP02\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0, \"CP05\": 0.0}, \"rules_not_checked\": [\"AL03\", \"AL04\", \"AL05\", \"AL06\", \"AL07\", \"AL08\", \"AL09\", \"AL10\", \"AM01\", \"AM02\", \"AM03\", \"AM04\", \"AM05\", \"AM06\", \"AM07\", \"AM08\", \"AM09\", \"CV01\", \"CV02\", \"CV03\", \"CV04\", \"CV05\", \"CV06\", \"CV07\", \"CV08\", \"CV09\", \"CV10\", \"CV11\", \"CV12\", \"CV13\", \"JJ01\", \"LT01\", \"LT02\", \"LT03\", \"LT04\", \"LT05\", \"LT06\", \"LT07\", \"LT08\", \"LT09\", \"LT10\", \"LT11\", \"LT12\", \"LT13\", \"LT14\", \"LT15\", \"OR01\", \"PG01\", \"PG02\", \"RF01\", \"RF02\", \"RF03\", \"RF04\", \"RF05\", \"RF06\", \"RF07\", \"ST01\", \"ST02\", \"ST03\", \"ST04\", \"ST05\", \"ST06\", \"ST07\", \"ST08\", \"ST09\", \"ST10\", \"ST11\", \"ST12\", \"TQ01\", \"TQ02\", \"TQ03\", \"TQ04\"]}]\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -262,13 +264,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
-      "stdout": "- filepath: a.sql\n  violations:\n  - start_line_no: 1\n    start_line_pos: 10\n    code: CP01\n    description: Keywords must be consistently upper case.\n    name: capitalisation.keywords\n    warning: false\n    fixes:\n    - type: replace\n      edit: FROM\n      start_line_no: 1\n      start_line_pos: 10\n      start_file_pos: 9\n      end_line_no: 1\n      end_line_pos: 14\n      end_file_pos: 13\n    start_file_pos: 9\n    end_line_no: 1\n    end_line_pos: 14\n    end_file_pos: 13\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    AL01: 0.0\n    AL02: 0.0\n    CP01: 0.0\n    CP03: 0.0\n    CP04: 0.0\n  rules_not_checked:\n  - AL03\n  - AL04\n  - AL05\n  - AL06\n  - AL07\n  - AL08\n  - AL09\n  - AL10\n  - AM01\n  - AM02\n  - AM03\n  - AM04\n  - AM05\n  - AM06\n  - AM07\n  - AM08\n  - AM09\n  - CP02\n  - CP05\n  - CV01\n  - CV02\n  - CV03\n  - CV04\n  - CV05\n  - CV06\n  - CV07\n  - CV08\n  - CV09\n  - CV10\n  - CV11\n  - CV12\n  - CV13\n  - JJ01\n  - LT01\n  - LT02\n  - LT03\n  - LT04\n  - LT05\n  - LT06\n  - LT07\n  - LT08\n  - LT09\n  - LT10\n  - LT11\n  - LT12\n  - LT13\n  - LT14\n  - LT15\n  - OR01\n  - PG01\n  - PG02\n  - RF01\n  - RF02\n  - RF03\n  - RF04\n  - RF05\n  - RF06\n  - RF07\n  - ST01\n  - ST02\n  - ST03\n  - ST04\n  - ST05\n  - ST06\n  - ST07\n  - ST08\n  - ST09\n  - ST10\n  - ST11\n  - ST12\n  - TQ01\n  - TQ02\n  - TQ03\n  - TQ04\n\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stdout": "- filepath: a.sql\n  violations:\n  - start_line_no: 1\n    start_line_pos: 10\n    code: CP01\n    description: Keywords must be consistently upper case.\n    name: capitalisation.keywords\n    warning: false\n    fixes:\n    - type: replace\n      edit: FROM\n      start_line_no: 1\n      start_line_pos: 10\n      start_file_pos: 9\n      end_line_no: 1\n      end_line_pos: 14\n      end_file_pos: 13\n    start_file_pos: 9\n    end_line_no: 1\n    end_line_pos: 14\n    end_file_pos: 13\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    AL01: 0.0\n    AL02: 0.0\n    CP01: 0.0\n    CP02: 0.0\n    CP03: 0.0\n    CP04: 0.0\n    CP05: 0.0\n  rules_not_checked:\n  - AL03\n  - AL04\n  - AL05\n  - AL06\n  - AL07\n  - AL08\n  - AL09\n  - AL10\n  - AM01\n  - AM02\n  - AM03\n  - AM04\n  - AM05\n  - AM06\n  - AM07\n  - AM08\n  - AM09\n  - CV01\n  - CV02\n  - CV03\n  - CV04\n  - CV05\n  - CV06\n  - CV07\n  - CV08\n  - CV09\n  - CV10\n  - CV11\n  - CV12\n  - CV13\n  - JJ01\n  - LT01\n  - LT02\n  - LT03\n  - LT04\n  - LT05\n  - LT06\n  - LT07\n  - LT08\n  - LT09\n  - LT10\n  - LT11\n  - LT12\n  - LT13\n  - LT14\n  - LT15\n  - OR01\n  - PG01\n  - PG02\n  - RF01\n  - RF02\n  - RF03\n  - RF04\n  - RF05\n  - RF06\n  - RF07\n  - ST01\n  - ST02\n  - ST03\n  - ST04\n  - ST05\n  - ST06\n  - ST07\n  - ST08\n  - ST09\n  - ST10\n  - ST11\n  - ST12\n  - TQ01\n  - TQ02\n  - TQ03\n  - TQ04\n\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -290,13 +292,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
       "stdout": "[{\"file\": \"a.sql\", \"start_line\": 1, \"start_column\": 10, \"end_line\": 1, \"end_column\": 14, \"title\": \"SQLFluff\", \"message\": \"CP01: Keywords must be consistently upper case.\", \"annotation_level\": \"warning\"}]\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -318,13 +320,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
-      "stdout": "::group::a.sql\n::warning title=SQLFluff,file=a.sql,line=1,col=10,endLine=1,endColumn=14::CP01: Keywords must be consistently upper case. [capitalisation.keywords]\n::endgroup::\n::notice title=sqll rules not checked::AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stdout": "::group::a.sql\n::warning title=SQLFluff,file=a.sql,line=1,col=10,endLine=1,endColumn=14::CP01: Keywords must be consistently upper case. [capitalisation.keywords]\n::endgroup::\n::notice title=sqll rules not checked::AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -346,13 +348,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
       "stdout": "",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -480,13 +482,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 0,
-      "stdout": "- filepath: a.sql\n  violations: []\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    AL01: 0.0\n    AL02: 0.0\n    CP03: 0.0\n    CP04: 0.0\n  rules_not_checked:\n  - AL03\n  - AL04\n  - AL05\n  - AL06\n  - AL07\n  - AL08\n  - AL09\n  - AL10\n  - AM01\n  - AM02\n  - AM03\n  - AM04\n  - AM05\n  - AM06\n  - AM07\n  - AM08\n  - AM09\n  - CP01\n  - CP02\n  - CP05\n  - CV01\n  - CV02\n  - CV03\n  - CV04\n  - CV05\n  - CV06\n  - CV07\n  - CV08\n  - CV09\n  - CV10\n  - CV11\n  - CV12\n  - CV13\n  - JJ01\n  - LT01\n  - LT02\n  - LT03\n  - LT04\n  - LT05\n  - LT06\n  - LT07\n  - LT08\n  - LT09\n  - LT10\n  - LT11\n  - LT12\n  - LT13\n  - LT14\n  - LT15\n  - OR01\n  - PG01\n  - PG02\n  - RF01\n  - RF02\n  - RF03\n  - RF04\n  - RF05\n  - RF06\n  - RF07\n  - ST01\n  - ST02\n  - ST03\n  - ST04\n  - ST05\n  - ST06\n  - ST07\n  - ST08\n  - ST09\n  - ST10\n  - ST11\n  - ST12\n  - TQ01\n  - TQ02\n  - TQ03\n  - TQ04\n\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\nsqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
+      "stdout": "- filepath: a.sql\n  violations: []\n  statistics:\n    source_chars: 16\n    templated_chars: 16\n    segments: 24\n    raw_segments: 13\n  timings:\n    templating: 0.0\n    lexing: 0.0\n    parsing: 0.0\n    linting: 0.0\n    AL01: 0.0\n    AL02: 0.0\n    CP02: 0.0\n    CP03: 0.0\n    CP04: 0.0\n    CP05: 0.0\n  rules_not_checked:\n  - AL03\n  - AL04\n  - AL05\n  - AL06\n  - AL07\n  - AL08\n  - AL09\n  - AL10\n  - AM01\n  - AM02\n  - AM03\n  - AM04\n  - AM05\n  - AM06\n  - AM07\n  - AM08\n  - AM09\n  - CP01\n  - CV01\n  - CV02\n  - CV03\n  - CV04\n  - CV05\n  - CV06\n  - CV07\n  - CV08\n  - CV09\n  - CV10\n  - CV11\n  - CV12\n  - CV13\n  - JJ01\n  - LT01\n  - LT02\n  - LT03\n  - LT04\n  - LT05\n  - LT06\n  - LT07\n  - LT08\n  - LT09\n  - LT10\n  - LT11\n  - LT12\n  - LT13\n  - LT14\n  - LT15\n  - OR01\n  - PG01\n  - PG02\n  - RF01\n  - RF02\n  - RF03\n  - RF04\n  - RF05\n  - RF06\n  - RF07\n  - ST01\n  - ST02\n  - ST03\n  - ST04\n  - ST05\n  - ST06\n  - ST07\n  - ST08\n  - ST09\n  - ST10\n  - ST11\n  - ST12\n  - TQ01\n  - TQ02\n  - TQ03\n  - TQ04\n\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\nsqll: not checked: CP01 (setting ignore_words_regex = '^sel': sqll does not have the Python regex module (S5)).\n",
       "after": {}
      }
     },
@@ -500,7 +502,7 @@
      "args": [
       "lint",
       "--rules",
-      "capitalisation",
+      "core",
       "-f",
       "json",
       "a.sql"
@@ -510,13 +512,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules CP02, CP05: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL08, AL09, AL10, AM01, AM02, AM06, CV03, CV04, CV05, JJ01, LT01, LT02, LT05, LT06, LT07, LT08, LT10, LT11, LT12, RF01, ST03, ST08: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
-      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"CP01\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0}, \"rules_not_checked\": [\"CP02\", \"CP05\"]}]\n",
-      "stderr": "sqll: not checked: 2 of 5 selected rules (sqll does not have them yet): CP02, CP05. Use --strict to stop instead.\n",
+      "stdout": "[{\"filepath\": \"a.sql\", \"violations\": [{\"start_line_no\": 1, \"start_line_pos\": 10, \"code\": \"CP01\", \"description\": \"Keywords must be consistently upper case.\", \"name\": \"capitalisation.keywords\", \"warning\": false, \"fixes\": [{\"type\": \"replace\", \"edit\": \"FROM\", \"start_line_no\": 1, \"start_line_pos\": 10, \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"start_file_pos\": 9, \"end_line_no\": 1, \"end_line_pos\": 14, \"end_file_pos\": 13}], \"statistics\": {\"source_chars\": 16, \"templated_chars\": 16, \"segments\": 24, \"raw_segments\": 13}, \"timings\": {\"templating\": 0.0, \"lexing\": 0.0, \"parsing\": 0.0, \"linting\": 0.0, \"AL02\": 0.0, \"CP01\": 0.0, \"CP02\": 0.0, \"CP03\": 0.0, \"CP04\": 0.0, \"CP05\": 0.0}, \"rules_not_checked\": [\"AL03\", \"AL04\", \"AL05\", \"AL06\", \"AL08\", \"AL09\", \"AL10\", \"AM01\", \"AM02\", \"AM06\", \"CV03\", \"CV04\", \"CV05\", \"JJ01\", \"LT01\", \"LT02\", \"LT05\", \"LT06\", \"LT07\", \"LT08\", \"LT10\", \"LT11\", \"LT12\", \"RF01\", \"ST03\", \"ST08\"]}]\n",
+      "stderr": "sqll: not checked: 26 of 32 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL08, AL09, AL10, AM01, AM02, AM06, CV03, CV04, CV05, JJ01, LT01, LT02, LT05, LT06, LT07, LT08, LT10, LT11, LT12, RF01, ST03, ST08. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -598,13 +600,13 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 1,
-      "stdout": "== [a.sql] FAIL\nL:   1 | P:  15 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  20 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  29 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:   1 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  24 | CP04 | Boolean/null literals must be consistently upper case.\n                       | [capitalisation.literals]\nAll Finished!\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stdout": "== [a.sql] FAIL\nL:   1 | P:  11 | CP02 | Unquoted identifiers must be consistently lower case.\n                       | [capitalisation.identifiers]\nL:   1 | P:  15 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  20 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  25 | CP02 | Unquoted identifiers must be consistently lower case.\n                       | [capitalisation.identifiers]\nL:   1 | P:  29 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  32 | CP02 | Unquoted identifiers must be consistently lower case.\n                       | [capitalisation.identifiers]\nL:   2 | P:   1 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  24 | CP04 | Boolean/null literals must be consistently upper case.\n                       | [capitalisation.literals]\nAll Finished!\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {}
      }
     },
@@ -624,15 +626,15 @@
      "strict": {
       "exit_code": 2,
       "stdout": "==== finding fixable violations ====\n",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
       "exit_code": 0,
-      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  15 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  20 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  29 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:   1 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  24 | CP04 | Boolean/null literals must be consistently upper case.\n                       | [capitalisation.literals]\n== [a.sql] FIXED\n6 fixable linting violations found\n",
-      "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+      "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  11 | CP02 | Unquoted identifiers must be consistently lower case.\n                       | [capitalisation.identifiers]\nL:   1 | P:  15 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  20 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  25 | CP02 | Unquoted identifiers must be consistently lower case.\n                       | [capitalisation.identifiers]\nL:   1 | P:  29 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   1 | P:  32 | CP02 | Unquoted identifiers must be consistently lower case.\n                       | [capitalisation.identifiers]\nL:   2 | P:   1 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently upper case.\n                       | [capitalisation.keywords]\nL:   2 | P:  24 | CP04 | Boolean/null literals must be consistently upper case.\n                       | [capitalisation.literals]\n== [a.sql] FIXED\n9 fixable linting violations found\n",
+      "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
       "after": {
-       "a.sql": "SELECT a, B.c AS d FROM Tbl AS B\nWHERE a = NULL AND b = TRUE\n"
+       "a.sql": "SELECT a, b.c AS d FROM tbl AS b\nWHERE a = NULL AND b = TRUE\n"
       }
      }
     }
@@ -2627,7 +2629,7 @@
    "what": "A CP01 fix of a node with children (sqlfluff stops the rule with an exception)",
    "class": "error",
    "sites": [
-    "crates/sqll_rules/src/capitalisation.rs:eval",
+    "crates/sqll_rules/src/capitalisation.rs:handle_segment",
     "crates/sqll_cli/src/lint/file.rs:lint_error"
    ],
    "message": "which has children (sqlfluff stops the rule with an exception)",
@@ -3036,7 +3038,7 @@
      "strict": {
       "exit_code": 2,
       "stdout": "",
-      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+      "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
       "after": {}
      },
      "default": {
@@ -3097,13 +3099,13 @@
     "strict": {
      "exit_code": 2,
      "stdout": "",
-     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
      "after": {}
     },
     "default": {
      "exit_code": 1,
-     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
-     "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+     "stdout": "== [a.sql] FAIL\nL:   1 | P:  15 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  14 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  21 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nAll Finished!\n",
+     "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
      "after": {}
     }
    },
@@ -3131,13 +3133,13 @@
     "strict": {
      "exit_code": 2,
      "stdout": "",
-     "stderr": "Error: unsupported: rules CP02, CP05: sqll does not have them yet (S5)\n",
+     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL08, AL09, AL10, AM01, AM02, AM06, CV03, CV04, CV05, JJ01, LT01, LT02, LT05, LT06, LT07, LT08, LT10, LT11, LT12, RF01, ST03, ST08: sqll does not have them yet (S5)\n",
      "after": {}
     },
     "default": {
      "exit_code": 1,
-     "stdout": "== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nAll Finished!\n",
-     "stderr": "sqll: not checked: 2 of 5 selected rules (sqll does not have them yet): CP02, CP05. Use --strict to stop instead.\n",
+     "stdout": "== [a.sql] FAIL\nL:   1 | P:  15 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  14 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  21 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nAll Finished!\n",
+     "stderr": "sqll: not checked: 26 of 32 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL08, AL09, AL10, AM01, AM02, AM06, CV03, CV04, CV05, JJ01, LT01, LT02, LT05, LT06, LT07, LT08, LT10, LT11, LT12, RF01, ST03, ST08. Use --strict to stop instead.\n",
      "after": {}
     }
    },
@@ -3290,15 +3292,15 @@
     "strict": {
      "exit_code": 2,
      "stdout": "==== finding fixable violations ====\n",
-     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
      "after": {}
     },
     "default": {
      "exit_code": 0,
-     "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\n== [a.sql] FIXED\n2 fixable linting violations found\n",
-     "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+     "stdout": "==== finding fixable violations ====\n== [a.sql] FAIL\nL:   1 | P:  15 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nL:   2 | P:   1 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  14 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\nL:   2 | P:  16 | CP01 | Keywords must be consistently lower case.\n                       | [capitalisation.keywords]\nL:   2 | P:  21 | CP02 | Unquoted identifiers must be consistently upper case.\n                       | [capitalisation.identifiers]\n== [a.sql] FIXED\n5 fixable linting violations found\n",
+     "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
      "after": {
-      "a.sql": "select A from t\nunion select b from t2\n"
+      "a.sql": "select A from T\nunion select B from T2\n"
      }
     }
    },
@@ -3381,13 +3383,13 @@
     "strict": {
      "exit_code": 2,
      "stdout": "",
-     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
+     "stderr": "Error: unsupported: rules AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04: sqll does not have them yet (S5)\n",
      "after": {}
     },
     "default": {
      "exit_code": 0,
-     "stdout": "==== sqlfluff - rules ====\nAL01: [aliasing.table] Implicit/explicit aliasing of table.                     \n      groups: all, aliasing aliases: L011                                       \nAL02: [aliasing.column] Implicit/explicit aliasing of columns.                  \n      groups: all, core, aliasing aliases: L012                                 \nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \n",
-     "stderr": "sqll: not checked: 74 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
+     "stdout": "==== sqlfluff - rules ====\nAL01: [aliasing.table] Implicit/explicit aliasing of table.                     \n      groups: all, aliasing aliases: L011                                       \nAL02: [aliasing.column] Implicit/explicit aliasing of columns.                  \n      groups: all, core, aliasing aliases: L012                                 \nCP01: [capitalisation.keywords] Inconsistent capitalisation of keywords.        \n      groups: all, core, capitalisation aliases: L010                           \nCP02: [capitalisation.identifiers] Inconsistent capitalisation of unquoted      \n      identifiers.                                                              \n      groups: all, core, capitalisation aliases: L014                           \nCP03: [capitalisation.functions] Inconsistent capitalisation of function names. \n      groups: all, core, capitalisation aliases: L030                           \nCP04: [capitalisation.literals] Inconsistent capitalisation of boolean/null     \n      literal.                                                                  \n      groups: all, core, capitalisation aliases: L040                           \nCP05: [capitalisation.types] Inconsistent capitalisation of datatypes.          \n      groups: all, core, capitalisation aliases: L063                           \n",
+     "stderr": "sqll: not checked: 72 of 79 selected rules (sqll does not have them yet): AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG01, PG02, RF01, RF02, RF03, RF04, RF05, RF06, RF07, ST01, ST02, ST03, ST04, ST05, ST06, ST07, ST08, ST09, ST10, ST11, ST12, TQ01, TQ02, TQ03, TQ04. Use --strict to stop instead.\n",
      "after": {}
     }
    },

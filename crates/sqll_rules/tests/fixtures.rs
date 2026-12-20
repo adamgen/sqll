@@ -1,22 +1,26 @@
-//! The CP01, CP03, and CP04 cases of the sqlfluff rule fixtures (S3b C12;
-//! docs/interfaces/rules.md, "Proof"). New sqll code.
+//! The CP01 to CP05 cases of the sqlfluff rule fixtures (CP01, CP03, CP04:
+//! S3b C12; docs/interfaces/rules.md, "Proof"; CP02, CP05: S5). New sqll
+//! code.
 //!
 //! The test reads the YAML of the submodule
-//! (test/fixtures/rules/std_rule_cases/CP0{1,3,4}.yml) and runs each case
+//! (test/fixtures/rules/std_rule_cases/CP0{1,2,3,4,5}.yml) and runs each case
 //! as the sqlfluff rule test helper does (sqlfluff.utils.testing.rules,
 //! rules__test_helper): the config of the case with `rules = <code>` and
 //! the dialect ansi if the case sets none; pass_str has no violation of the
 //! rule; fail_str has one or more, and its fix gives fix_str (or no change
-//! if the case has no fix_str); fix_str has no violation. Also, each list of
-//! violations (code, start and end line and position, description, fixable)
-//! and each fixed text must be those of the pinned sqlfluff
-//! (results/S3b/C12-rules.json, scripts/s3b/rules_oracle.py).
+//! if the case has no fix_str); fix_str has no violation. Also, for CP01,
+//! CP03, and CP04, each list of violations (code, start and end line and
+//! position, description, fixable) and each fixed text must be those of the
+//! pinned sqlfluff (results/S3b/C12-rules.json, scripts/s3b/rules_oracle.py).
+//! The record has no CP02 and CP05 cases: for them, the harness and the
+//! rule oracle are the proof (docs/decisions/s5-rules.md, section 1).
 //!
 //! Classes of cases:
 //! - default: no config, and no Jinja delimiter: only the raw templater
 //!   and the default config.
 //! - config: a config (the rule settings, the dialect), and no Jinja
-//!   delimiter. A setting that sqll does not have is "unsupported".
+//!   delimiter. A setting that sqll does not have is "unsupported", and
+//!   also a `templater` section (the placeholder templater is S6).
 //! - jinja: a text with a Jinja delimiter; not run (the Jinja templater is
 //!   S11; templated areas are S6).
 
@@ -38,6 +42,11 @@ const FIXTURES: [&str; 3] = [
     "test/fixtures/rules/std_rule_cases/CP04.yml",
 ];
 const RECORD: &str = "results/S3b/C12-rules.json";
+/// The fixtures of S5 (no record).
+const FIXTURES_S5: [&str; 2] = [
+    "test/fixtures/rules/std_rule_cases/CP02.yml",
+    "test/fixtures/rules/std_rule_cases/CP05.yml",
+];
 
 /// The expected result: (class, passed, failed, unsupported, not run).
 /// status/S3b.md (C12) has these numbers.
@@ -46,6 +55,10 @@ const EXPECTED: [(&str, usize, usize, usize, usize); 3] = [
     ("config", 25, 0, 7, 0),
     ("jinja", 0, 0, 0, 6),
 ];
+/// The expected result of the fixtures of S5. The 4 unsupported cases are
+/// the CP02 cases with the placeholder templater.
+const EXPECTED_S5: [(&str, usize, usize, usize, usize); 2] =
+    [("default", 15, 0, 0, 0), ("config", 51, 0, 4, 0)];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -89,9 +102,9 @@ fn text(case: &serde_yaml_ng::Mapping, key: &str) -> Option<String> {
 
 /// The cases of the fixtures, in order, with the global configs of a file
 /// (load_test_cases).
-fn cases() -> Vec<Case> {
+fn cases(fixtures: &[&str]) -> Vec<Case> {
     let mut out = Vec::new();
-    for rel in FIXTURES {
+    for rel in fixtures {
         let path = root().join("third_party/sqlfluff").join(rel);
         let data = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{rel}: {e}"));
         let y: Yaml = serde_yaml_ng::from_str(&data).expect("YAML");
@@ -199,8 +212,9 @@ fn fail<T>(m: String) -> Result<T, LintError> {
     Err(LintError::Invalid(m))
 }
 
-/// Run one case. `Err` is the first problem.
-fn run(case: &Case, registry: &Registry, record: &Json) -> Result<(), LintError> {
+/// Run one case. `Err` is the first problem. With a record, the violations
+/// and the fixed text must also be those of the record.
+fn run(case: &Case, registry: &Registry, record: Option<&Json>) -> Result<(), LintError> {
     let config = config(case)?;
     let pack = registry.select(&config)?;
     let dialect_name = config.dialect().unwrap_or("ansi");
@@ -224,11 +238,11 @@ fn run(case: &Case, registry: &Registry, record: &Json) -> Result<(), LintError>
         if !linted.parse_errors.is_empty() {
             return fail(format!("{key}: parse errors {:?}", linted.parse_errors));
         }
-        if rows(&linted) != record[key] {
+        if record.is_some_and(|r| rows(&linted) != r[key]) {
             return fail(format!(
                 "{key}: the violations are {}, not those of sqlfluff {}",
                 rows(&linted),
-                record[key]
+                record.expect("a record")[key]
             ));
         }
         Ok(linted)
@@ -249,7 +263,7 @@ fn run(case: &Case, registry: &Registry, record: &Json) -> Result<(), LintError>
                 return fail(format!("the lines are {got:?}, not {lines:?}"));
             }
         }
-        if Some(linted.fixed.as_str()) != record["fixed"].as_str() {
+        if record.is_some_and(|r| Some(linted.fixed.as_str()) != r["fixed"].as_str()) {
             return fail(format!("the fixed text {:?} is not that of sqlfluff", linted.fixed));
         }
         let want = case.fix.as_deref().unwrap_or(sql);
@@ -265,24 +279,25 @@ fn run(case: &Case, registry: &Registry, record: &Json) -> Result<(), LintError>
     Ok(())
 }
 
-#[test]
-fn the_rule_fixtures_pass() {
-    let record: Json = serde_json::from_str(
-        &std::fs::read_to_string(root().join(RECORD)).expect("read the record"),
-    )
-    .expect("JSON");
-    let records = record["cases"].as_array().expect("cases");
-    let cases = cases();
-    assert_eq!(cases.len(), records.len(), "the cases of the record");
+/// Run the cases and compare the counts of each class with `expected`.
+fn check(
+    label: &str,
+    cases: &[Case],
+    records: Option<&[Json]>,
+    expected: &[(&str, usize, usize, usize, usize)],
+) {
     let registry = Registry::new(sqll_rules::rules()).expect("the rules");
     // class -> [passed, failed, unsupported, not run]
     let mut counts: BTreeMap<&str, [usize; 4]> = BTreeMap::new();
-    for (case, rec) in cases.iter().zip(records) {
-        assert_eq!(
-            (rec["rule"].as_str(), rec["name"].as_str()),
-            (Some(case.rule.as_str()), Some(case.name.as_str())),
-            "the order of the record"
-        );
+    for (n, case) in cases.iter().enumerate() {
+        let rec = records.map(|r| &r[n]);
+        if let Some(rec) = rec {
+            assert_eq!(
+                (rec["rule"].as_str(), rec["name"].as_str()),
+                (Some(case.rule.as_str()), Some(case.name.as_str())),
+                "the order of the record"
+            );
+        }
         let class = class(case);
         let c = counts.entry(class).or_default();
         if class == "jinja" {
@@ -304,11 +319,30 @@ fn the_rule_fixtures_pass() {
     let mut got = Vec::new();
     for (class, [passed, failed, unsupported, not_run]) in &counts {
         println!(
-            "rule fixtures (CP01, CP03, CP04), {class}: {passed} passed, {failed} failed, \
+            "rule fixtures ({label}), {class}: {passed} passed, {failed} failed, \
              {unsupported} unsupported, {not_run} not run"
         );
         got.push((*class, *passed, *failed, *unsupported, *not_run));
     }
-    got.sort_by_key(|g| EXPECTED.iter().position(|e| e.0 == g.0));
-    assert_eq!(got, EXPECTED);
+    got.sort_by_key(|g| expected.iter().position(|e| e.0 == g.0));
+    assert_eq!(got, expected);
+}
+
+#[test]
+fn the_rule_fixtures_pass() {
+    let record: Json = serde_json::from_str(
+        &std::fs::read_to_string(root().join(RECORD)).expect("read the record"),
+    )
+    .expect("JSON");
+    let records = record["cases"].as_array().expect("cases");
+    let cases = cases(&FIXTURES);
+    assert_eq!(cases.len(), records.len(), "the cases of the record");
+    check("CP01, CP03, CP04", &cases, Some(records), &EXPECTED);
+}
+
+#[test]
+fn the_rule_fixtures_of_s5_pass() {
+    let cases = cases(&FIXTURES_S5);
+    assert_eq!(cases.len(), 48 + 22, "CP02 and CP05");
+    check("CP02, CP05", &cases, None, &EXPECTED_S5);
 }

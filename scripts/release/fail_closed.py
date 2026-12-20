@@ -221,7 +221,7 @@ POINTS = [
             ),
             case(
                 "lint, a group",
-                ["lint", "--rules", "capitalisation", "-f", "json", "a.sql"],
+                ["lint", "--rules", "core", "-f", "json", "a.sql"],
             ),
             case(
                 "lint json, 2 configs select other rules",
@@ -779,7 +779,7 @@ POINTS = [
         "A CP01 fix of a node with children (sqlfluff stops the rule with an exception)",
         ERROR,
         [
-            "crates/sqll_rules/src/capitalisation.rs:eval",
+            "crates/sqll_rules/src/capitalisation.rs:handle_segment",
             f"{CLI}/lint/file.rs:lint_error",
         ],
         [],

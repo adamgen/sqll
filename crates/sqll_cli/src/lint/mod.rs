@@ -18,7 +18,7 @@
 //!
 //! harness/sqll.md lists the options and each difference from sqlfluff.
 //! The default `rules = all` selects all 79 rules of sqlfluff; sqll has
-//! CP01, CP03, and CP04. In the default mode, sqll does not check a
+//! CP01 to CP05. In the default mode, sqll does not check a
 //! selected rule that it does not have (or cannot run with its config): it
 //! names the rule on stderr and in the json and yaml records
 //! (`rules_not_checked`). In the strict mode (strict.rs), such a rule gives

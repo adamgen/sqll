@@ -351,7 +351,7 @@ mode of a user. No run of the harness uses it.
   rule that it has. It does not check a selected rule that it does not
   have, or a rule that it cannot run with its config (for example
   `ignore_words_regex`), and it names each such rule: one line on stderr
-  for each run (`sqll: not checked: 74 of 79 selected rules (sqll does not
+  for each run (`sqll: not checked: 72 of 79 selected rules (sqll does not
   have them yet): AL03, ... Use --strict to stop instead.`; `sqll: not
   checked: CP01 (<why>).`), the sorted key `rules_not_checked` of each file
   record of the json and yaml formats (only if it is not empty; the last
@@ -424,13 +424,13 @@ raw slices. The record has the sha256 of each equal text: 3422 inputs,
 3178 equal (2522 texts). The 244 inputs with a Jinja delimiter are not
 equal; each other input is equal.
 
-Results in 4.4.0 (`known_failures/sqll.txt` lists the 2567 cases that do
+Results in 4.4.0 (`known_failures/sqll.txt` lists the 2501 cases that do
 not pass, each `unsupported`):
 
 | Suite | Cases | Pass | Unsupported |
 |---|---|---|---|
 | `dialects` | 2306 | 2306 | 0 |
-| `rules` | 2527 | 64 (AL01, AL02, CP01, CP03, CP04) | 2463: `rule` 2448, `setting` 7 (`ignore_words_regex`), `templater` 8 (a Jinja tag) |
+| `rules` | 2527 | 130 (AL01, AL02, CP01 to CP05) | 2397: `rule` 2378, `setting` 7 (`ignore_words_regex`), `templater` 12 (8: a Jinja tag; 4: the placeholder templater) |
 | `autofix` | 61 | 0 | 61: `rule` 36 (3 of them: sqll refuses the default rule set), `setting` 4, `templater` 21 |
 | `templater` | 43 | 0 | 43: `templater` |
 
