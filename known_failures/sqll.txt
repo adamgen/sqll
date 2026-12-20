@@ -33,9 +33,9 @@ autofix/ansi/028_leading_comma_with_jinja  # unsupported: templater jinja: testi
 autofix/ansi/029_indentation_join_reorder_LT02_ST09  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/ansi/030_jinja_branching_cp01  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/031_merge_insert_values_indent  # unsupported: rule LT02
-autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
-autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT...
+autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
+autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
+autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM01, AM02, AM03, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
 autofix/ansi/ST05_subqueries_in_joins  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/macro_file_jinja_include_undefined_variable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/bigquery/001_templating  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
@@ -259,8 +259,8 @@ rules/AL05/test_postgres_row_reference_in_subquery  # unsupported: rule AL05
 rules/AL05/test_postgres_whole_row_reference  # unsupported: rule AL05
 rules/AL05/test_redshift_whole_row_reference  # unsupported: rule AL05
 rules/AL05/test_snowflake_delete_cte  # unsupported: rule AL05
-rules/AL05_CV12/test_rule_fix_conflict_deleted_where_reference  # unsupported: rule AL05, CV12
-rules/AL05_CV12/test_rule_fix_conflict_modified_where_reference  # unsupported: rule AL05, CV12
+rules/AL05_CV12/test_rule_fix_conflict_deleted_where_reference  # unsupported: rule AL05
+rules/AL05_CV12/test_rule_fix_conflict_modified_where_reference  # unsupported: rule AL05
 rules/AL06/test_fail_alias_min_and_max  # unsupported: rule AL06
 rules/AL06/test_fail_alias_too_long  # unsupported: rule AL06
 rules/AL06/test_fail_alias_too_short  # unsupported: rule AL06
@@ -864,44 +864,9 @@ rules/CV11/test_pass_vertica_null_cast_shorthand_preferred_cast  # unsupported: 
 rules/CV11/test_pass_when_dialect_is_athena  # unsupported: rule CV11
 rules/CV11/test_pass_when_dialect_is_teradata  # unsupported: rule CV11
 rules/CV11/test_pass_when_dialect_is_trino  # unsupported: rule CV11
-rules/CV12/test_fail_ansi_full_outer_join_without_fix  # unsupported: rule CV12
-rules/CV12/test_fail_ansi_left_join_without_fix  # unsupported: rule CV12
-rules/CV12/test_fail_ansi_right_join_without_fix  # unsupported: rule CV12
-rules/CV12/test_fail_cross_join_mixed_with_later_join  # unsupported: rule CV12
-rules/CV12/test_fail_cross_join_mixed_with_later_outer_join  # unsupported: rule CV12
-rules/CV12/test_fail_join_with_bracketed_join  # unsupported: rule CV12
-rules/CV12/test_fail_missing_clause  # unsupported: rule CV12
-rules/CV12/test_fail_missing_clause_and_stmt  # unsupported: rule CV12
-rules/CV12/test_fail_missing_clause_and_stmt_bracketed  # unsupported: rule CV12
-rules/CV12/test_fail_missing_clause_and_stmt_qualified  # unsupported: rule CV12
-rules/CV12/test_fail_missing_clause_and_stmt_subquery  # unsupported: rule CV12
-rules/CV12/test_fail_missing_clause_two_joins  # unsupported: rule CV12
-rules/CV12/test_fail_natural_join_mixed_with_later_join  # unsupported: rule CV12
-rules/CV12/test_fail_natural_join_mixed_with_later_outer_join  # unsupported: rule CV12
-rules/CV12/test_fail_not_simplifable  # unsupported: rule CV12
-rules/CV12/test_fail_sparksql_left_anti_join_with_fix  # unsupported: rule CV12
-rules/CV12/test_fail_sparksql_left_semi_join_with_fix  # unsupported: rule CV12
-rules/CV12/test_fail_sqlite_left_join_without_fix  # unsupported: rule CV12
-rules/CV12/test_fail_templated_join_alongside_literal_join  # unsupported: rule CV12
-rules/CV12/test_fail_unqualified  # unsupported: rule CV12
-rules/CV12/test_fail_where_followed_by_group_by  # unsupported: rule CV12
-rules/CV12/test_fail_where_followed_by_limit  # unsupported: rule CV12
-rules/CV12/test_fail_where_followed_by_order_by  # unsupported: rule CV12
-rules/CV12/test_noop_condition  # unsupported: rule CV12
-rules/CV12/test_noop_crossjoin  # unsupported: rule CV12
-rules/CV12/test_noop_delete  # unsupported: rule CV12
-rules/CV12/test_noop_global_cross_join_clickhouse  # unsupported: rule CV12
-rules/CV12/test_noop_natural_join  # unsupported: rule CV12
-rules/CV12/test_noop_no_where_clause  # unsupported: rule CV12
-rules/CV12/test_noop_outer_apply_tsql  # unsupported: rule CV12
-rules/CV12/test_noop_positional_join_duckdb  # unsupported: rule CV12
-rules/CV12/test_noop_select_comma  # unsupported: rule CV12
-rules/CV12/test_noop_using  # unsupported: rule CV12
-rules/CV12/test_pass_left_join_unnest_where_aliased  # unsupported: rule CV12
-rules/CV12/test_pass_left_join_unnest_where_unaliased  # unsupported: rule CV12
-rules/CV12/test_pass_sqlite_left_join_with_on_and_where  # unsupported: rule CV12
-rules/CV12/test_pass_templated_join_clause_keeps_other_filters  # unsupported: rule CV12
-rules/CV12/test_pass_templated_join_clause_not_fixed  # unsupported: rule CV12
+rules/CV12/test_fail_templated_join_alongside_literal_join  # unsupported: templater jinja: fail.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
+rules/CV12/test_pass_templated_join_clause_keeps_other_filters  # unsupported: templater jinja: pass.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
+rules/CV12/test_pass_templated_join_clause_not_fixed  # unsupported: templater jinja: pass.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 rules/CV13/test_fail_cte_explicit_columns  # unsupported: rule CV13
 rules/CV13/test_fail_only_last_statement  # unsupported: rule CV13
 rules/CV13/test_fail_select_distinct_star  # unsupported: rule CV13

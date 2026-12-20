@@ -789,6 +789,23 @@ POINTS = [
         note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
     ),
     point(
+        "rule-cv12-exception",
+        "A CV12 fix for which sqlfluff stops the rule with an exception: the new ON "
+        "expression starts or ends with a new line or a comment, an alias expression has "
+        "no identifier, or a join clause has no table",
+        ERROR,
+        [
+            "crates/sqll_rules/src/cv12.rs:exception",
+            f"{CLI}/lint/file.rs:lint_error",
+        ],
+        [],
+        message="(sqlfluff stops the rule with an exception)",
+        no_case="BASE does not have CV12, so its strict output cannot be the record of a "
+        "case. The tests of `crates/sqll_rules/tests/convention.rs` have SQL texts that "
+        "reach it. The point does not read the mode (the test of the mode sites).",
+        note="The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`).",
+    ),
+    point(
         "none",
         "No fail-closed point (controls)",
         NONE,
