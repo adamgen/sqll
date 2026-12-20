@@ -284,6 +284,9 @@ Ported code (MIT, attribution in each file header):
 | `crates/sqll_rules/src/am01.rs` | `src/sqlfluff/rules/ambiguous/AM01.py` (`Rule_AM01`) (S5 T11a) |
 | `crates/sqll_rules/src/am02.rs` | `src/sqlfluff/rules/ambiguous/AM02.py` (`Rule_AM02`) (S5 T11a) |
 | `crates/sqll_rules/src/am03.rs` | `src/sqlfluff/rules/ambiguous/AM03.py` (`Rule_AM03`, `OrderByColumnInfo`) (S5 T11a) |
+| `crates/sqll_rules/src/cp02.rs` | `src/sqlfluff/rules/capitalisation/CP02.py` (`Rule_CP02`) (S5 T9) |
+| `crates/sqll_rules/src/cp05.rs` | `src/sqlfluff/rules/capitalisation/CP05.py` (`Rule_CP05`) (S5 T9) |
+| `crates/sqll_rules/src/identifiers.rs` | `src/sqlfluff/utils/identifers.py` (`identifiers_policy_applicable`) (S5 T9) |
 
 ## sqlfluffrs in crates/
 
@@ -306,10 +309,10 @@ The sqll engine crates are a port of the sqlfluffrs crates of sqlfluff.
 | `crates/sqll_base_tests/tests` | `sqlfluffrs/tests` |
 
 `crates/sqll_rules` has the rules CP01, CP03, and CP04 as a library (S3
-T18; since S3b C12 over the rule interface of `crates/sqll_lint`); the sqll
-binary does not use it yet. Since S5 T11a it also has AM01, AM02, and
-AM03: ports of the Python rules of sqlfluff ("Ported code" above), not of
-sqlfluffrs. `crates/sqll_base_tests` has the
+T18; since S3b C12 over the rule interface of `crates/sqll_lint`; since S3b
+C13 the sqll binary uses it). Since S5 T9 it also has CP02 and CP05, and
+since S5 T11a AM01, AM02, and AM03: ports of the Python rules of sqlfluff
+("Ported code" above), not of sqlfluffrs. `crates/sqll_base_tests` has the
 native tests of the root crate `sqlfluffrs` (its library keeps that name).
 They read the sqlfluff fixtures in place in the submodule. Their
 dev-dependency `blake2` 0.10.6 (crates.io, MIT OR Apache-2.0) and its new
@@ -347,7 +350,10 @@ and the CLI files `crates/sqll_cli/src/color.rs`,
 (S3b C13) have ported parts ("Ported code" above),
 and the other files of `crates/sqll_config/src/` but `lib.rs` and
 `parse.rs` are ports of sqlfluff code ("Ported code" above) and of CPython
-code ("CPython", "tomllib" below). The sqll binary (`crates/sqll`)
+code ("CPython", "tomllib" below). The new rule files
+`crates/sqll_rules/src/cp02.rs`, `crates/sqll_rules/src/cp05.rs`, and
+`crates/sqll_rules/src/identifiers.rs` (S5 T9) are ports of sqlfluff code
+("Ported code" above). The sqll binary (`crates/sqll`)
 contains the ported crates and the tables. The tables are a substantial
 portion of sqlfluff, so each sqll binary carries the sqlfluff MIT copyright
 and permission notice: `sqll --license` prints `crates/LICENSE-sqlfluffrs.md`

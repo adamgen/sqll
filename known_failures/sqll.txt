@@ -33,9 +33,9 @@ autofix/ansi/028_leading_comma_with_jinja  # unsupported: templater jinja: testi
 autofix/ansi/029_indentation_join_reorder_LT02_ST09  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/ansi/030_jinja_branching_cp01  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/031_merge_insert_values_indent  # unsupported: rule LT02
-autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
-autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
-autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CP02, CP05, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT...
+autofix/ansi/032_LT07_cte_bracket_not_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG...
+autofix/ansi/033_LT07_cte_bracket_multi_cte_idempotent  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG...
+autofix/ansi/034_LT07_cte_bracket_multiline_unchanged  # unsupported: rules AL01, AL02, AL03, AL04, AL05, AL06, AL07, AL08, AL09, AL10, AM04, AM05, AM06, AM07, AM08, AM09, CV01, CV02, CV03, CV04, CV05, CV06, CV07, CV08, CV09, CV10, CV11, CV12, CV13, JJ01, LT01, LT02, LT03, LT04, LT05, LT06, LT07, LT08, LT09, LT10, LT11, LT12, LT13, LT14, LT15, OR01, PG...
 autofix/ansi/ST05_subqueries_in_joins  # unsupported: templater jinja: testing.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 autofix/ansi/macro_file_jinja_include_undefined_variable  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
 autofix/bigquery/001_templating  # unsupported: templater jinja with settings (the jinja as raw record has only the default settings)
@@ -561,59 +561,15 @@ rules/CP01/test_fail_select_lower  # unsupported: templater jinja: fail.sql is n
 rules/CP01/test_pass_ignore_templated_code_true  # unsupported: templater jinja: pass.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 rules/CP01/test_pass_ignore_words_complex  # unsupported: setting ignore_words_regex = '(^Se|^Fr)': sqll does not have the Python regex module (S5)
 rules/CP01/test_pass_ignore_words_regex_simple  # unsupported: setting ignore_words_regex = '^Se': sqll does not have the Python regex module (S5)
-rules/CP02/test_fail_camel_aliases  # unsupported: rule CP02
-rules/CP02/test_fail_consistent_capitalisation_policy_pascal_5  # unsupported: rule CP02
-rules/CP02/test_fail_consistent_capitalisation_with_multiple_words_with_numbers  # unsupported: rule CP02
-rules/CP02/test_fail_consistent_capitalisation_with_single_word_pascal  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_lowercase_1  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_lowercase_2  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_pascal_v_capitalise  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_camel_1  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_camel_2  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_camel_3  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_pascal_1  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_pascal_2  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_pascal_3  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_policy_pascal_4  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_properties_naked_identifier  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_properties_naked_identifier_2  # unsupported: rule CP02
-rules/CP02/test_fail_inconsistent_capitalisation_uppercase  # unsupported: rule CP02
-rules/CP02/test_fail_placeholder_templater_colon_parameters  # unsupported: rule CP02
-rules/CP02/test_fail_snake_aliases  # unsupported: rule CP02
-rules/CP02/test_pass_bigquery_safe_does_not_trigger  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_1  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_2  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_policy_pascal_1  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_policy_pascal_2  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_policy_pascal_3  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_policy_pascal_4  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_policy_pascal_5  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_policy_pascal_6  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_properties_naked_identifier  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_with_leading_underscore  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_with_null  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_with_single_letter_upper  # unsupported: rule CP02
-rules/CP02/test_pass_consistent_capitalisation_with_single_word_snake  # unsupported: rule CP02
-rules/CP02/test_pass_databricks_case_sensitive_property  # unsupported: rule CP02
-rules/CP02/test_pass_ignore_word  # unsupported: rule CP02
-rules/CP02/test_pass_placeholder_templater_colon_parameters  # unsupported: rule CP02
-rules/CP02/test_pass_placeholder_templater_dollar_parameters  # unsupported: rule CP02
-rules/CP02/test_pass_placeholder_templater_percent_parameters  # unsupported: rule CP02
-rules/CP02/test_pass_policy_unquoted_identifiers_aliases_1  # unsupported: rule CP02
-rules/CP02/test_pass_policy_unquoted_identifiers_aliases_2  # unsupported: rule CP02
-rules/CP02/test_pass_policy_unquoted_identifiers_aliases_3  # unsupported: rule CP02
-rules/CP02/test_pass_policy_unquoted_identifiers_aliases_4  # unsupported: rule CP02
-rules/CP02/test_policy_unquoted_identifiers_aliases_2  # unsupported: rule CP02
-rules/CP02/test_policy_unquoted_identifiers_aliases_5  # unsupported: rule CP02
-rules/CP02/test_policy_unquoted_identifiers_aliases_6  # unsupported: rule CP02
-rules/CP02/test_policy_unquoted_identifiers_aliases_7  # unsupported: rule CP02
-rules/CP02/test_policy_unquoted_identifiers_aliases_8  # unsupported: rule CP02
-rules/CP02/test_policy_unquoted_identifiers_column_aliases_1  # unsupported: rule CP02
-rules/CP02_LT01/test_fail_cp02_fail_lt01  # unsupported: rule CP02, LT01
-rules/CP02_LT01/test_fail_cp02_pass_lt01  # unsupported: rule CP02, LT01
-rules/CP02_LT01/test_fail_fix_cp02_lt01_with_templating_6678  # unsupported: rule CP02, LT01
-rules/CP02_LT01/test_pass_cp02_fail_lt01  # unsupported: rule CP02, LT01
-rules/CP02_LT01/test_pass_cp02_pass_lt01  # unsupported: rule CP02, LT01
+rules/CP02/test_fail_placeholder_templater_colon_parameters  # unsupported: templater placeholder
+rules/CP02/test_pass_placeholder_templater_colon_parameters  # unsupported: templater placeholder
+rules/CP02/test_pass_placeholder_templater_dollar_parameters  # unsupported: templater placeholder
+rules/CP02/test_pass_placeholder_templater_percent_parameters  # unsupported: templater placeholder
+rules/CP02_LT01/test_fail_cp02_fail_lt01  # unsupported: rule LT01
+rules/CP02_LT01/test_fail_cp02_pass_lt01  # unsupported: rule LT01
+rules/CP02_LT01/test_fail_fix_cp02_lt01_with_templating_6678  # unsupported: rule LT01
+rules/CP02_LT01/test_pass_cp02_fail_lt01  # unsupported: rule LT01
+rules/CP02_LT01/test_pass_cp02_pass_lt01  # unsupported: rule LT01
 rules/CP03/test_fail_ignore_templated_code_false  # unsupported: templater jinja: fail.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 rules/CP03/test_pass_func_name_templated_literal_mix  # unsupported: templater jinja: pass.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
 rules/CP03/test_pass_ignore_templated_code_true  # unsupported: templater jinja: pass.sql is not a text of the jinja as raw record (results/S3b/C14-jinja-raw.json)
@@ -621,28 +577,6 @@ rules/CP03/test_pass_ignore_words_regex_bigquery_complex  # unsupported: setting
 rules/CP03/test_pass_ignore_words_regex_bigquery_simple  # unsupported: setting ignore_words_regex = '^_f_': sqll does not have the Python regex module (S5)
 rules/CP03/test_pass_ignore_words_regex_complex  # unsupported: setting ignore_words_regex = '(^f_|^g_)': sqll does not have the Python regex module (S5)
 rules/CP03/test_pass_ignore_words_regex_simple  # unsupported: setting ignore_words_regex = '^f_': sqll does not have the Python regex module (S5)
-rules/CP05/test_fail_bigquery_array_lowercase_type  # unsupported: rule CP05
-rules/CP05/test_fail_bigquery_array_uppercase_type  # unsupported: rule CP05
-rules/CP05/test_fail_bigquery_struct  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_capitalise  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_keywords_1  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_keywords_2  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_lower  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_lower_2  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_upper  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_capitalisation_policy_upper_2  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_inconsistent_capitalisation_1  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_inconsistent_capitalisation_2  # unsupported: rule CP05
-rules/CP05/test_fail_data_type_inconsistent_capitalisation_3  # unsupported: rule CP05
-rules/CP05/test_fail_default_consistent_pascal  # unsupported: rule CP05
-rules/CP05/test_fail_postgres_alter_type  # unsupported: rule CP05
-rules/CP05/test_fail_postgres_create_type  # unsupported: rule CP05
-rules/CP05/test_pass_bigquery_struct_params  # unsupported: rule CP05
-rules/CP05/test_pass_default_consistent_capitalised  # unsupported: rule CP05
-rules/CP05/test_pass_default_consistent_lower  # unsupported: rule CP05
-rules/CP05/test_pass_default_consistent_upper  # unsupported: rule CP05
-rules/CP05/test_pass_sparksql_complex_data_types  # unsupported: rule CP05
-rules/CP05/test_pass_typless_structs_dont_trigger_rule  # unsupported: rule CP05
 rules/CV01/test_fail_ansi_not_equal_to  # unsupported: rule CV01
 rules/CV01/test_fail_ansi_not_equal_to_multi  # unsupported: rule CV01
 rules/CV01/test_fail_ansi_not_equal_to_tsql  # unsupported: rule CV01

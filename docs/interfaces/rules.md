@@ -103,7 +103,7 @@ duplicate.
 `unsupported` and exit code 2: a selected rule that sqll does not have (the
 default `rules = all` selects 79), a `noqa` comment (sqll does not read
 them yet, S5), `fix_even_unparsable = True`, a rule setting that the rule
-cannot do (CP01, CP03, CP04: `ignore_words_regex`), a rule error, and an
+cannot do (CP01 to CP05: `ignore_words_regex`), a rule error, and an
 unsupported templater setting. With `select_lenient` (the default mode of
 the CLI), a selected rule that sqll does not have and a rule setting that
 the rule cannot do are no errors: the rule is not checked and is named
@@ -122,11 +122,11 @@ modes").
 - Not yet: the placeholder rule of `remove_templated_errors` (S6) and
   `noqa` (S5). The `ignore` and `warnings` settings are read by `sqll
   lint` and `fix` (C13, harness/sqll.md).
-- CP01, CP03, CP04: a target with children changes the memory as in
+- CP01 to CP05: a target with children changes the memory as in
   sqlfluff; if it needs a fix, sqlfluff raises an exception and sqll fails
-  closed. A node with one target leaf child of the same text is not
-  examined; the child is (the sqll parser makes some sqlfluff raw segments
-  so, for example the sparksql `DIV`).
+  closed. CP01 to CP04: a node with one target leaf child of the same
+  text is not examined; the child is (the sqll parser makes some sqlfluff
+  raw segments so, for example the sparksql `DIV`).
 
 ## Proof (C12)
 

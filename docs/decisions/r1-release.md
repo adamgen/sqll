@@ -342,6 +342,10 @@ the 2 modes.
 
 - Strict mode: each point is an error with exit code 2. The result of
   each case is the output of the binary of main `c652430`, byte for byte.
+  One difference (2026-12-19): sqll has more rules than that binary
+  (`rules_after_base` in the record). Their codes are not in a list of the
+  rules that sqll does not have. Each pull request that adds a rule makes
+  the record again (`fail_closed.py record`).
   A usage error has the help of its command; T3 changes the help text of
   `--strict` and `-p`, thus the help is a marker (`<the help of sqll
   lint>`) in a result.
@@ -378,7 +382,7 @@ the number of cases of the record; a point with 0 cases gives its reason.
 | `output-line-length` | `core:output_line_length` of `sqll rules` that is not an int above 25 | `sqll_cli/src/info.rs:output_line_length` | Error, exit code 2 | The same error, exit code 2. | 1 |
 | `parse-format` | The format `yaml` of `sqll parse` | `sqll_cli/src/parse/mod.rs:parse_args` | Error, exit code 2 | The same error, exit code 2. | 1 |
 | `parse-folder` | A folder as the path of `sqll parse` | `sqll_cli/src/parse/config.rs:load` | Error, exit code 2 | The same error, exit code 2. | 1 |
-| `rule-fix-of-node` | A CP01 fix of a node with children (sqlfluff stops the rule with an exception) | `sqll_rules/src/capitalisation.rs:eval`, `sqll_cli/src/lint/file.rs:lint_error` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`). | 0. No SQL text of a dialect that reaches it is known. The point does not read the mode (the test of the mode sites). |
+| `rule-fix-of-node` | A CP01 fix of a node with children (sqlfluff stops the rule with an exception) | `sqll_rules/src/capitalisation.rs:handle_segment`, `sqll_cli/src/lint/file.rs:lint_error` | Error, exit code 2 | The same error, exit code 2. The task of the per-file skips makes it a skip of the file in the default mode (reason `unsupported`). | 0. No SQL text of a dialect that reaches it is known. The point does not read the mode (the test of the mode sites). |
 | `sqlfluff-refuses` | A value of a rule setting that sqlfluff itself refuses, with the default rules (a user error of sqlfluff, not a point of sqll) | none | Error, exit code 2 | The user error of sqlfluff, exit code 2. Default mode: the error of sqlfluff (`User Error: Invalid option ...`, exit code 2). The rule is not put in `rules_not_checked`. | 1 |
 
 Sites that are not a point:
